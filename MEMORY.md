@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-30 05:13 IST (+0530) — T-011/T-012: Ingest, speaker turn parsing, PII scrub, normalize, and chunking
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (Owner A)
+- **What:** Implemented `src/backend/util/__init__.py`, `src/backend/util/normalize.py`, `src/backend/util/chunking.py`, `src/backend/pipeline/__init__.py`, `src/backend/pipeline/scrub.py`, `src/backend/pipeline/ingest.py`, and `tests/backend/test_scrub.py`; updated `TASK_TRACKER.md` (`T-011`, `T-012` ☑), `CHANGELOG.md`, and ran `graphify update .`.
+- **Why:** Provide local pre-network PII scrubbing (`T5`), validated text/VTT/markdown/paste ingestion with speaker-turn offsets, position-mapped normalization for T-015 verification, and turn-preserving `<= 2500`-token chunking for extraction (`T-014`).
+- **How:** Scrubs URLs, emails, phones, 6+ digit/SSN IDs, and case-insensitive whole-word user names outside protected speaker prefixes (`Interviewer:`, `Participant:`, `Q:`, `A:`, `P01:`) and `P\d{2}` IDs before turn parsing, so every `ParsedTurn` stores exact `[start_char, end_char)` offsets into `scrubbed_text`. `normalize_with_map` tracks per-char `(start, end)` spans across NFKC, quote/dash folding, lowercasing, and whitespace collapsing; `chunk_turns` uses `ceil(words * 1.35)` tokens and splits only if a single turn exceeds `max_tokens`. Duplicate detection hashes normalized `scrubbed_text` via SHA-256 without altering `schema.sql`.
+- **Verification:** Ran `./scripts/check.sh` and `.venv/bin/pytest -v` — secret hygiene scan passed, `ruff check` passed, `black --check` (`13 files would be left unchanged`), and all 16 tests passed in 0.21s (`8` in `test_counts.py` + `8` in `test_scrub.py`).
+- **Gotchas / Next:** When `<v Sarah>` appears in a VTT file with `"Sarah"` in `names_to_scrub`, `scrub_text` replaces `Sarah` with `[NAME]` for privacy; `parse_turns` still maps `<v [NAME]>` to `interviewee` when an interviewer role exists in the transcript. Next recommended tasks: `T-013` (provider router + mocked-429 test) and `T-016` (12-interview benchmark fixtures + `expected_counts.json`).
+
 ## 2026-11-30 05:05 IST (+0530) — Build VeriSynth knowledge graph (`graphify-out/`)
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent + 4 parallel `graphify-extractor` subagents

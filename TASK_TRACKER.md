@@ -9,8 +9,8 @@ Status: ☐ todo · ◐ in progress · ☑ done · ✖ cut. Owners: **A** = back
 
 ## Phase 1 — Core pipeline (Nov 30–Dec 5)
 - ☑ T-010 SQLite schema + repositories (A)
-- ☐ T-011 Ingest + speaker parsing + too_short rule (A)
-- ☐ T-012 PII scrub + tests (A)
+- ☑ T-011 Ingest + speaker parsing + too_short rule (A)
+- ☑ T-012 PII scrub + tests (A)
 - ☐ T-013 Provider router + mocked-429 test (A)
 - ☐ T-014 Extract stage + schema + prompts (A)
 - ☐ T-015 Verify stage + tests incl. planted fake quote (A)

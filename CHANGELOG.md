@@ -2,6 +2,7 @@
 Format: date — change — files. Newest first.
 
 ## 2026-11-30
+- T-011/T-012: Implemented `src/backend/util/normalize.py`, `src/backend/util/chunking.py`, `src/backend/pipeline/scrub.py`, `src/backend/pipeline/ingest.py`, and 8 unit tests in `tests/backend/test_scrub.py` (all 16 backend tests pass).
 - Built VeriSynth knowledge graph in `graphify-out/` (`GRAPH_REPORT.md`, `graph.json`, `graph.html`, `manifest.json`, `cost.json`) across 77 project files (527 nodes, 861 edges, 42 communities) with `.graphifyignore` excluding `.agents/skills/`.
 
 ## 2026-11-29
