@@ -4,7 +4,7 @@ Status: ☐ todo · ◐ in progress · ☑ done · ✖ cut. Owners: **A** = back
 
 ## Phase 0 — Setup (Nov 29–30)
 - ☐ T-001 Verify free models + limits in Gemini/Groq/OpenRouter consoles; record in D-007 (A+B)
-- ☐ T-002 Repo, .gitignore, CI-less lint/test scripts (A)
+- ☑ T-002 Repo, .gitignore, CI-less lint/test scripts (A)
 - ☐ T-003 Confirm teammate eligibility + Devpost team joined (A+B)
 
 ## Phase 1 — Core pipeline (Nov 30–Dec 5)

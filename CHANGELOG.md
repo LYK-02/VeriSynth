@@ -2,6 +2,7 @@
 Format: date — change — files. Newest first.
 
 ## 2026-11-29
+- T-002: Added `.gitignore`, `.env.example`, `pyproject.toml`, `requirements.txt`, `scripts/check.sh`, pinned approved Python backend dependencies in `docs/development/DEPENDENCIES.md`, and verified lint/format/secret-scan checks in `.venv` (Python 3.12.15).
 - Refined commit/push workflow across `AGENTS.md`, `00_START_HERE.md`, `CONTRIBUTING.md`, `IMPLEMENTATION_PLAN.md`, `ACCEPTANCE_CRITERIA.md`, and `MEMORY.md`: require granular per-unit commits (no `git add .`) and ask the user before pushing to GitHub.
 - Added post-task GitHub push rule across `AGENTS.md`, `00_START_HERE.md`, `CONTRIBUTING.md`, `IMPLEMENTATION_PLAN.md`, `ACCEPTANCE_CRITERIA.md`, and `MEMORY.md`.
 - Added `MEMORY.md` and updated `AGENTS.md`, `00_START_HERE.md`, `CONTRIBUTING.md`, `PROJECT_STRUCTURE.md`, `IMPLEMENTATION_PLAN.md`, `ACCEPTANCE_CRITERIA.md`, and `README.md` to require a post-task entry (what, why, how, timestamp, verification) after every task.

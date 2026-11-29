@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-29 20:06 IST (+0530) — T-002: Repo setup, `.gitignore`, `.env.example`, lint/test scripts
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (Owner A setup)
+- **What:** Created `.gitignore`, `.env.example`, `pyproject.toml`, `requirements.txt`, and `scripts/check.sh`; pinned approved backend dependencies in `docs/development/DEPENDENCIES.md`; updated `TASK_TRACKER.md` (`T-002` ☑) and `CHANGELOG.md`. Created local `.venv` with Python 3.12.15.
+- **Why:** Establish secret hygiene (`.gitignore`, `.env.example`), local CI-less checks (`ruff`, `black`, `pytest`, secret scan), and pinned dependencies before implementing backend modules (`T-010`+).
+- **How:** Used variable names/defaults strictly from `ENVIRONMENT.md` in `.env.example` (model IDs left blank until `T-001` console verification), installed only approved packages from `DEPENDENCIES.md`, and configured `scripts/check.sh` to auto-use `.venv/bin/*`.
+- **Verification:** Ran `./scripts/check.sh` — secret scan passed, `ruff check` and `black --check` passed (0 Python files yet), `pytest` cleanly skipped (`no test_*.py files yet`), exit code 0.
+- **Gotchas / Next:** System Python is 3.14.10; `.venv` uses `uv`-installed Python 3.12.15 (`CODING_STANDARDS.md` targets `py311`, compatible). Next: `T-010` (`src/backend/db/schema.sql`, `connection.py`, `repositories.py`, verdict rules, and pytest tests); human still needs to complete `T-001` (verify free models in consoles -> `DECISIONS.md` D-007) and `T-003`.
+
 ## 2026-11-29 19:49 IST (+0530) — Enforce granular commits and push confirmation
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (per user request)
