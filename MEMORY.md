@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-30 05:05 IST (+0530) — Build VeriSynth knowledge graph (`graphify-out/`)
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent + 4 parallel `graphify-extractor` subagents
+- **What:** Added `.graphifyignore` (excluding `.agents/skills/` and `skills-lock.json`), built the project knowledge graph in `graphify-out/` (`GRAPH_REPORT.md`, `graph.json`, `graph.html`, `manifest.json`, `cost.json`), updated `.gitignore` for local graphify runtime files, and logged in `CHANGELOG.md`.
+- **Why:** Provide a persistent, queryable architecture and doc-to-code knowledge graph (per `.agents/rules/graphify.md`) focused strictly on VeriSynth files rather than third-party skill manuals.
+- **How:** Ran `graphify.detect` (77 project files: 9 code, 68 docs, ~24,502 words), Part A AST extraction (`99` nodes, `233` edges), and Part B parallel semantic extraction across 4 directory-grouped chunks (`68/68` doc coverage verified with 0 unread/partial files), then clustered, labeled all 42 communities, exported `graph.json` + `graph.html`, and ran `diagnose_extraction` health check.
+- **Verification:** `diagnose_extraction` reported 527 nodes, 861 edges, 42 communities, and surfaced a health warning (`18` dangling-endpoint edges, `2` directed / `29` undirected collapsed edges; `schema.sql` skipped by AST because `tree_sitter_sql` is not installed). `./scripts/check.sh` passed after final edits.
+- **Gotchas / Next:** Remember to run `graphify update .` (per `.agents/rules/graphify.md`) after modifying code files. `graphify-out/.graphify_*` and `graphify-out/cache/` are ignored via `.gitignore` so machine-local paths aren't committed.
+
 ## 2026-11-29 20:19 IST (+0530) — Enforce `gravitas` before every task
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (per user request)

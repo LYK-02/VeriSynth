@@ -1,6 +1,9 @@
 # CHANGELOG
 Format: date — change — files. Newest first.
 
+## 2026-11-30
+- Built VeriSynth knowledge graph in `graphify-out/` (`GRAPH_REPORT.md`, `graph.json`, `graph.html`, `manifest.json`, `cost.json`) across 77 project files (527 nodes, 861 edges, 42 communities) with `.graphifyignore` excluding `.agents/skills/`.
+
 ## 2026-11-29
 - Fixed `scripts/check.sh` secret hygiene scan to exclude git-ignored `.env`/`.env.*` files and print filenames only (`-l`), preventing local key leakage.
 - Added mandatory `gravitas` pre-task rule in `.agents/rules/gravitas.md` (`trigger: always_on`), `AGENTS.md`, and `docs/development/agent-prompts/00_START_HERE.md`.
