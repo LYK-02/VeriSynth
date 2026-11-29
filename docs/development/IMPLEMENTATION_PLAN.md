@@ -16,7 +16,7 @@ Related: `../../TASK_TRACKER.md`, `../planning/SCOPE.md`, `PERFORMANCE_BUDGET.md
 | Dec 18 | Buffer only (deadline 5 PM Paris) | — |
 
 ## Daily rhythm
-Morning: sync 10 min + pick tasks. Each task = branch → small PR → other person reviews within 4 h. End of day / after each task: update `TASK_TRACKER.md`, `CHANGELOG.md`, `MEMORY.md`, then commit and push to GitHub.
+Morning: sync 10 min + pick tasks. Each task = branch → small granular commits → other person reviews within 4 h. End of day / after each task: update `TASK_TRACKER.md`, `CHANGELOG.md`, `MEMORY.md`, commit each logical unit separately (no `git add .`), and ask the user before pushing to GitHub.
 
 ## Build order (vertical slices)
 1. Schema + repositories + counting functions with tests (counts first: they define trust).
