@@ -1,7 +1,7 @@
 # MEMORY
 
 Task-by-task coding and engineering memory for developers and AI agents working on VeriSynth.
-Newest entries first. Update this file **after every task** in the same commit as your code or doc changes before pushing to GitHub (`AGENTS.md`).
+Newest entries first. Update this file **after every task** before asking to push to GitHub (`AGENTS.md`).
 
 > [!NOTE]
 > This file tracks **development task memory** (what was done, why, how, when, and verification results).
@@ -26,6 +26,15 @@ Newest entries first. Update this file **after every task** in the same commit a
 ```
 
 ---
+
+## 2026-11-29 19:49 IST (+0530) — Enforce granular commits and push confirmation
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (per user request)
+- **What:** Updated `AGENTS.md`, `docs/development/agent-prompts/00_START_HERE.md`, `docs/development/CONTRIBUTING.md`, `docs/development/IMPLEMENTATION_PLAN.md`, `docs/quality/ACCEPTANCE_CRITERIA.md`, `MEMORY.md`, and `CHANGELOG.md` to forbid bulk `git add .` commits, require separate granular logical commits, commit locally without asking, and ask the user before `git push`.
+- **Why:** Keep git history clean and count each logical change individually toward GitHub contributions, while ensuring remote pushes only run with user confirmation.
+- **How:** Replaced `"in the same commit"` / `"commit and push"` wording with explicit granular staging rules (never `git add .` or `git add -A`) and a separate user-confirmed `git push` step across `AGENTS.md` and prompt/workflow checklists.
+- **Verification:** Reviewed `git diff` across all 7 edited files (no secrets) and committed them in separate logical commits locally without pushing.
+- **Gotchas / Next:** Remember to run `git add <files>` and `git commit -m "..."` as separate standalone commands (avoiding `&&` or `-C`) so prefix-based approval works smoothly when committing, and always ask the user before running `git push`.
 
 ## 2026-11-29 19:45 IST (+0530) — Add post-task GitHub push rule
 - **Status:** done

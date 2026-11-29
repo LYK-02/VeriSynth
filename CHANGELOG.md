@@ -2,6 +2,7 @@
 Format: date — change — files. Newest first.
 
 ## 2026-11-29
+- Refined commit/push workflow across `AGENTS.md`, `00_START_HERE.md`, `CONTRIBUTING.md`, `IMPLEMENTATION_PLAN.md`, `ACCEPTANCE_CRITERIA.md`, and `MEMORY.md`: require granular per-unit commits (no `git add .`) and ask the user before pushing to GitHub.
 - Added post-task GitHub push rule across `AGENTS.md`, `00_START_HERE.md`, `CONTRIBUTING.md`, `IMPLEMENTATION_PLAN.md`, `ACCEPTANCE_CRITERIA.md`, and `MEMORY.md`.
 - Added `MEMORY.md` and updated `AGENTS.md`, `00_START_HERE.md`, `CONTRIBUTING.md`, `PROJECT_STRUCTURE.md`, `IMPLEMENTATION_PLAN.md`, `ACCEPTANCE_CRITERIA.md`, and `README.md` to require a post-task entry (what, why, how, timestamp, verification) after every task.
 - Added `docs/development/agent-prompts/` (17 copy-paste task prompts + universal starter/verification prompts).
