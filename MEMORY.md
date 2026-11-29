@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-29 20:19 IST (+0530) — Enforce `gravitas` before every task
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (per user request)
+- **What:** Created `.agents/rules/gravitas.md` (`trigger: always_on`), updated `AGENTS.md` (`Before coding`), `docs/development/agent-prompts/00_START_HERE.md` (starter + end-of-task check), and `CHANGELOG.md`; also hardened `scripts/check.sh` secret scan to exclude git-ignored `.env`/`.env.*` and report filenames only.
+- **Why:** Ensure every future coding, debugging, review, or repo-changing session grounds before mutating, stays in scope, records policy/decision choices, and proves completion with executable evidence (`VERDICT: PASS/FAIL`), while ensuring local `.env` files never trigger or leak in `scripts/check.sh`.
+- **How:** Followed the `.agents/rules/graphify.md` `trigger: always_on` pattern for Antigravity auto-loading and updated `AGENTS.md` and `00_START_HERE.md` so both Antigravity and external agents enforce the same rule.
+- **Verification:** Read `.agents/skills/gravitas/SKILL.md`, `.agents/rules/gravitas.md`, `AGENTS.md`, and `00_START_HERE.md`; ran `./scripts/check.sh` (secret scan, ruff, black, 8/8 pytest tests passed) and `git status --short` (confirming `.env` remains untracked/ignored).
+- **Gotchas / Next:** Remember `.env` is ignored by `.gitignore` — never read or stage `.env`. Commit these updates in granular commits locally, then confirm with user before pushing `main` (`087e1dd`..HEAD) to `origin`.
+
 ## 2026-11-29 20:14 IST (+0530) — T-010: SQLite schema, connection, repositories, and counting tests
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (Owner A)

@@ -2,6 +2,8 @@
 Format: date — change — files. Newest first.
 
 ## 2026-11-29
+- Fixed `scripts/check.sh` secret hygiene scan to exclude git-ignored `.env`/`.env.*` files and print filenames only (`-l`), preventing local key leakage.
+- Added mandatory `gravitas` pre-task rule in `.agents/rules/gravitas.md` (`trigger: always_on`), `AGENTS.md`, and `docs/development/agent-prompts/00_START_HERE.md`.
 - T-010: Implemented `src/backend/db/schema.sql`, `connection.py` (WAL, FK ON, 5s busy timeout, atomic transactions), `repositories.py` (parameterized queries, SQL participant counting, pure hypothesis verdict rules, append-only decisions, optimistic versioning, TTL purge/cascade delete), and 8 unit tests in `tests/backend/test_counts.py`.
 - T-002: Added `.gitignore`, `.env.example`, `pyproject.toml`, `requirements.txt`, `scripts/check.sh`, pinned approved Python backend dependencies in `docs/development/DEPENDENCIES.md`, and verified lint/format/secret-scan checks in `.venv` (Python 3.12.15).
 - Refined commit/push workflow across `AGENTS.md`, `00_START_HERE.md`, `CONTRIBUTING.md`, `IMPLEMENTATION_PLAN.md`, `ACCEPTANCE_CRITERIA.md`, and `MEMORY.md`: require granular per-unit commits (no `git add .`) and ask the user before pushing to GitHub.
