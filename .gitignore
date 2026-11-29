@@ -39,3 +39,7 @@ test-results/
 Thumbs.db
 *.swp
 *.swo
+
+# Graphify local runtime state/cache (keep shared graphify-out outputs tracked)
+graphify-out/.graphify_*
+graphify-out/cache/

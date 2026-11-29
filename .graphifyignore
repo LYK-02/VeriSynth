@@ -1,0 +1,3 @@
+# Exclude third-party agent skills library so graphify indexes VeriSynth project files only
+.agents/skills/
+skills-lock.json
