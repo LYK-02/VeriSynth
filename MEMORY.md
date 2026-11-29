@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-29 20:14 IST (+0530) — T-010: SQLite schema, connection, repositories, and counting tests
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (Owner A)
+- **What:** Created `src/backend/__init__.py`, `src/backend/db/__init__.py`, `src/backend/db/schema.sql`, `src/backend/db/connection.py`, `src/backend/db/repositories.py`, and `tests/backend/__init__.py`, `tests/backend/test_counts.py`; updated `TASK_TRACKER.md` (`T-010` ☑) and `CHANGELOG.md`.
+- **Why:** Establish the SQLite persistence layer, code-only unique-participant SQL counting, pure hypothesis verdict rules, append-only audit log, optimistic locking, and TTL/cascade deletion before building pipeline stages (`T-011`+).
+- **How:** Used stdlib `sqlite3` with `isolation_level=None` plus explicit `BEGIN IMMEDIATE` / `SAVEPOINT` in `transaction()`, `PRAGMA foreign_keys=ON`, `journal_mode=WAL`, and `busy_timeout=5000`. All queries are parameterized. Theme participant counting uses `COUNT(DISTINCT participant_id)` over verified claims in active themes (`ready` interviews only), flagging `share < 0.30` (`WEAK_SIGNAL_THRESHOLD`). `compute_hypothesis_verdict` classifies per-participant strongest verified signal so `polite_hypothetical` stays `soft` and mixed support+contradict lands in `mixed`.
+- **Verification:** Ran `./scripts/check.sh` and `.venv/bin/pytest -v` — secret scan, `ruff check`, `black --check` (6 files unchanged), and all 8 tests in `tests/backend/test_counts.py` passed in 0.08s. Acceptance check: matches A3 (SQL distinct counting), A4 (weak-signal < 30%), A5 (polite hypothetical never supports), A7/A11 (append-only decisions & cascade delete).
+- **Gotchas / Next:** Notice `DATABASE_SCHEMA.md` does not have a `content_hash` column on `interviews`, so T-011 duplicate detection should hash `scrubbed_text` or in-memory uploads without adding undocumented schema columns unless agreed via `DECISIONS.md`. Next recommended tasks: `T-011/T-012` (ingest + scrub + normalize + chunking) and `T-016` (benchmark fixtures), while human teammate completes `T-001` (verify free model IDs in consoles -> `DECISIONS.md` D-007) and `T-003`.
+
 ## 2026-11-29 20:06 IST (+0530) — T-002: Repo setup, `.gitignore`, `.env.example`, lint/test scripts
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (Owner A setup)
