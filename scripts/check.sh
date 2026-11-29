@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+PYTHON_BIN="python3"
+RUFF_BIN="ruff"
+BLACK_BIN="black"
+PYTEST_BIN="pytest"
+
+if [ -x ".venv/bin/python" ]; then
+  PYTHON_BIN=".venv/bin/python"
+  RUFF_BIN=".venv/bin/ruff"
+  BLACK_BIN=".venv/bin/black"
+  PYTEST_BIN=".venv/bin/pytest"
+fi
+
+echo "==> Secret hygiene check"
+if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+  echo "ERROR: .env is tracked in git!" >&2
+  exit 1
+fi
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks detect --source . --no-banner --redact
+else
+  # Basic fallback pattern scan across tracked/working text files (excluding .git and .venv)
+  if grep -rnE --exclude-dir=.git --exclude-dir=.venv --exclude-dir=node_modules \
+    '(AIza[0-9A-Za-z_-]{35}|gsk_[0-9A-Za-z]{20,}|sk-or-v1-[0-9a-fA-F]{20,}|sk-proj-[0-9A-Za-z_-]{20,})' . ; then
+    echo "ERROR: Potential secret pattern detected!" >&2
+    exit 1
+  fi
+fi
+
+echo "==> Fixture check (if present)"
+if [ -f "tests/fixtures/check_fixtures.py" ]; then
+  "$PYTHON_BIN" tests/fixtures/check_fixtures.py
+fi
+
+echo "==> Lint (ruff)"
+if command -v "$RUFF_BIN" >/dev/null 2>&1 || [ -x "$RUFF_BIN" ]; then
+  "$RUFF_BIN" check src tests scripts
+else
+  echo "SKIP: ruff not installed yet"
+fi
+
+echo "==> Format (black)"
+if command -v "$BLACK_BIN" >/dev/null 2>&1 || [ -x "$BLACK_BIN" ]; then
+  "$BLACK_BIN" --check src tests scripts
+else
+  echo "SKIP: black not installed yet"
+fi
+
+echo "==> Tests (pytest)"
+if command -v "$PYTEST_BIN" >/dev/null 2>&1 || [ -x "$PYTEST_BIN" ]; then
+  if find tests -name 'test_*.py' | grep -q .; then
+    "$PYTEST_BIN" -q
+  else
+    echo "SKIP: no test_*.py files yet"
+  fi
+else
+  echo "SKIP: pytest not installed yet"
+fi
+
+echo "==> All configured checks finished."
