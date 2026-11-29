@@ -1,7 +1,7 @@
 # MEMORY
 
 Task-by-task coding and engineering memory for developers and AI agents working on VeriSynth.
-Newest entries first. Update this file **after every task** in the same commit as your code or doc changes (`AGENTS.md`).
+Newest entries first. Update this file **after every task** in the same commit as your code or doc changes before pushing to GitHub (`AGENTS.md`).
 
 > [!NOTE]
 > This file tracks **development task memory** (what was done, why, how, when, and verification results).
@@ -26,6 +26,15 @@ Newest entries first. Update this file **after every task** in the same commit a
 ```
 
 ---
+
+## 2026-11-29 19:45 IST (+0530) — Add post-task GitHub push rule
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (per user request)
+- **What:** Added the post-task GitHub commit-and-push rule to `AGENTS.md`, `docs/development/agent-prompts/00_START_HERE.md`, `docs/development/CONTRIBUTING.md`, `docs/development/IMPLEMENTATION_PLAN.md`, `docs/quality/ACCEPTANCE_CRITERIA.md`, `MEMORY.md`, and `CHANGELOG.md`.
+- **Why:** Ensure every completed task is not only documented in `MEMORY.md`, `CHANGELOG.md`, and `TASK_TRACKER.md`, but also committed and pushed to GitHub (`origin`) so teammates and remote history stay up to date.
+- **How:** Updated `Engineering rules` and `Definition of done (per task)` in `AGENTS.md`, both prompt templates in `00_START_HERE.md`, and matching checklists in `CONTRIBUTING.md`, `IMPLEMENTATION_PLAN.md`, and `ACCEPTANCE_CRITERIA.md`, guarding pushes with verification and no-secrets checks.
+- **Verification:** Reviewed `git diff` across all modified markdown files (no secrets, no code/schema drift); committing and pushing to `origin`.
+- **Gotchas / Next:** Remember `CONTRIBUTING.md` branch workflow (`feat/T-0xx-name`) for feature tasks—push to the task's remote branch on `origin` (or `main` when working directly on docs/setup) and never commit `.env` or secrets.
 
 ## 2026-11-29 19:41 IST (+0530) — Consolidate `.agent/skills` into `.agents/skills`
 - **Status:** done

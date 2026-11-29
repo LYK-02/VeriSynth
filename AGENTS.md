@@ -22,11 +22,12 @@ This repo is documentation-first. Docs are the source of truth. If code and docs
 - Handle errors using codes in `ERROR_HANDLING.md`; cover edge cases in `EDGE_CASES.md`.
 - Model names come from env, never hard-coded.
 - After each task / code change: update affected docs, `CHANGELOG.md`, `TASK_TRACKER.md`, and add a newest-first entry to `MEMORY.md` (what, why, how, timestamp, files, verification, gotchas/next) in the same commit.
+- After each task is verified (tests/checks passing, docs & `MEMORY.md` updated, and `git diff` / status checked to confirm no `.env` or secrets): commit and push to GitHub (`origin`).
 - Preserve existing behavior; add tests before refactoring.
 - **Never claim something works without running it.** Report what you ran and its output. If you could not run it, say so.
 
 ## Definition of done (per task)
-Code + tests passing + docs updated + task status updated + `MEMORY.md` updated + no new lint errors + acceptance check recorded in the PR/commit message.
+Code + tests passing + docs updated + task status updated + `MEMORY.md` updated + no new lint errors + acceptance check recorded in the PR/commit message + committed and pushed to GitHub.
 
 ## When uncertain
 Ask the human teammate. Unknown free-tier limits or model names → verify in the provider console and record in `DECISIONS.md` (D-007).

@@ -21,7 +21,7 @@ Related: `TESTING_STRATEGY.md`, `../design/FEATURE_SPECIFICATIONS.md`, `../plann
 - [ ] A16 A person outside the team completes the benchmark unaided (UX criterion).
 
 ## Feature "done" definition
-Spec behavior implemented · unit/API tests pass · edge cases from `EDGE_CASES.md` handled · docs/changelog/`MEMORY.md` updated · demoed on deployed build.
+Spec behavior implemented · unit/API tests pass · edge cases from `EDGE_CASES.md` handled · docs/changelog/`MEMORY.md` updated · committed and pushed to GitHub · demoed on deployed build.
 
 ## Submission-complete definition
 All items in `../delivery/DEMO_GUIDE.md` checklist ticked.
