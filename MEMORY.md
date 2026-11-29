@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-30 05:19 IST (+0530) — Add NVIDIA NIM env variables to `.env.example`, `.env`, and docs
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (per user request)
+- **What:** Added `NVIDIA_API_KEY`, `NVIDIA_BASE_URL`, `MODEL_NVIDIA`, and `NVIDIA_RPM_LIMIT` to `.env.example` (names only, no values), appended them to git-ignored `.env` (with defaults `NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1` and `NVIDIA_RPM_LIMIT=30`), and documented them in `docs/development/ENVIRONMENT.md`, `docs/project-management/DECISIONS.md` (`D-014`), and `CHANGELOG.md`.
+- **Why:** Prepare environment configuration and documentation-first `DECISIONS.md` tracking (`D-014`) before implementing the provider router (`T-013`) with NVIDIA NIM support.
+- **How:** Read `.env` key names only (never reading or printing existing secret values), appended only missing `NVIDIA_*` entries to `.env`, and left `.env.example` blank-valued per `AGENTS.md`.
+- **Verification:** Ran `./scripts/check.sh` (secret scan passed, ruff passed, black passed, 16/16 pytest tests passed), verified `.env` stays ignored in `git status --short`, and confirmed all 4 `NVIDIA_*` variable names exist in both `.env.example` and `.env`.
+- **Gotchas / Next:** `D-014` remains open until the user verifies NVIDIA NIM free-tier terms, data-use policy, RPM limits, and exact Nemotron model ID via `/v1/models`. `src/backend/llm/` (`T-013`) and `src/backend/api/` (`T-021`) are not implemented yet.
+
 ## 2026-11-30 05:13 IST (+0530) — T-011/T-012: Ingest, speaker turn parsing, PII scrub, normalize, and chunking
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (Owner A)
