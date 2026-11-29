@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** in the same commit a
 
 ---
 
+## 2026-11-29 19:41 IST (+0530) — Consolidate `.agent/skills` into `.agents/skills`
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (per user request)
+- **What:** Moved all 27 skill folders from `.agent/skills/` into `.agents/skills/` and removed the empty `.agent/skills/` and `.agent/` directories.
+- **Why:** Consolidate workspace skills under the single `.agents/skills/` directory already used by `.agents/rules/`, `.agents/workflows/`, and the other installed skills (`context7-cli`, `context7-mcp`, `find-docs`, `gravitas`).
+- **How:** Checked for name collisions (none across the 27 moved and 4 existing skill folders), moved with `mv -n .agent/skills/* .agents/skills/`, and removed empty directories with `rmdir`.
+- **Verification:** `rmdir` exited 0 (confirming `.agent/` is completely removed and had no hidden files); `ls -la /home/laik/VeriSynth/.agents/skills` confirmed 31 skill folders present; `git status --short` verified clean state.
+- **Gotchas / Next:** Notice `skills-lock.json` only tracks the 4 skills originally installed via CLI (`context7-cli`, `context7-mcp`, `find-docs`, `gravitas`); the 27 moved skills are local folders under `.agents/skills/` and remain untracked by `skills-lock.json`.
+
 ## 2026-11-29 19:30 IST (+0530) — Setup task-by-task coding memory (`MEMORY.md`)
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (per user request)
