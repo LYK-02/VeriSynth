@@ -17,17 +17,18 @@ if [ -x ".venv/bin/python" ]; then
 fi
 
 echo "==> Secret hygiene check"
-if git ls-files --error-unmatch .env >/dev/null 2>&1; then
-  echo "ERROR: .env is tracked in git!" >&2
+if git ls-files --error-unmatch .env >/dev/null 2>&1 || git ls-files '.env.*' | grep -qv '^\.env\.example$'; then
+  echo "ERROR: .env file is tracked in git!" >&2
   exit 1
 fi
 if command -v gitleaks >/dev/null 2>&1; then
-  gitleaks detect --source . --no-banner --redact
+  gitleaks git . --no-banner --redact
 else
-  # Basic fallback pattern scan across tracked/working text files (excluding .git and .venv)
-  if grep -rnE --exclude-dir=.git --exclude-dir=.venv --exclude-dir=node_modules \
+  # Scan tracked and untracked non-.env files; print filenames only (-l), never secret values
+  if grep -rlE --exclude-dir=.git --exclude-dir=.venv --exclude-dir=node_modules \
+    --exclude='.env' --exclude='.env.*' \
     '(AIza[0-9A-Za-z_-]{35}|gsk_[0-9A-Za-z]{20,}|sk-or-v1-[0-9a-fA-F]{20,}|sk-proj-[0-9A-Za-z_-]{20,})' . ; then
-    echo "ERROR: Potential secret pattern detected!" >&2
+    echo "ERROR: Potential secret pattern detected in non-.env file!" >&2
     exit 1
   fi
 fi
