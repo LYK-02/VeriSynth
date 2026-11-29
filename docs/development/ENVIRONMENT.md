@@ -8,11 +8,15 @@ Related: `../../.env.example`, `../operations/DEPLOYMENT.md`, `../quality/SECURI
 | GEMINI_API_KEY | recommended | Google AI Studio free key |
 | GROQ_API_KEY | recommended | Groq free key (LLM + Whisper) |
 | OPENROUTER_API_KEY | optional | fallback |
+| NVIDIA_API_KEY | optional | NVIDIA NIM free key (`build.nvidia.com`) |
+| NVIDIA_BASE_URL | optional | default `https://integrate.api.nvidia.com/v1` |
 | OLLAMA_BASE_URL | optional | local fallback endpoint |
 | MODEL_EXTRACT_PRIMARY / MODEL_CLUSTER_PRIMARY | yes | verified model ids for Gemini |
 | MODEL_EXTRACT_FALLBACK_GROQ / MODEL_FALLBACK_OPENROUTER / MODEL_FALLBACK_OLLAMA | per provider | fallback model ids |
+| MODEL_NVIDIA | if nvidia | verified NVIDIA NIM model id |
 | MODEL_TRANSCRIBE_GROQ | if audio | Whisper model id |
 | GROQ_TPM_LIMIT | optional | default 6000 |
+| NVIDIA_RPM_LIMIT | optional | default 30 (free tier ~40 RPM/model; verify in console) |
 | RUN_TTL_HOURS | optional | default 24 |
 | MAX_INTERVIEWS, MAX_AUDIO_MINUTES_PER_RUN | optional | defaults 25 / 60 |
 | ALLOWED_ORIGINS | yes | CORS allow-list (frontend URL) |

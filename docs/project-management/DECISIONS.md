@@ -22,6 +22,7 @@ Related: `../../AGENTS.md`, `../architecture/TECH_STACK.md`. Format: ID — deci
 | D-007 | Exact free model ids and current limits per provider | Verify in consoles; record here | Dec 1 |
 | D-010 | SWR vs React Query | pick one | Dec 3 |
 | D-013 | Is Ollama fallback worth the setup time? | Only for offline recording of demo | Dec 12 |
+| D-014 | Add NVIDIA NIM (free tier, open-weight Nemotron) to failover chain; verify terms, data-use policy, RPM limits (~40 RPM/model), and exact model ids via `/v1/models` | Verify in `build.nvidia.com` console before consent text and router integration are finalized | Dec 1 |
 
 ## Assumptions (unverified)
 - Groq/Gemini free tiers will allow ~50–100 LLM calls per run within the demo window.
