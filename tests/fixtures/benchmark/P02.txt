@@ -1,0 +1,15 @@
+Interviewer: Tell me about how vendor bills move through approvals at your company right now.
+
+Participant: We run about eighty recurring software and logistics invoices a month across two subsidiaries. Right now our operations coordinator exports every PDF attachment into a shared folder and compares them manually against open purchase orders. Matching vendor PDFs against ERP purchase orders takes me nearly five hours every Monday morning. When a vendor splits a quarterly milestone into two partial bills, our coordinator has to calculate remaining balances by hand in a scratch sheet so we do not double-pay.
+
+Interviewer: What tools have you already paid for or built internally to handle approvals?
+
+Participant: We actually put money behind fixing approval visibility last year. We already pay two hundred dollars a month for a custom Slack approval digest that pings department leads every morning. It genuinely helps busy managers notice stalled bills when they are traveling between client sites. I would gladly pay one hundred fifty dollars a month for a cleaner Slack approval digest if it routed urgent bills faster. That said, we still keep our ERP browser tab open beside Slack for final coding, because our controllers want an audit trail inside the ledger.
+
+Interviewer: Do international taxes or multi-currency vendors cause delays during close?
+
+Participant: Rarely. We only have two Canadian contractors, and our accounting firm reconciles those small FX adjustments once a quarter without blocking our monthly close checklist.
+
+Interviewer: Where do mistakes usually creep in when bills come in close to deadline?
+
+Participant: Almost always when an operations lead forwards an invoice late without referencing a PO code. Our coordinator spends twenty minutes searching email threads to guess which cost center owns the charge. Even with our Slack digest running, digging up missing receipts and re-checking line items against old PDFs stays tedious. If something linked the vendor PDF straight to the right open PO line and flagged discrepancies immediately, our Monday mornings would open right up.

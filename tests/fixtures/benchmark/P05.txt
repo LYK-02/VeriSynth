@@ -1,0 +1,15 @@
+Interviewer: Walk me through the hardest part of your weekly accounts-payable cycle.
+
+Participant: We work with thirty contract labs and component vendors, and none of them submit invoices through a standard portal. Everything arrives as inconsistent PDFs with split shipments and partial tax lines. Manually checking vendor PDFs against ERP purchase orders consumes four hours every Tuesday before our CFO review. If a vendor bills partial quantities across three shipments, I have to dig through receiving logs and manually subtract prior deliveries just to make sure we are not overbilled.
+
+Interviewer: Would a lightweight Slack digest without ERP write-back help clear approvals faster?
+
+Participant: Honestly, no. We stopped paying for a read-only Slack alert plugin because finance still had to re-enter every approval inside the ERP. Asking a busy lab director to tap approve in Slack, only for me to open NetSuite and manually click approve again, actually creates extra confusion about which system is the source of truth. If a tool cannot write approved status and notes straight back to NetSuite, we would not pay a cent for it.
+
+Interviewer: How much friction do you see from multi-currency tax rules during month-end close?
+
+Participant: Very little at our stage, since our contract labs invoice domestically and our outside CPA handles annual R&D tax credits separately from weekly AP runs.
+
+Interviewer: What would save you the most time if you could automate one step tomorrow?
+
+Participant: Give me side-by-side discrepancy checking between the supplier PDF and our open purchase orders, plus automatic write-back when a director signs off. If I do not have to manually verify freight lines and re-key approval notes into NetSuite, I get half of my Tuesday back and our close checklist finishes two days earlier.

@@ -1,0 +1,3 @@
+Interviewer: Thanks for hopping on a quick call. How do you handle vendor invoices right now?
+
+Participant: Honestly, we are a four-person seed startup with only six software bills a month, so I pay everything on a corporate card and glance at statements once a month. Matching PDFs against purchase orders is not something we even do yet, and I do not use Slack digests for bills.

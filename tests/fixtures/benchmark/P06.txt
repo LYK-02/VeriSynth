@@ -1,0 +1,15 @@
+Interviewer: Tell me how your team closes vendor invoices and handles cross-border billing each month.
+
+Participant: Our invoices are fairly clean because we enforce strict vendor portal submission before any supplier gets onboarded, and almost every invoice arrives pre-coded to a single purchase order. So automated PDF OCR is honestly not our bottleneck at all; we spend maybe thirty minutes a week checking standard bills.
+
+Interviewer: Wait — so automated PDF matching against POs is not taking hours for your team?
+
+Participant: Correct, matching PDFs against purchase orders takes us less than thirty minutes a week because suppliers enter PO codes directly into our portal. Where we actually lose days every month is completely different: dealing with overseas contractors and European software vendors. Reconciling multi-currency VAT and withholding tax lines across three European subsidiaries stalls our month-end close by three full days. Different exchange rates between invoice date and settlement date create tiny rounding variances that freeze our ERP trial balance until someone investigates each currency journal manually.
+
+Interviewer: What about Slack approval alerts for pending bills?
+
+Participant: Our controllers prohibit approving financial payouts inside chat apps for compliance reasons, so we keep all approvals inside our ERP approval queue. Even if someone summarized bills in Slack, our auditors require every sign-off to originate inside the locked accounting workspace itself.
+
+Interviewer: What kind of tool would actually fix your close bottleneck?
+
+Participant: Something that reconciles multi-currency VAT codes, flags FX settlement differences automatically, and prepares clean variance notes before our European auditors review the monthly trial balance. Right now our staff accountant spends two full days every month tracing three-dollar currency differences across subsidiary ledgers.

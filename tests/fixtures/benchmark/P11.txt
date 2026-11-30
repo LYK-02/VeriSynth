@@ -1,0 +1,15 @@
+Interviewer: Walk me through your month-end vendor billing workflow and where approvals get stuck.
+
+Participant: Most of our supplier invoices match standardized retainer schedules, so checking standard bills against purchase orders only takes about forty-five minutes each week. Our real annoyance happens around cross-border retainers and chat-based approval experiments we tried last year.
+
+Interviewer: What happened when you tested a Slack approval tool without ERP write-back?
+
+Participant: We piloted a Slack approval bot for three weeks and dropped it because read-only alerts without ERP write-back doubled our work. Managers clicked an emoji in Slack and assumed the bill was booked, while our controller still had to re-enter every approval inside the accounting ledger manually. We would never pay for an approval digest that cannot write directly back into our ERP.
+
+Interviewer: What about multi-currency tax reconciliation during your monthly close?
+
+Participant: Multi-currency tax rounding differences on our two Canadian suppliers create minor close friction, though they never delay final reporting by more than an hour. A multi-currency tax automation add-on sounds helpful someday if our international volume grows beyond two Canadian accounts, though it is not painful enough to buy right now.
+
+Interviewer: What kind of improvement would make your controller adopt a new AP workflow immediately?
+
+Participant: Automated two-way sync inside our existing accounting system, complete with verified variance notes and clear audit logs showing who approved every adjustment and why. When our external auditors review quarterly payables, they always inspect the original approval record directly inside the general ledger rather than screenshots from chat threads. Any new tool has to respect that accounting boundary first before our controller will sign off on rolling it out across departments.

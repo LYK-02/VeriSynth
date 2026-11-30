@@ -1,0 +1,15 @@
+Interviewer: Could you introduce your role and walk through how vendor spend approvals happen on your team?
+
+Participant: Sure, I am Sam T. on the operations side, and I oversee vendor onboarding and software renewals. Most of our vendor bills are predictable monthly SaaS subscriptions, so our accounting team relies on pre-approved annual budgets rather than line-by-line PO matching. We do spend a fair amount of time chasing managers to confirm seat counts before annual renewals hit, which usually takes a few quick messages at the end of the quarter.
+
+Interviewer: Do you spend much time checking PDFs against purchase orders or handling currency conversions?
+
+Participant: Not really on POs, since we only issue formal purchase orders for large annual contracts. Our accounting clerk handles the routine monthly bills directly inside the ledger in under an hour a week. As for currencies, nearly every SaaS vendor bills us in dollars, so tax and currency reconciliation has never delayed our close.
+
+Interviewer: What about using a paid Slack approval digest tool that summarizes pending bills without touching your ERP?
+
+Participant: Oh yeah, a Slack summary digest sounds nice in theory, I would probably take a look if you built one someday. Our managers live in Slack all day, so seeing a tidy morning list feels convenient when you ask me about it, though right now our email reminders work fine enough that we have not budgeted for anything new.
+
+Interviewer: What actually motivated you to sign an annual contract for your current spend-tracking tool?
+
+Participant: We already allocate budget every quarter for automated spend approval workflows because our CFO mandates signed audit trails before renewals clear. When we bought our current contract tracker, the main selling point was having one clear approval timestamp and renewal alert ninety days ahead of auto-renewal dates so finance never gets surprised by an unwanted SaaS fee.

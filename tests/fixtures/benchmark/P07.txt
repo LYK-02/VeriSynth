@@ -1,0 +1,15 @@
+Interviewer: Walk me through how supplier invoices arrive and get checked before payment at your company.
+
+Participant: Our purchasing managers issue purchase orders in Xero, while suppliers email PDF invoices directly to an accounts inbox. Every week I spend three to four hours matching incoming vendor PDFs against ERP purchase orders by hand. Half the time a supplier groups two separate purchase orders onto one PDF, so I end up exporting tables to Excel and highlighting matched rows manually to avoid double-entering freight lines.
+
+Interviewer: Do multi-currency VAT rules or international tax adjustments slow down your month-end close?
+
+Participant: Not at all, we buy exclusively from domestic vendors in one currency, so tax reconciliation takes just a couple of clicks inside Xero.
+
+Interviewer: Have you experimented with Slack alerts or approval digest bots for pending invoices?
+
+Participant: We tried a Slack approval summary bot during a free trial and disabled it immediately because without direct ERP write-back our managers still had to log into Xero anyway. Asking an executive to approve twice—once in chat and once in accounting—just adds friction instead of saving time.
+
+Interviewer: What happens when an invoice price is higher than the original purchase order?
+
+Participant: I take screenshots of both PDFs and email the department buyer asking whether the variance is real. Usually they reply a day later saying they verbally agreed to a rush delivery fee, which means I manually edit the Xero line description and re-check the invoice math all over again. Anything that caught PO mismatches automatically and wrote approved adjustments into Xero would save hours every single week.

@@ -1,0 +1,15 @@
+Interviewer: How does your finance operations team handle incoming vendor invoices every week?
+
+Participant: We receive roughly sixty supplier PDFs weekly across manufacturing inputs and facility maintenance. Manually verifying vendor PDFs line by line against NetSuite purchase orders takes me about four hours every Thursday. Even minor freight adjustments or fuel surcharges force us to pause the batch, open the original PO PDF, and confirm whether the buyer authorized the extra cost.
+
+Interviewer: Have you allocated budget for tools to automate approvals or invoice matching?
+
+Participant: Definitely—our CFO made AP automation a priority for this fiscal quarter. We already budgeted three hundred dollars a month for automated invoice approval tooling in our annual operations plan. We want clear audit trails, variance alerts, and faster sign-off turnaround before our audit cycle starts next spring.
+
+Interviewer: Would a standalone Slack approval digest without direct ERP write-back solve your workflow?
+
+Participant: Honestly a Slack digest sounds lovely, I could see our team trying something like that later this year if we ever have spare bandwidth. It sounds helpful on paper, though right now our priority is replacing manual spreadsheet checks inside NetSuite rather than adding another standalone chat bot.
+
+Interviewer: Does multi-currency tax handling add significant time to your month-end close?
+
+Participant: Not really; nearly all of our plant vendors are domestic, so multi-currency tax rules rarely come up outside one annual trade show invoice. Fixing line-level PO matching inside NetSuite would eliminate ninety percent of our weekly AP stress. Once our buyers get automated variance alerts showing which freight charge differed from the original order, our accounting lead can close weekly payables in under an hour instead of spending entire Thursday afternoons cross-referencing attachments.

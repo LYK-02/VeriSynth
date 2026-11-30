@@ -1,0 +1,15 @@
+Interviewer: Tell me about your current invoice approval and reconciliation setup.
+
+Participant: We handle about ninety supplier bills a month across warehouse operations and engineering vendors. Comparing supplier PDF attachments against ERP purchase orders manually takes our small finance team nearly four hours every Wednesday. Vendors frequently change SKU descriptions slightly between the quote and the final bill, which forces us to inspect every line quantity carefully before releasing payment runs.
+
+Interviewer: Are you currently paying for any approval digest or workflow tools?
+
+Participant: Yes, approvals used to stall for days whenever our VP of operations traveled. We already pay one hundred eighty dollars a month for a Slack approval digest integration and would happily pay for a faster version today. Getting a crisp morning summary inside Slack keeps urgent vendor approvals moving even when leaders are between meetings, although we still check complex PO mismatches directly inside our ERP afterwards.
+
+Interviewer: Does multi-currency tax reconciliation cause bottlenecks for your team at month-end?
+
+Participant: No, virtually every supplier bills in US dollars and our domestic sales tax settings apply automatically without manual work.
+
+Interviewer: If you could improve one thing about your current finance stack, what would it be?
+
+Participant: Linking every incoming PDF directly to the matching purchase order lines before it ever hits that morning approval digest. Right now our Slack digest surfaces the bill amount quickly, which is worth every penny to us, but someone in finance still wastes half a day pre-checking the PDF math beforehand. Fixing line-level verification ahead of approval routing would eliminate almost every late-night correction before our controller runs weekly ACH vendor payouts.

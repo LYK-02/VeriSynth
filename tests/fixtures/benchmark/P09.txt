@@ -1,0 +1,15 @@
+Interviewer: Thanks for chatting today. Could you introduce yourself and describe how vendor bills are handled on your procurement team?
+
+Participant: Sure, I am Sam K. in procurement, and I coordinate vendor contracts and quarterly hardware orders. Our buyers create purchase orders for equipment, and once the warehouse confirms delivery, finance posts the invoice. We review high-value equipment bills individually, while routine software renewals pass through automatically under pre-approved annual spend caps.
+
+Interviewer: Does multi-currency tax reconciliation cause most of your month-end close delays?
+
+Participant: Not at all—multi-currency tax reconciliation only takes fifteen minutes because our billing software calculates cross-border VAT automatically. We rarely see currency mismatches hold up closing our books, since almost all international transactions settle through our corporate card provider with automated tax mapping.
+
+Interviewer: What if you had a lightweight Slack approval digest that summarized pending vendor bills without writing back to your ERP?
+
+Participant: A Slack approval digest sounds really nice and convenient, I might test it out down the road if you launch it. Our buyers check Slack constantly, so a clean morning card seems appealing in principle, though we have not evaluated any new software or set aside budget for chat tools this year.
+
+Interviewer: Where does your procurement team actually spend unexpected manual hours each month?
+
+Participant: Mostly chasing delivery packing slips from regional warehouses so finance knows which partial shipments actually arrived on the loading dock. When a vendor sends a bill early before receiving logs are updated, our buyers spend time messaging warehouse supervisors to verify box counts before signing off.

@@ -1,0 +1,20 @@
+{
+  "niche": "B2B month-end vendor invoice reconciliation and ERP approvals",
+  "hypotheses": [
+    {
+      "id": "h1",
+      "idx": 1,
+      "text": "Finance teams spend 3+ hours every week manually matching vendor PDFs against ERP purchase orders."
+    },
+    {
+      "id": "h2",
+      "idx": 2,
+      "text": "Ops leads will pay $150/month for an automated Slack approval digest without ERP write-back."
+    },
+    {
+      "id": "h3",
+      "idx": 3,
+      "text": "Multi-currency tax reconciliation causes most month-end close delays for B2B finance teams."
+    }
+  ]
+}

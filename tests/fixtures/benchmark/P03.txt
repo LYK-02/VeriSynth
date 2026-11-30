@@ -1,0 +1,15 @@
+Interviewer: Thanks for joining. How does your team review and approve incoming supplier invoices today?
+
+Participant: We process roughly one hundred twenty invoices every month from regional freight carriers and packaging suppliers. Each week starts with someone downloading attachments from our accounts-payable inbox and matching them against PO receipts in QuickBooks. Reconciling supplier PDFs against our ERP purchase orders eats up three hours every single week. Even when the total dollar amount looks right, hidden pallet fees buried in paragraph notes mean we have to inspect every PDF page carefully before scheduling ACH runs.
+
+Interviewer: Have you tested notification bots or Slack digests to speed up sign-offs?
+
+Participant: We tested an automated Slack approval digest for a month and hated having to switch back to the ERP to approve anyway. Our plant managers already get forty Slack messages before nine in the morning, so a read-only summary card just gets buried under delivery alerts. We refused to pay for any Slack notification tool that cannot write approved bill records straight into our accounting system. Without two-way ERP sync, someone in finance still ends up clicking every bill twice.
+
+Interviewer: How much time goes into multi-currency tax reconciliation at month-end?
+
+Participant: Almost zero, because all of our packaging and freight partners invoice in one local currency and use flat domestic sales tax rates configured inside QuickBooks.
+
+Interviewer: What kind of workflow would your finance lead actually trust enough to adopt?
+
+Participant: First, it has to show the exact supplier PDF lines next to the matching purchase order quantities so our controller can verify why an amount changed. Second, any approval button needs to write the decision and approver timestamp directly back into QuickBooks so finance does not copy statuses over manually. Right now our biggest frustration is not missing notifications; it is repetitive side-by-side PDF checking and re-entering approval notes across two disconnected systems.

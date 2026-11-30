@@ -1,0 +1,19 @@
+Interviewer: Thanks for taking twenty minutes today. Walk me through how your finance team closes vendor bills each week.
+
+Participant: Every Thursday afternoon I open three different shared inboxes and start downloading supplier PDF invoices one by one. We spend four hours every Friday matching supplier PDFs line by line against NetSuite purchase orders. Because our vendors format freight charges differently, half the line totals never match on the first pass, so I keep two spreadsheets open side by side just to verify unit quantities before posting anything.
+
+Interviewer: What happens when a line item differs from the original purchase order?
+
+Participant: Then the real chase begins. Half the invoices arrive with unapproved shipping surcharges that require manual Slack follow-ups with warehouse managers. Once someone finally replies two days later, I still have to re-check the PDF attachment because people often approve the wrong invoice number. Honestly, manually keying line items from vendor PDFs into our ERP ledger creates constant copy-paste mistakes. Last month a single transposed SKU delayed an entire hardware vendor batch by ten days.
+
+Interviewer: Have you tried lightweight tools like Slack summary bots to track pending approvals?
+
+Participant: Yes, and it lasted less than two weeks. We tried a read-only Slack alert bot last quarter and turned it off because nobody trusts tools that cannot update NetSuite directly. Getting a ping in chat just creates a second inbox to clear unless clicking approve actually writes the status and GL code back into the ERP.
+
+Interviewer: Does multi-currency tax handling slow down your month-end close?
+
+Participant: Not really for us. Ninety-five percent of our suppliers bill in US dollars on standard domestic terms, so currency conversion and VAT codes take maybe ten minutes total during close.
+
+Interviewer: Before we wrap up, what is the single part of invoice prep you wish disappeared tomorrow?
+
+Participant: Copying vendor line items and matching them against purchase orders by hand drains half of our Friday every single week. If an assistant verified the line math inside our existing ERP workflow and wrote approvals straight back, we would stop losing Fridays to spreadsheet checking.
