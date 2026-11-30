@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-30 05:40 IST (+0530) — T-016: 12-interview synthetic benchmark fixtures and ground truth
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (following `00_START_HERE.md` plan order before `T-014`)
+- **What:** Created `tests/fixtures/hypotheses.json`, `tests/fixtures/benchmark/P01.txt`..`P12.txt`, `tests/fixtures/expected_counts.json`, and `tests/fixtures/check_fixtures.py`; updated `TASK_TRACKER.md` (`T-016` ☑), `CHANGELOG.md`, and `graphify-out/`.
+- **Why:** Provide a deterministic synthetic B2B benchmark pack (invoices/PO approvals) with ground-truth counts and verdicts ahead of `T-014` (`extract.py`), `T-015` (`verify.py`), `T-020` (`cluster.py`), and `T-030` (stopwatch trial).
+- **How:** Authored 11 ready interviews (`P01..P11`, 261–352 words each) + 1 `too_short` interview (`P12`, 67 words -> `N = 11`). Seeded 4 themes (`7/11`, `5/11`, `4/11`, and weak-signal `2/11`), `P01` repeating the Theme 1 pain 3 times, 3 polite false signals (`P04`, `P09`, `P10` -> `h2` stays `contradicted` instead of `mixed`), `h1` `supported` (`7/11`), `h3` `insufficient` (`S=1, C=1, soft=1`), and a similar-name speaker trap (`Sam T.` in `P04`, `Sam K.` in `P09`, plus leading `Interviewer:` OCR question in `P06`). `check_fixtures.py` checks exact substring turns, 5–60 word quote bounds, word counts, zero PII patterns, and `compute_hypothesis_verdict` parity.
+- **Verification:** Ran `.venv/bin/python tests/fixtures/check_fixtures.py` (`FIXTURES OK: {"ready_count": 11, "themes": 4, ...}`), `./scripts/check.sh` (secret scan, fixture check, ruff, black, 24/24 pytest tests passed), and `graphify update .`.
+- **Gotchas / Next:** Remember `P12.txt` is excluded from `ready_interview_count` (`N=11`). Next task in `00_START_HERE.md` plan order: `T-014` (`src/backend/pipeline/extract.py` + `src/backend/llm/prompts/extract.md`).
+
 ## 2026-11-30 05:28 IST (+0530) — T-013 (+ NVIDIA NIM): Provider router, env config, structured logging, and mocked failover tests
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (Owner A)

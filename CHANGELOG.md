@@ -2,6 +2,7 @@
 Format: date — change — files. Newest first.
 
 ## 2026-11-30
+- T-016: Added 12-interview synthetic B2B benchmark fixtures (`tests/fixtures/hypotheses.json`, `benchmark/P01.txt..P12.txt`), plan-authored ground truth (`expected_counts.json`), and validator (`check_fixtures.py`); all quotes, counts, `too_short`, polite false signals, and PII scans pass.
 - T-013 (+ NVIDIA NIM): Implemented `src/backend/config.py`, `src/backend/util/logging.py`, `src/backend/llm/` (`base.py`, `schemas.py`, `gemini.py`, `groq.py`, `nvidia.py`, `openrouter.py`, `ollama.py`, `router.py`), and 8 mocked `respx` tests in `tests/backend/test_router.py`; updated `INTEGRATION_SPEC.md`, `DEMO_GUIDE.md`, `OBSERVABILITY.md`, `DECISIONS.md` (`D-004`), and `TASK_TRACKER.md` (`T-013` ☑).
 - Added NVIDIA NIM environment variables (`NVIDIA_API_KEY`, `NVIDIA_BASE_URL`, `MODEL_NVIDIA`, `NVIDIA_RPM_LIMIT`) to `.env.example` (names only), local `.env`, `docs/development/ENVIRONMENT.md`, and `docs/project-management/DECISIONS.md` (`D-014`).
 - T-011/T-012: Implemented `src/backend/util/normalize.py`, `src/backend/util/chunking.py`, `src/backend/pipeline/scrub.py`, `src/backend/pipeline/ingest.py`, and 8 unit tests in `tests/backend/test_scrub.py` (all 16 backend tests pass).

@@ -14,7 +14,7 @@ Status: ☐ todo · ◐ in progress · ☑ done · ✖ cut. Owners: **A** = back
 - ☑ T-013 Provider router + mocked-429 test (A)
 - ☐ T-014 Extract stage + schema + prompts (A)
 - ☐ T-015 Verify stage + tests incl. planted fake quote (A)
-- ☐ T-016 Write 12-interview benchmark + expected_counts.json (B, with A review)
+- ☑ T-016 Write 12-interview benchmark + expected_counts.json (B, with A review)
 - ☐ T-017 Design tokens + base components (B)
 
 ## Phase 2 — Review gate (Dec 6–12)
