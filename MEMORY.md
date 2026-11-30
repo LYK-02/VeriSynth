@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-30 21:29 IST (+0530) — T-015: Deterministic quote verification stage
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (Owner A)
+- **What:** Added `src/backend/pipeline/verify.py` (`VerifyResult`, `VerifyStageResult`, `count_words`, `verify_claim`, `run_verify_stage`) and `tests/backend/test_verify.py` (13 tests); updated `TASK_TRACKER.md` (`T-015` ☑), `CHANGELOG.md`, and `graphify-out/`.
+- **Why:** Enforce VeriSynth's core guardrail that no unverified or hallucinated quote reaches counts, Review Gate themes, or briefs — purely in deterministic Python with zero LLM calls and exact character offsets in `scrubbed_text`.
+- **How:** `verify_claim` normalizes candidate quotes (`normalize_quote`) and enforces `5..60` whitespace words (`too_short` / `too_long`), checks `participant_id` against `interview_participant_id` if provided, permits only `"interviewee"` turns when speaker labels exist (or `"unknown"` only when all turns lack labels), and searches turn-by-turn with `normalize_with_map` so quotes spanning two turns always fail (`not_found`), interviewer/non-interviewee matches return `wrong_speaker`, and verified matches map exact `[start_char, end_char)` offsets into `scrubbed_text`. `run_verify_stage` runs purely over stored claims/interviews inside `transaction(conn)`, persists results via `repositories.update_claim_verification`, and logs a summary row in `run_events` without logging transcript text.
+- **Verification:** Ran `./scripts/check.sh` and `.venv/bin/pytest -v` — secret hygiene passed, `check_fixtures.py` passed, `ruff check` passed, `black --check` passed (`30 files would be left unchanged`), and all 40 pytest tests passed in 0.53s (13 new verification tests including `expected_counts.json` seeded quote checks and 100% planted-fake rejection).
+- **Gotchas / Next:** Verification contains zero counting logic (SQL participant counting lives in `src/backend/db/repositories.py`). Next backend task is `T-020` (`cluster.py` + recount + hypothesis rules), or `T-017` (frontend design tokens + base components).
+
 ## 2026-11-30 05:47 IST (+0530) — T-014: Claim extraction stage and prompt
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (Owner A)

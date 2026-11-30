@@ -2,6 +2,7 @@
 Format: date — change — files. Newest first.
 
 ## 2026-11-30
+- T-015: Implemented deterministic quote verification stage in `src/backend/pipeline/verify.py` (`verify_claim`, `count_words`, `run_verify_stage`) and 13 unit/fixture/DB tests in `tests/backend/test_verify.py` covering offsets, planted fakes, paraphrases, wrong speaker, cross-turn quotes, Unicode/case/whitespace normalization, cross-participant rejection, 5–60 word bounds, and DB updates (40/40 tests passing).
 - T-014: Implemented `src/backend/llm/prompts/extract.md`, `src/backend/pipeline/extract.py`, `list_turns` / `delete_claims_for_run` in `src/backend/db/repositories.py`, and 3 `MockProvider` unit tests in `tests/backend/test_extract.py` (27/27 tests passing).
 - T-016: Added 12-interview synthetic B2B benchmark fixtures (`tests/fixtures/hypotheses.json`, `benchmark/P01.txt..P12.txt`), plan-authored ground truth (`expected_counts.json`), and validator (`check_fixtures.py`); all quotes, counts, `too_short`, polite false signals, and PII scans pass.
 - T-013 (+ NVIDIA NIM): Implemented `src/backend/config.py`, `src/backend/util/logging.py`, `src/backend/llm/` (`base.py`, `schemas.py`, `gemini.py`, `groq.py`, `nvidia.py`, `openrouter.py`, `ollama.py`, `router.py`), and 8 mocked `respx` tests in `tests/backend/test_router.py`; updated `INTEGRATION_SPEC.md`, `DEMO_GUIDE.md`, `OBSERVABILITY.md`, `DECISIONS.md` (`D-004`), and `TASK_TRACKER.md` (`T-013` ☑).
