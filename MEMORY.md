@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-30 22:46 IST (+0530) — Frontend Polish (`unslop` + `.agents` task-matched skills)
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (`gravitas`, `unslop`, `frontend-developer`, `frontend-security-coder`, `code-review-excellence`, `test-automator`)
+- **What:** Polished `src/frontend/` without altering `DESIGN_SYSTEM.md` tokens/fonts/radii: updated `AppShell.tsx` (hide redundant `Use my interviews` nav on `/new` & `/runs/*`, add `rel="noopener noreferrer"`, uniform `16px` `strokeWidth={1.5}`), `lib/api.ts` (`encodeURIComponent` on `runId`/`interviewId` segments), `lib/copy.ts` (stripped ellipses/periods, fixed mobile-clipped placeholder `"Optional, e.g. P01"`), `components/ui/{Button,Badge,Banner,Stepper,Modal,Toast}.tsx` (`strokeWidth={1.5}` 16px icons, explicit transition list + subtle press state), `app/new/page.tsx` (`<textarea rows={2}>` for wrapping hypotheses on 375px mobile, compact mobile interview rows, `tabular-nums`), `app/runs/[id]/processing/page.tsx` (static `--rule` skeleton blocks instead of `animate-pulse`), and added S3 Axe check in `tests/e2e/new_run_and_processing.spec.ts`. Updated `CHANGELOG.md` and `graphify-out/`.
+- **Why:** Fix real mobile clipping, redundant header chrome, icon/motion inconsistencies, copy ellipses, and URL path-encoding gaps discovered by applying `.agents` frontend/security/unslop skills before starting `T-023`.
+- **How:** Audited code and `1280px`/`375px` screenshots first (`unslop` Light Slop / Polish mode), presented the 5-line Direction, received confirmation (`1`), applied scoped edits keeping all `DESIGN_SYSTEM.md` tokens intact, rebuilt, and visually verified updated screenshots.
+- **Verification:** `prettier --write` clean; `npm --prefix src/frontend run typecheck` (`0`); `next lint` (`No ESLint warnings or errors`); zero hard-coded hex (`NO_HEX_IN_COMPONENTS_OR_APP`); `next build` (`6/6` static pages, First Load JS `113-122 kB`); `npm --prefix src/frontend run test:e2e` (`3 passed (12.5s)`, `0` Axe violations on both S2 and S3, zero 375px horizontal overflow, inspected all 4 updated screenshots); `./scripts/check.sh` and `graphify update .` clean.
+- **Gotchas / Next:** Ready to build **T-023** (`/runs/[id]/review` S4 Review Gate UI) applying `gravitas`, `frontend-developer`, `frontend-security-coder`, `code-review-excellence`, `test-automator`, and `unslop` from the start.
+
 ## 2026-11-30 22:35 IST (+0530) — Project skill install: unslop
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent + developer
