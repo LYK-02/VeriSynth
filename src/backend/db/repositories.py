@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import json
 import sqlite3
+import uuid
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -22,6 +23,16 @@ ACTIVE_THEME_STATUSES = ("proposed", "approved")
 
 class VersionConflictError(Exception):
     """Raised when optimistic locking expected_version does not match stored version."""
+
+
+class RepositoryRuleError(Exception):
+    """Raised when a domain invariant (UNDECIDED_THEMES, MERGE_INVALID, etc.) fails."""
+
+    def __init__(self, code: str, message: str, *, status_code: int = 409) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.status_code = status_code
 
 
 def utc_now_iso() -> str:
@@ -759,3 +770,472 @@ def summarize_llm_usage(conn: sqlite3.Connection, run_id: str) -> list[dict[str,
         (run_id,),
     ).fetchall()
     return [dict(r) for r in rows]
+
+
+def get_interview(
+    conn: sqlite3.Connection,
+    run_id: str,
+    interview_id: str,
+) -> dict[str, Any] | None:
+    """Fetch a single interview scoped to run_id."""
+    row = conn.execute(
+        "SELECT * FROM interviews WHERE id = ? AND run_id = ?",
+        (interview_id, run_id),
+    ).fetchone()
+    return _row_to_dict(row)
+
+
+def delete_interview(conn: sqlite3.Connection, run_id: str, interview_id: str) -> bool:
+    """Delete a single interview (cascading turns) before run start."""
+    cur = conn.execute(
+        "DELETE FROM interviews WHERE id = ? AND run_id = ?",
+        (interview_id, run_id),
+    )
+    return cur.rowcount > 0
+
+
+def get_theme(conn: sqlite3.Connection, run_id: str, theme_id: str) -> dict[str, Any] | None:
+    """Fetch a single theme scoped to run_id."""
+    row = conn.execute(
+        "SELECT * FROM themes WHERE id = ? AND run_id = ?",
+        (theme_id, run_id),
+    ).fetchone()
+    return _row_to_dict(row)
+
+
+def list_claims_for_active_themes(
+    conn: sqlite3.Connection,
+    run_id: str,
+) -> dict[str, list[dict[str, Any]]]:
+    """Return verified ready claims grouped by active theme_id with scrubbed context source."""
+    rows = conn.execute(
+        """
+        SELECT tc.theme_id AS theme_id,
+               c.id AS id,
+               c.participant_id AS participant_id,
+               c.claim_type AS claim_type,
+               c.summary AS summary,
+               c.quote AS quote,
+               c.start_char AS start_char,
+               c.end_char AS end_char,
+               c.hypothesis_id AS hypothesis_id,
+               c.stance AS stance,
+               i.scrubbed_text AS scrubbed_text
+        FROM theme_claims tc
+        JOIN themes t ON t.id = tc.theme_id
+        JOIN claims c ON c.id = tc.claim_id
+        JOIN interviews i ON i.id = c.interview_id
+        WHERE t.run_id = ? AND t.status IN ('proposed', 'approved')
+          AND c.verified = 1 AND i.status = 'ready'
+        ORDER BY c.participant_id ASC, c.start_char ASC, c.id ASC
+        """,
+        (run_id,),
+    ).fetchall()
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        grouped.setdefault(str(row["theme_id"]), []).append(dict(row))
+    return grouped
+
+
+def list_unverified_claims(conn: sqlite3.Connection, run_id: str) -> list[dict[str, Any]]:
+    """Return unverified claims for the Review Gate Unverified tray."""
+    rows = conn.execute(
+        """
+        SELECT id, participant_id, claim_type, summary, quote, verify_reason
+        FROM claims
+        WHERE run_id = ? AND verified = 0
+        ORDER BY participant_id ASC, id ASC
+        """,
+        (run_id,),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def count_decisions(conn: sqlite3.Connection, run_id: str) -> int:
+    """Return total append-only decisions recorded for a run."""
+    row = conn.execute(
+        "SELECT COUNT(*) AS cnt FROM decisions WHERE run_id = ?",
+        (run_id,),
+    ).fetchone()
+    return int(row["cnt"]) if row is not None else 0
+
+
+def get_brief(conn: sqlite3.Connection, run_id: str) -> dict[str, Any] | None:
+    """Fetch persisted decision brief row if generated."""
+    row = conn.execute("SELECT * FROM briefs WHERE run_id = ?", (run_id,)).fetchone()
+    return _row_to_dict(row)
+
+
+def record_retry_decision(
+    conn: sqlite3.Connection,
+    *,
+    run_id: str,
+    failed_stage: str | None,
+) -> int:
+    """Append an immutable audit row recording a human pipeline retry."""
+    return append_decision(
+        conn,
+        run_id=run_id,
+        action="retry_stage",
+        before_obj={"state": "failed_retryable", "failed_stage": failed_stage},
+        after_obj={"state": "retrying", "resume_stage": failed_stage},
+    )
+
+
+def decide_theme_atomic(
+    conn: sqlite3.Connection,
+    *,
+    run_id: str,
+    theme_id: str,
+    action: str,
+    expected_version: int,
+    note: str | None = None,
+) -> dict[str, Any]:
+    """Apply approve/reject/undo decision and append audit row in one transaction."""
+    status_map = {
+        "approve": "approved",
+        "reject": "rejected",
+        "undo": "proposed",
+        "propose": "proposed",
+    }
+    target_status = status_map[action]
+    audit_action = "undo" if target_status == "proposed" else action
+
+    with transaction(conn):
+        row = get_theme(conn, run_id, theme_id)
+        if row is None:
+            raise RepositoryRuleError(
+                "THEME_NOT_ACTIVE", "Theme not found in this run.", status_code=409
+            )
+        old_status = str(row["status"])
+        if old_status in ("merged", "split"):
+            raise RepositoryRuleError(
+                "THEME_NOT_ACTIVE",
+                f"Theme cannot be modified from '{old_status}'.",
+                status_code=409,
+            )
+        if action in ("approve", "reject") and old_status not in ACTIVE_THEME_STATUSES:
+            raise RepositoryRuleError(
+                "THEME_NOT_ACTIVE", f"Theme is '{old_status}' and not active.", status_code=409
+            )
+
+        updated = update_theme_with_version(
+            conn,
+            theme_id,
+            expected_version=expected_version,
+            status=target_status,
+        )
+        append_decision(
+            conn,
+            run_id=run_id,
+            theme_id=theme_id,
+            action=audit_action,
+            before_obj={"status": old_status, "version": int(row["version"])},
+            after_obj={
+                "status": target_status,
+                "version": int(updated["version"]),
+                **({"compensating": True} if target_status == "proposed" else {}),
+            },
+            note=note,
+        )
+        return updated
+
+
+def rename_theme_atomic(
+    conn: sqlite3.Connection,
+    *,
+    run_id: str,
+    theme_id: str,
+    new_title: str,
+    expected_version: int,
+    note: str | None = None,
+) -> dict[str, Any]:
+    """Rename an active theme with version check and append an audit decision atomically."""
+    with transaction(conn):
+        row = get_theme(conn, run_id, theme_id)
+        if row is None or str(row["status"]) not in ACTIVE_THEME_STATUSES:
+            raise RepositoryRuleError(
+                "THEME_NOT_ACTIVE", "Theme is missing or not active.", status_code=409
+            )
+        old_title = str(row["title"])
+        updated = update_theme_with_version(
+            conn,
+            theme_id,
+            expected_version=expected_version,
+            title=new_title,
+        )
+        append_decision(
+            conn,
+            run_id=run_id,
+            theme_id=theme_id,
+            action="rename",
+            before_obj={"title": old_title, "version": int(row["version"])},
+            after_obj={"title": new_title, "version": int(updated["version"])},
+            note=note,
+        )
+        return updated
+
+
+def merge_themes_atomic(
+    conn: sqlite3.Connection,
+    *,
+    run_id: str,
+    theme_ids: Sequence[str],
+    new_title: str,
+    expected_versions: Mapping[str, int],
+    note: str | None = None,
+) -> dict[str, Any]:
+    """Merge >=2 distinct active themes and insert one audit row in one transaction."""
+    unique_ids: list[str] = []
+    for tid in theme_ids:
+        if tid in unique_ids:
+            raise RepositoryRuleError(
+                "MERGE_INVALID", "Duplicate theme_id in merge request.", status_code=422
+            )
+        unique_ids.append(tid)
+    if len(unique_ids) < 2:
+        raise RepositoryRuleError(
+            "MERGE_INVALID", "Merge requires at least 2 distinct active themes.", status_code=422
+        )
+
+    with transaction(conn):
+        sources: list[dict[str, Any]] = []
+        for tid in unique_ids:
+            row = get_theme(conn, run_id, tid)
+            if row is None:
+                raise RepositoryRuleError(
+                    "MERGE_INVALID", f"Theme '{tid}' not found in run.", status_code=422
+                )
+            if str(row["status"]) not in ACTIVE_THEME_STATUSES:
+                raise RepositoryRuleError(
+                    "THEME_NOT_ACTIVE",
+                    f"Theme '{tid}' is '{row['status']}' and cannot be merged.",
+                    status_code=409,
+                )
+            sources.append(row)
+
+        for src in sources:
+            tid = str(src["id"])
+            if tid not in expected_versions:
+                raise RepositoryRuleError(
+                    "VALIDATION_ERROR",
+                    f"Missing expected_version for theme '{tid}'.",
+                    status_code=422,
+                )
+            check_expected_version(int(src["version"]), int(expected_versions[tid]))
+
+        placeholders = ",".join("?" for _ in unique_ids)
+        claim_rows = conn.execute(
+            f"SELECT DISTINCT claim_id FROM theme_claims WHERE theme_id IN ({placeholders})",
+            tuple(unique_ids),
+        ).fetchall()
+        merged_claim_ids = [str(r["claim_id"]) for r in claim_rows]
+
+        new_theme_id = str(uuid.uuid4())
+        new_theme = create_theme(
+            conn,
+            theme_id=new_theme_id,
+            run_id=run_id,
+            title=new_title,
+            description="",
+            status="proposed",
+            origin="human_merge",
+            position=min(int(s["position"]) for s in sources),
+        )
+        for src in sources:
+            tid = str(src["id"])
+            update_theme_with_version(
+                conn,
+                tid,
+                expected_version=int(expected_versions[tid]),
+                status="merged",
+                merged_into=new_theme_id,
+            )
+        link_theme_claims(conn, run_id, new_theme_id, merged_claim_ids)
+
+        append_decision(
+            conn,
+            run_id=run_id,
+            theme_id=new_theme_id,
+            action="merge",
+            before_obj={
+                "sources": [
+                    {
+                        "id": str(s["id"]),
+                        "title": str(s["title"]),
+                        "status": str(s["status"]),
+                        "version": int(s["version"]),
+                    }
+                    for s in sources
+                ]
+            },
+            after_obj={
+                "merged_theme_id": new_theme_id,
+                "title": new_title,
+                "status": "proposed",
+                "claim_ids": merged_claim_ids,
+            },
+            note=note,
+        )
+        return new_theme
+
+
+def split_theme_atomic(
+    conn: sqlite3.Connection,
+    *,
+    run_id: str,
+    theme_id: str,
+    groups: Sequence[tuple[str, Sequence[str]]],
+    expected_version: int,
+    note: str | None = None,
+) -> list[dict[str, Any]]:
+    """Split an active theme into >=2 disjoint claim groups in one transaction."""
+    if len(groups) < 2:
+        raise RepositoryRuleError(
+            "SPLIT_INVALID", "Split requires at least 2 groups.", status_code=422
+        )
+
+    grouped_seen: set[str] = set()
+    clean_groups: list[tuple[str, list[str]]] = []
+    for title, claim_ids in groups:
+        if not claim_ids:
+            raise RepositoryRuleError(
+                "SPLIT_INVALID", "Each split group must include at least 1 claim.", status_code=422
+            )
+        deduped: list[str] = []
+        for cid in claim_ids:
+            if cid in grouped_seen:
+                raise RepositoryRuleError(
+                    "SPLIT_INVALID",
+                    f"Claim '{cid}' cannot appear in multiple split groups.",
+                    status_code=422,
+                )
+            grouped_seen.add(cid)
+            deduped.append(cid)
+        clean_groups.append((title, deduped))
+
+    with transaction(conn):
+        source = get_theme(conn, run_id, theme_id)
+        if source is None or str(source["status"]) not in ACTIVE_THEME_STATUSES:
+            raise RepositoryRuleError(
+                "THEME_NOT_ACTIVE", "Theme is missing or not active.", status_code=409
+            )
+        check_expected_version(int(source["version"]), expected_version)
+
+        existing_rows = conn.execute(
+            "SELECT claim_id FROM theme_claims WHERE theme_id = ?",
+            (theme_id,),
+        ).fetchall()
+        existing_ids = [str(r["claim_id"]) for r in existing_rows]
+        existing_set = set(existing_ids)
+
+        if not grouped_seen.issubset(existing_set):
+            raise RepositoryRuleError(
+                "SPLIT_INVALID",
+                "Split groups may only reference claims belonging to the target theme.",
+                status_code=422,
+            )
+
+        update_theme_with_version(
+            conn,
+            theme_id,
+            expected_version=expected_version,
+            status="split",
+        )
+
+        leftovers = [cid for cid in existing_ids if cid not in grouped_seen]
+        if leftovers:
+            clean_groups.append(("Unthemed", leftovers))
+
+        base_pos = int(source["position"])
+        created_themes: list[dict[str, Any]] = []
+        for offset, (title, cids) in enumerate(clean_groups):
+            new_id = str(uuid.uuid4())
+            created = create_theme(
+                conn,
+                theme_id=new_id,
+                run_id=run_id,
+                title=title,
+                description="",
+                status="proposed",
+                origin="human_split",
+                position=base_pos + offset,
+            )
+            link_theme_claims(conn, run_id, new_id, cids)
+            created_themes.append(created)
+
+        append_decision(
+            conn,
+            run_id=run_id,
+            theme_id=theme_id,
+            action="split",
+            before_obj={
+                "theme_id": theme_id,
+                "title": str(source["title"]),
+                "status": str(source["status"]),
+                "claim_ids": existing_ids,
+            },
+            after_obj={
+                "new_themes": [{"theme_id": t["id"], "title": t["title"]} for t in created_themes]
+            },
+            note=note,
+        )
+        return created_themes
+
+
+def lock_run_atomic(
+    conn: sqlite3.Connection,
+    *,
+    run_id: str,
+    note: str | None = None,
+    expected_version: int | None = None,
+) -> dict[str, Any]:
+    """Server-enforced Review Gate: lock review iff zero themes remain proposed."""
+    with transaction(conn):
+        run = get_run(conn, run_id)
+        if run is None:
+            raise RepositoryRuleError("RUN_NOT_FOUND", "Run not found.", status_code=404)
+        state = str(run["state"])
+        if state in ("locked", "generating_brief", "complete"):
+            raise RepositoryRuleError(
+                "ALREADY_STARTED", "Review is already locked.", status_code=409
+            )
+        if state != "awaiting_review":
+            raise RepositoryRuleError(
+                "NOT_READY",
+                "Run must finish processing before locking review.",
+                status_code=409,
+            )
+
+        undecided_row = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM themes WHERE run_id = ? AND status = 'proposed'",
+            (run_id,),
+        ).fetchone()
+        undecided = int(undecided_row["cnt"]) if undecided_row is not None else 0
+        if undecided > 0:
+            raise RepositoryRuleError(
+                "UNDECIDED_THEMES",
+                f"{undecided} theme(s) remain undecided; approve or reject all themes first.",
+                status_code=409,
+            )
+
+        updated = update_run_state(
+            conn,
+            run_id,
+            "locked",
+            locked_at=utc_now_iso(),
+            expected_version=expected_version,
+        )
+        append_decision(
+            conn,
+            run_id=run_id,
+            action="lock",
+            before_obj={"state": "awaiting_review", "version": int(run["version"])},
+            after_obj={
+                "state": "locked",
+                "locked_at": updated["locked_at"],
+                "version": int(updated["version"]),
+            },
+            note=note,
+        )
+        return updated
