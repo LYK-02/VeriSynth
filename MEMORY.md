@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-30 22:35 IST (+0530) — Project skill install: unslop
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent + developer
+- **What:** Installed `unslop` (`https://github.com/heydamir/unslop`, commit `620163eedb3529d9cd23a3994ed8d287d06f760d`, CC-BY-4.0) into `.agents/skills/unslop/` (`SKILL.md`, `agents/openai.yaml`, `references/`, `scripts/{snapshot,story,story-path}.mjs`); updated `CHANGELOG.md` and `MEMORY.md`.
+- **Why:** Make the `unslop` UI polish skill discoverable inside the VeriSynth workspace (`.agents/skills/*/SKILL.md` project discovery root per `agy-customizations`) without modifying `~/.gemini/config/skills/` globally.
+- **How:** Cloned `heydamir/unslop` cleanly to `/tmp/unslop`, verified `SKILL.md` metadata/attribution and helper scripts, copied `skills/unslop/` into `.agents/skills/unslop/`, verified syntax of all three `.mjs` scripts, and removed the temporary clone (`/tmp/unslop`). Note `.graphifyignore` already excludes `.agents/skills/`.
+- **Verification:** `find /home/laik/VeriSynth/.agents/skills/unslop -type f` listed all 16 installed files; `node --check` passed on `snapshot.mjs`, `story.mjs`, and `story-path.mjs`; `./scripts/check.sh` passed after final edits.
+- **Gotchas / Next:** When invoking `unslop` on VeriSynth screens, `DESIGN_SYSTEM.md` remains source of truth per `AGENTS.md` (colors, fonts, spacing, radii, and component styles may not be changed without `DECISIONS.md`). Installed project-local only (not `~/.gemini/config/skills/`). `skills-lock.json` was left untouched (`computedHash` uses upstream CLI hash format).
+
 ## 2026-11-30 22:25 IST (+0530) — T-017 / T-022: Frontend Paper Trail foundation, S2 New Run & S3 Processing
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (Owner B)
