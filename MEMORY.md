@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-30 22:25 IST (+0530) — T-017 / T-022: Frontend Paper Trail foundation, S2 New Run & S3 Processing
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (Owner B)
+- **What:** Scaffolded Next.js 15 App Router frontend in `src/frontend/` (`styles/tokens.css`, `styles/globals.css`, `tailwind.config.ts`, `lib/{types,copy,validation,api}.ts`, `components/{AppShell,ResponsibleAiModal}.tsx`, `components/ui/{Button,Badge,Card,CountBar,QuoteBlock,Banner,Stepper,Modal,Toast}.tsx`, `app/{layout,page,new/page,expired/page,runs/[id]/processing/page}.tsx`, `playwright.config.ts`) and `tests/e2e/new_run_and_processing.spec.ts`; updated `DECISIONS.md` (`D-010`: SWR), `DEPENDENCIES.md` (pinned frontend versions), `TASK_TRACKER.md` (`T-017` ☑, `T-022` ☑), `CHANGELOG.md`, and `graphify-out/`.
+- **Why:** Establish the "Paper Trail" design-system foundation and deliver accessible S2 New Run creation and S3 Processing flows without building S4 Review Gate yet.
+- **How:** Mapped Tailwind strictly to CSS custom properties in `tokens.css` (zero hard-coded hex values anywhere in components/pages/lib) and loaded `Source Serif 4`, `Inter`, and `JetBrains Mono` via `next/font/google`. Axe audit on S2 flagged `#2E7D5B` text on `#EAF2EF` tint at `4.39:1` contrast, so `Badge` and `AppShell` verified/rejected pills use high-contrast `--ink` text on tinted surfaces with semantic colored icons (`>14:1` contrast). Used `swr` (`D-010`) on S3 for 2s->4s adaptive polling, `?t=` token capture to `sessionStorage` + URL strip, failover/retry/cold-start banners, and auto-redirect to `/runs/[id]/review`.
+- **Verification:** Ran `tsc --noEmit` (0 errors), `next lint` (0 warnings/errors), `next build` (6/6 routes built, First Load JS `113-122 kB` <= 200 kB budget), `prettier --write`, hex-grepping check (`NO_HEX_IN_COMPONENTS_OR_APP`), `./scripts/check.sh` (51/51 backend tests pass), and `npm --prefix src/frontend run test:e2e` (3/3 Playwright tests pass in Chromium, `0` axe-core violations on S2, verified `1280px` desktop & `375px` mobile screenshots without horizontal overflow).
+- **Gotchas / Next:** `next build` requires outbound network for `next/font/google` (completed cleanly outside sandbox); S1 landing page (`app/page.tsx`) currently has minimal hero + demo/new links (full S1 layout is `T-032`), and `/runs/[id]/review` (S4) is next per `00_START_HERE.md` (`T-023`).
+
 ## 2026-11-30 21:55 IST (+0530) — T-021: FastAPI Review Gate APIs, security controls, and atomic decisions
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (Owner A)
