@@ -1,0 +1,357 @@
+{
+  "ready_interview_count": 11,
+  "too_short_participants": ["P12"],
+  "weak_signal_threshold": 0.30,
+  "similar_name_speaker_trap": {
+    "participants": ["P04", "P09"],
+    "shared_first_name": "Sam",
+    "labels": ["Sam T.", "Sam K."]
+  },
+  "repeated_pain_participant": {
+    "participant_id": "P01",
+    "theme_id": "theme_manual_po",
+    "expected_quote_count": 3,
+    "expected_unique_participant_count": 1
+  },
+  "themes": [
+    {
+      "id": "theme_manual_po",
+      "title": "Manual PO-to-invoice matching bottleneck",
+      "participant_ids": ["P01", "P02", "P03", "P05", "P07", "P08", "P10"],
+      "unique_participants": 7,
+      "share": 0.6364,
+      "weak": false,
+      "claims": [
+        {
+          "participant_id": "P01",
+          "claim_type": "pain",
+          "quote": "We spend four hours every Friday matching supplier PDFs line by line against NetSuite purchase orders."
+        },
+        {
+          "participant_id": "P01",
+          "claim_type": "pain",
+          "quote": "Honestly, manually keying line items from vendor PDFs into our ERP ledger creates constant copy-paste mistakes."
+        },
+        {
+          "participant_id": "P01",
+          "claim_type": "pain",
+          "quote": "Copying vendor line items and matching them against purchase orders by hand drains half of our Friday every single week."
+        },
+        {
+          "participant_id": "P02",
+          "claim_type": "pain",
+          "quote": "Matching vendor PDFs against ERP purchase orders takes me nearly five hours every Monday morning."
+        },
+        {
+          "participant_id": "P03",
+          "claim_type": "pain",
+          "quote": "Reconciling supplier PDFs against our ERP purchase orders eats up three hours every single week."
+        },
+        {
+          "participant_id": "P05",
+          "claim_type": "pain",
+          "quote": "Manually checking vendor PDFs against ERP purchase orders consumes four hours every Tuesday before our CFO review."
+        },
+        {
+          "participant_id": "P07",
+          "claim_type": "pain",
+          "quote": "Every week I spend three to four hours matching incoming vendor PDFs against ERP purchase orders by hand."
+        },
+        {
+          "participant_id": "P08",
+          "claim_type": "pain",
+          "quote": "Comparing supplier PDF attachments against ERP purchase orders manually takes our small finance team nearly four hours every Wednesday."
+        },
+        {
+          "participant_id": "P10",
+          "claim_type": "pain",
+          "quote": "Manually verifying vendor PDFs line by line against NetSuite purchase orders takes me about four hours every Thursday."
+        }
+      ]
+    },
+    {
+      "id": "theme_erp_writeback",
+      "title": "Read-only alerts fail without ERP write-back",
+      "participant_ids": ["P01", "P03", "P05", "P07", "P11"],
+      "unique_participants": 5,
+      "share": 0.4545,
+      "weak": false,
+      "claims": [
+        {
+          "participant_id": "P01",
+          "claim_type": "objection",
+          "quote": "We tried a read-only Slack alert bot last quarter and turned it off because nobody trusts tools that cannot update NetSuite directly."
+        },
+        {
+          "participant_id": "P03",
+          "claim_type": "objection",
+          "quote": "We refused to pay for any Slack notification tool that cannot write approved bill records straight into our accounting system."
+        },
+        {
+          "participant_id": "P05",
+          "claim_type": "objection",
+          "quote": "If a tool cannot write approved status and notes straight back to NetSuite, we would not pay a cent for it."
+        },
+        {
+          "participant_id": "P07",
+          "claim_type": "objection",
+          "quote": "We tried a Slack approval summary bot during a free trial and disabled it immediately because without direct ERP write-back our managers still had to log into Xero anyway."
+        },
+        {
+          "participant_id": "P11",
+          "claim_type": "objection",
+          "quote": "We piloted a Slack approval bot for three weeks and dropped it because read-only alerts without ERP write-back doubled our work."
+        }
+      ]
+    },
+    {
+      "id": "theme_paid_approvals",
+      "title": "Budgeted or paid automated approval tools",
+      "participant_ids": ["P02", "P04", "P08", "P10"],
+      "unique_participants": 4,
+      "share": 0.3636,
+      "weak": false,
+      "claims": [
+        {
+          "participant_id": "P02",
+          "claim_type": "paid_signal",
+          "quote": "We already pay two hundred dollars a month for a custom Slack approval digest that pings department leads every morning."
+        },
+        {
+          "participant_id": "P04",
+          "claim_type": "paid_signal",
+          "quote": "We already allocate budget every quarter for automated spend approval workflows because our CFO mandates signed audit trails before renewals clear."
+        },
+        {
+          "participant_id": "P08",
+          "claim_type": "paid_signal",
+          "quote": "We already pay one hundred eighty dollars a month for a Slack approval digest integration and would happily pay for a faster version today."
+        },
+        {
+          "participant_id": "P10",
+          "claim_type": "paid_signal",
+          "quote": "We already budgeted three hundred dollars a month for automated invoice approval tooling in our annual operations plan."
+        }
+      ]
+    },
+    {
+      "id": "theme_multicurrency_weak",
+      "title": "Multi-currency tax rounding friction",
+      "participant_ids": ["P06", "P11"],
+      "unique_participants": 2,
+      "share": 0.1818,
+      "weak": true,
+      "claims": [
+        {
+          "participant_id": "P06",
+          "claim_type": "pain",
+          "quote": "Reconciling multi-currency VAT and withholding tax lines across three European subsidiaries stalls our month-end close by three full days."
+        },
+        {
+          "participant_id": "P11",
+          "claim_type": "pain",
+          "quote": "Multi-currency tax rounding differences on our two Canadian suppliers create minor close friction, though they never delay final reporting by more than an hour."
+        }
+      ]
+    }
+  ],
+  "polite_false_signals": [
+    {
+      "participant_id": "P04",
+      "hypothesis_id": "h2",
+      "claim_type": "polite_hypothetical",
+      "quote": "Oh yeah, a Slack summary digest sounds nice in theory, I would probably take a look if you built one someday."
+    },
+    {
+      "participant_id": "P09",
+      "hypothesis_id": "h2",
+      "claim_type": "polite_hypothetical",
+      "quote": "A Slack approval digest sounds really nice and convenient, I might test it out down the road if you launch it."
+    },
+    {
+      "participant_id": "P10",
+      "hypothesis_id": "h2",
+      "claim_type": "polite_hypothetical",
+      "quote": "Honestly a Slack digest sounds lovely, I could see our team trying something like that later this year if we ever have spare bandwidth."
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "h1",
+      "verdict": "supported",
+      "support": 7,
+      "contradict": 1,
+      "soft": 0,
+      "mixed": 0,
+      "support_participants": ["P01", "P02", "P03", "P05", "P07", "P08", "P10"],
+      "contradict_participants": ["P06"],
+      "soft_participants": [],
+      "claims": [
+        {
+          "participant_id": "P01",
+          "claim_type": "pain",
+          "stance": "supports",
+          "quote": "We spend four hours every Friday matching supplier PDFs line by line against NetSuite purchase orders."
+        },
+        {
+          "participant_id": "P01",
+          "claim_type": "pain",
+          "stance": "supports",
+          "quote": "Honestly, manually keying line items from vendor PDFs into our ERP ledger creates constant copy-paste mistakes."
+        },
+        {
+          "participant_id": "P01",
+          "claim_type": "pain",
+          "stance": "supports",
+          "quote": "Copying vendor line items and matching them against purchase orders by hand drains half of our Friday every single week."
+        },
+        {
+          "participant_id": "P02",
+          "claim_type": "pain",
+          "stance": "supports",
+          "quote": "Matching vendor PDFs against ERP purchase orders takes me nearly five hours every Monday morning."
+        },
+        {
+          "participant_id": "P03",
+          "claim_type": "pain",
+          "stance": "supports",
+          "quote": "Reconciling supplier PDFs against our ERP purchase orders eats up three hours every single week."
+        },
+        {
+          "participant_id": "P05",
+          "claim_type": "pain",
+          "stance": "supports",
+          "quote": "Manually checking vendor PDFs against ERP purchase orders consumes four hours every Tuesday before our CFO review."
+        },
+        {
+          "participant_id": "P06",
+          "claim_type": "objection",
+          "stance": "contradicts",
+          "quote": "Correct, matching PDFs against purchase orders takes us less than thirty minutes a week because suppliers enter PO codes directly into our portal."
+        },
+        {
+          "participant_id": "P07",
+          "claim_type": "pain",
+          "stance": "supports",
+          "quote": "Every week I spend three to four hours matching incoming vendor PDFs against ERP purchase orders by hand."
+        },
+        {
+          "participant_id": "P08",
+          "claim_type": "pain",
+          "stance": "supports",
+          "quote": "Comparing supplier PDF attachments against ERP purchase orders manually takes our small finance team nearly four hours every Wednesday."
+        },
+        {
+          "participant_id": "P10",
+          "claim_type": "pain",
+          "stance": "supports",
+          "quote": "Manually verifying vendor PDFs line by line against NetSuite purchase orders takes me about four hours every Thursday."
+        }
+      ]
+    },
+    {
+      "hypothesis_id": "h2",
+      "verdict": "contradicted",
+      "support": 2,
+      "contradict": 5,
+      "soft": 3,
+      "mixed": 0,
+      "support_participants": ["P02", "P08"],
+      "contradict_participants": ["P01", "P03", "P05", "P07", "P11"],
+      "soft_participants": ["P04", "P09", "P10"],
+      "claims": [
+        {
+          "participant_id": "P01",
+          "claim_type": "objection",
+          "stance": "contradicts",
+          "quote": "We tried a read-only Slack alert bot last quarter and turned it off because nobody trusts tools that cannot update NetSuite directly."
+        },
+        {
+          "participant_id": "P02",
+          "claim_type": "paid_signal",
+          "stance": "supports",
+          "quote": "I would gladly pay one hundred fifty dollars a month for a cleaner Slack approval digest if it routed urgent bills faster."
+        },
+        {
+          "participant_id": "P03",
+          "claim_type": "objection",
+          "stance": "contradicts",
+          "quote": "We refused to pay for any Slack notification tool that cannot write approved bill records straight into our accounting system."
+        },
+        {
+          "participant_id": "P04",
+          "claim_type": "polite_hypothetical",
+          "stance": "supports",
+          "quote": "Oh yeah, a Slack summary digest sounds nice in theory, I would probably take a look if you built one someday."
+        },
+        {
+          "participant_id": "P05",
+          "claim_type": "objection",
+          "stance": "contradicts",
+          "quote": "If a tool cannot write approved status and notes straight back to NetSuite, we would not pay a cent for it."
+        },
+        {
+          "participant_id": "P07",
+          "claim_type": "objection",
+          "stance": "contradicts",
+          "quote": "We tried a Slack approval summary bot during a free trial and disabled it immediately because without direct ERP write-back our managers still had to log into Xero anyway."
+        },
+        {
+          "participant_id": "P08",
+          "claim_type": "paid_signal",
+          "stance": "supports",
+          "quote": "We already pay one hundred eighty dollars a month for a Slack approval digest integration and would happily pay for a faster version today."
+        },
+        {
+          "participant_id": "P09",
+          "claim_type": "polite_hypothetical",
+          "stance": "supports",
+          "quote": "A Slack approval digest sounds really nice and convenient, I might test it out down the road if you launch it."
+        },
+        {
+          "participant_id": "P10",
+          "claim_type": "polite_hypothetical",
+          "stance": "supports",
+          "quote": "Honestly a Slack digest sounds lovely, I could see our team trying something like that later this year if we ever have spare bandwidth."
+        },
+        {
+          "participant_id": "P11",
+          "claim_type": "objection",
+          "stance": "contradicts",
+          "quote": "We piloted a Slack approval bot for three weeks and dropped it because read-only alerts without ERP write-back doubled our work."
+        }
+      ]
+    },
+    {
+      "hypothesis_id": "h3",
+      "verdict": "insufficient",
+      "support": 1,
+      "contradict": 1,
+      "soft": 1,
+      "mixed": 0,
+      "support_participants": ["P06"],
+      "contradict_participants": ["P09"],
+      "soft_participants": ["P11"],
+      "claims": [
+        {
+          "participant_id": "P06",
+          "claim_type": "pain",
+          "stance": "supports",
+          "quote": "Reconciling multi-currency VAT and withholding tax lines across three European subsidiaries stalls our month-end close by three full days."
+        },
+        {
+          "participant_id": "P09",
+          "claim_type": "objection",
+          "stance": "contradicts",
+          "quote": "Not at all—multi-currency tax reconciliation only takes fifteen minutes because our billing software calculates cross-border VAT automatically."
+        },
+        {
+          "participant_id": "P11",
+          "claim_type": "polite_hypothetical",
+          "stance": "supports",
+          "quote": "A multi-currency tax automation add-on sounds helpful someday if our international volume grows beyond two Canadian accounts, though it is not painful enough to buy right now."
+        }
+      ]
+    }
+  ]
+}
