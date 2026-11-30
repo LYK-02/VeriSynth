@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { COPY } from "@/lib/copy";
 import { ResponsibleAiModal } from "./ResponsibleAiModal";
@@ -12,7 +13,9 @@ export interface AppShellProps {
 }
 
 export function AppShell({ children, headerAction }: AppShellProps) {
+  const pathname = usePathname();
   const [aiModalOpen, setAiModalOpen] = useState(false);
+  const showNewRunNav = pathname !== "/new" && !pathname.startsWith("/runs/");
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
@@ -33,19 +36,25 @@ export function AppShell({ children, headerAction }: AppShellProps) {
               {COPY.brand.wordmark}
             </Link>
             <span className="inline-flex items-center gap-1.5 rounded-button border border-verified/40 bg-verified-tint px-2.5 py-0.5 font-mono text-xs font-medium text-ink">
-              <ShieldCheck className="h-3.5 w-3.5 text-verified" aria-hidden="true" />
+              <ShieldCheck
+                className="h-4 w-4 shrink-0 text-verified"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
               {COPY.brand.freeModelsBadge}
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             {headerAction}
-            <Link
-              href="/new"
-              className="inline-flex min-h-[40px] items-center rounded-button px-3 text-sm font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-            >
-              {COPY.home.ctaNew}
-            </Link>
+            {showNewRunNav ? (
+              <Link
+                href="/new"
+                className="inline-flex min-h-[40px] items-center rounded-button px-3 text-sm font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              >
+                {COPY.home.ctaNew}
+              </Link>
+            ) : null}
           </div>
         </div>
       </header>
@@ -68,7 +77,7 @@ export function AppShell({ children, headerAction }: AppShellProps) {
             <a
               href={COPY.brand.repoUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex min-h-[40px] items-center rounded-button px-2 font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               {COPY.brand.repoLink}

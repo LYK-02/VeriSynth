@@ -51,16 +51,29 @@ export function Stepper({ steps, className = "" }: StepperProps) {
             >
               <div className="flex items-center gap-3">
                 {isDone ? (
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-verified" aria-hidden="true" />
+                  <CheckCircle2
+                    className="h-4 w-4 shrink-0 text-verified"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                 ) : isRunning ? (
                   <Loader2
-                    className="h-5 w-5 shrink-0 animate-spin text-accent"
+                    className="h-4 w-4 shrink-0 animate-spin text-accent"
+                    strokeWidth={1.5}
                     aria-hidden="true"
                   />
                 ) : isFailed ? (
-                  <XCircle className="h-5 w-5 shrink-0 text-rejected" aria-hidden="true" />
+                  <XCircle
+                    className="h-4 w-4 shrink-0 text-rejected"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                 ) : (
-                  <Circle className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
+                  <Circle
+                    className="h-4 w-4 shrink-0 text-muted"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                 )}
                 <div>
                   <p className="text-sm font-medium text-ink">

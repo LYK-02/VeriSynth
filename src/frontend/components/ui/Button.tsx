@@ -28,7 +28,7 @@ export function Button({
       type={type}
       className={[
         "inline-flex min-h-[40px] items-center justify-center gap-2 rounded-button px-4 py-2 text-sm font-medium",
-        "transition-colors duration-fast cursor-pointer disabled:cursor-not-allowed",
+        "transition-[color,background-color,border-color,opacity,transform] duration-fast cursor-pointer active:scale-[0.99] disabled:cursor-not-allowed disabled:active:scale-100",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
         VARIANT_CLASSES[variant],
         className,

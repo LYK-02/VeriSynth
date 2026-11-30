@@ -109,7 +109,7 @@ export function Modal({
             aria-label="Close dialog"
             className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-button border border-rule text-ink hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
         <div className="overflow-y-auto px-6 py-5 text-sm text-ink">{children}</div>

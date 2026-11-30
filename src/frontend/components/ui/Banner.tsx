@@ -60,7 +60,11 @@ export function Banner({
       ].join(" ")}
     >
       <div className="flex items-start gap-3">
-        <Icon className={["mt-0.5 h-5 w-5 shrink-0", iconClass].join(" ")} aria-hidden="true" />
+        <Icon
+          className={["mt-0.5 h-4 w-4 shrink-0", iconClass].join(" ")}
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
         <div className="text-sm">
           {title ? <p className="font-semibold text-ink">{title}</p> : null}
           <div className="text-ink">{children}</div>

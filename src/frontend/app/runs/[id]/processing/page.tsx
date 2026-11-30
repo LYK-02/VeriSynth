@@ -112,8 +112,8 @@ function ProcessingSkeleton() {
   return (
     <AppShell>
       <div className="mx-auto max-w-2xl space-y-4">
-        <div className="h-10 w-64 animate-pulse rounded-card bg-rule" />
-        <div className="h-64 w-full animate-pulse rounded-card bg-rule" />
+        <div className="h-10 w-64 rounded-card border border-rule bg-rule/40" />
+        <div className="h-64 w-full rounded-card border border-rule bg-rule/40" />
       </div>
     </AppShell>
   );
@@ -246,7 +246,7 @@ function ProcessingContent() {
     <AppShell
       headerAction={
         <Button variant="danger-outline" onClick={() => setDeleteModalOpen(true)}>
-          <Trash2 className="h-4 w-4" aria-hidden="true" />
+          <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           <span>{COPY.brand.deleteRunButton}</span>
         </Button>
       }
@@ -337,7 +337,7 @@ function ProcessingContent() {
           {isLoading && !data ? (
             <div className="space-y-3" aria-label="Loading pipeline stages">
               {[0, 1, 2, 3].map((slot) => (
-                <div key={slot} className="h-14 animate-pulse rounded-card bg-rule/70" />
+                <div key={slot} className="h-14 rounded-card border border-rule bg-rule/40" />
               ))}
             </div>
           ) : (

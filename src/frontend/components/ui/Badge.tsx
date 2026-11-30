@@ -53,7 +53,11 @@ export function Badge({ variant, label, className = "" }: BadgeProps) {
         className,
       ].join(" ")}
     >
-      <Icon className={["h-3.5 w-3.5 shrink-0", iconClasses].join(" ")} aria-hidden="true" />
+      <Icon
+        className={["h-4 w-4 shrink-0", iconClasses].join(" ")}
+        strokeWidth={1.5}
+        aria-hidden="true"
+      />
       <span>{label ?? defaultLabel}</span>
     </span>
   );

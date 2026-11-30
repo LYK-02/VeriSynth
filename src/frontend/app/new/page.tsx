@@ -352,14 +352,14 @@ export default function NewRunPage() {
                     <label htmlFor={inputId} className="text-sm font-medium text-ink">
                       Hypothesis {idx + 1}
                     </label>
-                    <span className="font-mono text-xs text-muted">
+                    <span className="font-mono text-xs tabular-nums text-muted">
                       {trimmedLen}/{MAX_HYPOTHESIS_CHARS}
                     </span>
                   </div>
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
-                    <input
+                    <textarea
                       id={inputId}
-                      type="text"
+                      rows={2}
                       value={value}
                       maxLength={MAX_HYPOTHESIS_CHARS + 20}
                       placeholder={COPY.newRun.hypothesisPlaceholder}
@@ -371,10 +371,10 @@ export default function NewRunPage() {
                         )
                       }
                       onChange={(e) => {
-                        const nextVal = e.target.value;
+                        const nextVal = e.target.value.replace(/[\r\n]+/g, " ");
                         setHypotheses((prev) => prev.map((h, i) => (i === idx ? nextVal : h)));
                       }}
-                      className="min-h-[40px] w-full rounded-button border border-rule bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-1"
+                      className="min-h-[48px] w-full resize-none rounded-button border border-rule bg-surface px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-1"
                     />
                     {hypotheses.length > MIN_HYPOTHESES ? (
                       <Button
@@ -384,9 +384,9 @@ export default function NewRunPage() {
                           setHypotheses((prev) => prev.filter((_, i) => i !== idx));
                           setTouchedHypotheses((prev) => prev.filter((_, i) => i !== idx));
                         }}
-                        className="shrink-0"
+                        className="shrink-0 self-start"
                       >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                         <span>{COPY.newRun.removeHypothesis}</span>
                       </Button>
                     ) : null}
@@ -409,7 +409,7 @@ export default function NewRunPage() {
                 setTouchedHypotheses((prev) => [...prev, false]);
               }}
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+              <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               <span>{COPY.newRun.addHypothesis}</span>
             </Button>
           ) : null}
@@ -423,7 +423,7 @@ export default function NewRunPage() {
               <p className="text-sm text-muted">{COPY.newRun.card2Helper}</p>
             </div>
             <span
-              className="rounded-button border border-rule bg-paper px-3 py-1 font-mono text-xs font-medium text-ink"
+              className="rounded-button border border-rule bg-paper px-3 py-1 font-mono text-xs font-medium tabular-nums text-ink"
               aria-live="polite"
             >
               {readyCount} {COPY.newRun.minProgressSuffix}
@@ -441,7 +441,7 @@ export default function NewRunPage() {
               variant={inputTab === "upload" ? "primary" : "secondary"}
               onClick={() => setInputTab("upload")}
             >
-              <Upload className="h-4 w-4" aria-hidden="true" />
+              <Upload className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               <span>{COPY.newRun.tabDrop}</span>
             </Button>
             <Button
@@ -450,7 +450,7 @@ export default function NewRunPage() {
               variant={inputTab === "paste" ? "primary" : "secondary"}
               onClick={() => setInputTab("paste")}
             >
-              <FileText className="h-4 w-4" aria-hidden="true" />
+              <FileText className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               <span>{COPY.newRun.tabPaste}</span>
             </Button>
           </div>
@@ -472,7 +472,7 @@ export default function NewRunPage() {
                 dragActive ? "border-accent bg-accent-tint" : "border-rule bg-paper",
               ].join(" ")}
             >
-              <Upload className="h-6 w-6 text-accent" aria-hidden="true" />
+              <Upload className="h-5 w-5 text-accent" strokeWidth={1.5} aria-hidden="true" />
               <div className="space-y-1">
                 <p className="text-sm font-medium text-ink">{COPY.newRun.dropTitle}</p>
                 <p className="text-xs text-muted">{COPY.newRun.dropSubtitle}</p>
@@ -557,13 +557,13 @@ export default function NewRunPage() {
                   <li
                     key={item.localId}
                     className={[
-                      "flex flex-col gap-3 rounded-card border p-3 sm:flex-row sm:items-center sm:justify-between",
+                      "flex items-start justify-between gap-3 rounded-card border p-3 sm:items-center",
                       item.status === "error"
                         ? "border-rejected/40 bg-rejected-tint"
                         : "border-rule bg-paper",
                     ].join(" ")}
                   >
-                    <div className="min-w-0 flex-1 space-y-1">
+                    <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         {item.status !== "error" ? (
                           <input
@@ -581,19 +581,21 @@ export default function NewRunPage() {
                                 ),
                               );
                             }}
-                            className="min-h-[40px] w-24 rounded-button border border-rule bg-surface px-2 py-1 font-mono text-xs font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent"
+                            className="min-h-[40px] w-20 rounded-button border border-rule bg-surface px-2.5 py-1 font-mono text-xs font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent"
                           />
                         ) : null}
                         <span className="truncate text-sm font-medium text-ink">
                           {item.originalName}
                         </span>
-                        <span className="font-mono text-xs text-muted">{item.wordCount} words</span>
+                        <span className="font-mono text-xs tabular-nums text-muted">
+                          {item.wordCount} words
+                        </span>
                         {item.status === "ready" ? (
                           <Badge variant="verified" label="Ready" />
                         ) : item.status === "too_short" ? (
                           <Badge variant="weak" label={COPY.newRun.tooShortTag} />
                         ) : item.status === "uploading" ? (
-                          <Badge variant="proposed" label="Uploading..." />
+                          <Badge variant="proposed" label="Uploading" />
                         ) : (
                           <Badge variant="rejected" label="Invalid file" />
                         )}
@@ -621,10 +623,10 @@ export default function NewRunPage() {
                       onClick={() =>
                         setInterviews((prev) => prev.filter((row) => row.localId !== item.localId))
                       }
-                      className="shrink-0"
+                      className="shrink-0 px-3"
                     >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      <span>{COPY.newRun.removeInterview}</span>
+                      <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                      <span className="sr-only sm:not-sr-only">{COPY.newRun.removeInterview}</span>
                     </Button>
                   </li>
                 );
@@ -680,7 +682,7 @@ export default function NewRunPage() {
                       className="inline-flex min-h-[40px] items-center gap-1.5 rounded-button border border-rule bg-paper px-3 py-1 font-mono text-xs text-ink hover:bg-rejected-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <span>{name}</span>
-                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     </button>
                   </li>
                 ))}
@@ -731,8 +733,8 @@ export default function NewRunPage() {
                 </ul>
               </div>
             ) : (
-              <p className="font-medium text-verified">
-                Ready to start ({readyCount} ready interviews).
+              <p className="font-medium tabular-nums text-verified">
+                Ready to start ({readyCount} ready interviews)
               </p>
             )}
           </div>

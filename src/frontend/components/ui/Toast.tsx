@@ -32,7 +32,11 @@ export function Toast({
       aria-live="polite"
       className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-card border border-ink/20 bg-ink px-4 py-2.5 text-sm text-surface shadow-subtle transition-opacity duration-fast"
     >
-      <CheckCircle2 className="h-4 w-4 shrink-0 text-highlight" aria-hidden="true" />
+      <CheckCircle2
+        className="h-4 w-4 shrink-0 text-highlight"
+        strokeWidth={1.5}
+        aria-hidden="true"
+      />
       <span>{message}</span>
       {actionLabel && onAction ? (
         <button
@@ -49,7 +53,7 @@ export function Toast({
         aria-label="Dismiss notification"
         className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-button text-surface/80 hover:text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-highlight"
       >
-        <X className="h-4 w-4" aria-hidden="true" />
+        <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
       </button>
     </div>
   );

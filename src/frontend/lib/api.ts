@@ -13,6 +13,10 @@ import type {
 
 const SESSION_TOKEN_PREFIX = "verisynth_run_token:";
 
+function encodeSegment(value: string): string {
+  return encodeURIComponent(value.trim());
+}
+
 export function getApiBase(): string {
   return (process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8000").replace(/\/+$/, "");
 }
@@ -123,7 +127,7 @@ export function uploadInterviewFile(
   if (participantLabel.trim()) {
     formData.append("participant_label", participantLabel.trim());
   }
-  return requestJson<UploadInterviewResponse>(`/runs/${runId}/interviews`, {
+  return requestJson<UploadInterviewResponse>(`/runs/${encodeSegment(runId)}/interviews`, {
     method: "POST",
     token,
     formData,
@@ -137,7 +141,7 @@ export function uploadInterviewPaste(
   participantLabel: string,
   originalName = "pasted_notes.txt",
 ): Promise<UploadInterviewResponse> {
-  return requestJson<UploadInterviewResponse>(`/runs/${runId}/interviews`, {
+  return requestJson<UploadInterviewResponse>(`/runs/${encodeSegment(runId)}/interviews`, {
     method: "POST",
     token,
     body: {
@@ -149,35 +153,38 @@ export function uploadInterviewPaste(
 }
 
 export function deleteInterview(runId: string, token: string, interviewId: string): Promise<void> {
-  return requestJson<void>(`/runs/${runId}/interviews/${interviewId}`, {
-    method: "DELETE",
-    token,
-  });
+  return requestJson<void>(
+    `/runs/${encodeSegment(runId)}/interviews/${encodeSegment(interviewId)}`,
+    {
+      method: "DELETE",
+      token,
+    },
+  );
 }
 
 export function startRun(runId: string, token: string): Promise<StartRunResponse> {
-  return requestJson<StartRunResponse>(`/runs/${runId}/start`, {
+  return requestJson<StartRunResponse>(`/runs/${encodeSegment(runId)}/start`, {
     method: "POST",
     token,
   });
 }
 
 export function getRunStatus(runId: string, token: string): Promise<RunStatusResponse> {
-  return requestJson<RunStatusResponse>(`/runs/${runId}`, {
+  return requestJson<RunStatusResponse>(`/runs/${encodeSegment(runId)}`, {
     method: "GET",
     token,
   });
 }
 
 export function retryRun(runId: string, token: string): Promise<RetryRunResponse> {
-  return requestJson<RetryRunResponse>(`/runs/${runId}/retry`, {
+  return requestJson<RetryRunResponse>(`/runs/${encodeSegment(runId)}/retry`, {
     method: "POST",
     token,
   });
 }
 
 export async function deleteRun(runId: string, token: string): Promise<void> {
-  await requestJson<void>(`/runs/${runId}`, {
+  await requestJson<void>(`/runs/${encodeSegment(runId)}`, {
     method: "DELETE",
     token,
   });
