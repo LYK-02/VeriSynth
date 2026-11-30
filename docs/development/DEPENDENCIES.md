@@ -16,14 +16,14 @@ Related: `TECH_STACK.md`, `../../AGENTS.md`. Add a row **before** installing any
 (No ORM; use `sqlite3` stdlib. Runtime/test virtualenv verified on Python 3.12.15; pin list in `requirements.txt`.)
 
 ## Frontend
-| Package | Purpose |
-|---|---|
-| next, react, react-dom, typescript | app |
-| tailwindcss | styling mapped to tokens |
-| swr **or** @tanstack/react-query (choose one, D-010) | server-state cache |
-| lucide-react | icons |
-| @playwright/test | e2e |
-| eslint, prettier | lint/format |
+| Package | Purpose | Pinned |
+|---|---|---|
+| next, react, react-dom, typescript | app | `next@15.5.29`, `react@19.3.1`, `react-dom@19.3.1`, `typescript@5.9.3` |
+| tailwindcss, postcss, autoprefixer | styling mapped to tokens | `tailwindcss@3.4.19`, `postcss@8.5.34`, `autoprefixer@10.7.1` |
+| swr (decided D-010) | server-state cache + polling | `swr@2.5.1` |
+| lucide-react | icons | `lucide-react@0.475.0` |
+| @playwright/test, @axe-core/playwright | E2E + axe accessibility checks (`TESTING_STRATEGY.md`) | `@playwright/test@1.65.1`, `@axe-core/playwright@4.14.1` |
+| eslint, eslint-config-next, prettier | lint/format | `eslint@9.39.5`, `eslint-config-next@15.5.29`, `prettier@3.10.1` |
 Fonts via `next/font` (Source Serif 4, Inter, JetBrains Mono).
 
 ## Forbidden
