@@ -9,6 +9,7 @@ export interface ToastProps {
   onAction?: () => void;
   onDismiss: () => void;
   durationMs?: number;
+  aboveStickyBar?: boolean;
 }
 
 export function Toast({
@@ -17,6 +18,7 @@ export function Toast({
   onAction,
   onDismiss,
   durationMs = 8000,
+  aboveStickyBar = false,
 }: ToastProps) {
   useEffect(() => {
     if (!message || durationMs <= 0) return undefined;
@@ -30,7 +32,10 @@ export function Toast({
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-card border border-ink/20 bg-ink px-4 py-2.5 text-sm text-surface shadow-subtle transition-opacity duration-fast"
+      className={[
+        "fixed left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center justify-between gap-3 rounded-card border border-ink/20 bg-ink px-4 py-2.5 text-sm text-surface shadow-subtle transition-opacity duration-fast sm:w-auto sm:max-w-none",
+        aboveStickyBar ? "bottom-24" : "bottom-6",
+      ].join(" ")}
     >
       <CheckCircle2
         className="h-4 w-4 shrink-0 text-highlight"

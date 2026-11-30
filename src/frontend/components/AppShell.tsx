@@ -10,12 +10,14 @@ import { ResponsibleAiModal } from "./ResponsibleAiModal";
 export interface AppShellProps {
   children: ReactNode;
   headerAction?: ReactNode;
+  wide?: boolean;
 }
 
-export function AppShell({ children, headerAction }: AppShellProps) {
+export function AppShell({ children, headerAction, wide = false }: AppShellProps) {
   const pathname = usePathname();
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const showNewRunNav = pathname !== "/new" && !pathname.startsWith("/runs/");
+  const containerWidthClass = wide ? "max-w-[1440px]" : "max-w-content";
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
@@ -27,7 +29,12 @@ export function AppShell({ children, headerAction }: AppShellProps) {
       </a>
 
       <header className="border-b border-rule bg-surface">
-        <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div
+          className={[
+            "mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6",
+            containerWidthClass,
+          ].join(" ")}
+        >
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/"
@@ -59,12 +66,20 @@ export function AppShell({ children, headerAction }: AppShellProps) {
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto w-full max-w-content flex-1 px-4 py-8 sm:px-6">
+      <main
+        id="main-content"
+        className={["mx-auto w-full flex-1 px-4 py-8 sm:px-6", containerWidthClass].join(" ")}
+      >
         {children}
       </main>
 
       <footer className="border-t border-rule bg-surface">
-        <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-4 px-4 py-4 text-sm text-muted sm:px-6">
+        <div
+          className={[
+            "mx-auto flex flex-wrap items-center justify-between gap-4 px-4 py-4 text-sm text-muted sm:px-6",
+            containerWidthClass,
+          ].join(" ")}
+        >
           <p>{COPY.brand.tagline}</p>
           <div className="flex items-center gap-4">
             <button

@@ -4,9 +4,18 @@ import type {
   ApiErrorEnvelope,
   CreateRunRequest,
   CreateRunResponse,
+  DecisionRequest,
   HealthResponse,
+  LockReviewRequest,
+  LockReviewResponse,
+  MergeThemesRequest,
+  RenameThemeRequest,
   RetryRunResponse,
+  ReviewPayload,
+  ReviewTheme,
   RunStatusResponse,
+  SplitThemeRequest,
+  SplitThemeResponse,
   StartRunResponse,
   UploadInterviewResponse,
 } from "./types";
@@ -15,6 +24,13 @@ const SESSION_TOKEN_PREFIX = "verisynth_run_token:";
 
 function encodeSegment(value: string): string {
   return encodeURIComponent(value.trim());
+}
+
+export function createIdempotencyKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `idem-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 export function getApiBase(): string {
@@ -74,11 +90,15 @@ async function requestJson<T>(
     token?: string | null;
     body?: unknown;
     formData?: FormData;
+    idempotencyKey?: string;
   } = {},
 ): Promise<T> {
   const headers: Record<string, string> = {};
   if (options.token) {
     headers["X-Run-Token"] = options.token;
+  }
+  if (options.idempotencyKey) {
+    headers["Idempotency-Key"] = options.idempotencyKey;
   }
   let requestBody: BodyInit | undefined;
   if (options.formData) {
@@ -197,4 +217,93 @@ export async function startBenchmarkDemo(): Promise<CreateRunResponse> {
   });
   saveRunToken(created.run_id, created.token);
   return created;
+}
+
+export function getReviewPayload(runId: string, token: string): Promise<ReviewPayload> {
+  return requestJson<ReviewPayload>(`/runs/${encodeSegment(runId)}/review`, {
+    method: "GET",
+    token,
+  });
+}
+
+export function decideTheme(
+  runId: string,
+  token: string,
+  themeId: string,
+  payload: DecisionRequest,
+  idempotencyKey?: string,
+): Promise<ReviewTheme> {
+  return requestJson<ReviewTheme>(
+    `/runs/${encodeSegment(runId)}/themes/${encodeSegment(themeId)}/decision`,
+    {
+      method: "POST",
+      token,
+      body: payload,
+      idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    },
+  );
+}
+
+export function mergeThemes(
+  runId: string,
+  token: string,
+  payload: MergeThemesRequest,
+  idempotencyKey?: string,
+): Promise<ReviewTheme> {
+  return requestJson<ReviewTheme>(`/runs/${encodeSegment(runId)}/themes/merge`, {
+    method: "POST",
+    token,
+    body: payload,
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+  });
+}
+
+export function splitTheme(
+  runId: string,
+  token: string,
+  themeId: string,
+  payload: SplitThemeRequest,
+  idempotencyKey?: string,
+): Promise<SplitThemeResponse> {
+  return requestJson<SplitThemeResponse>(
+    `/runs/${encodeSegment(runId)}/themes/${encodeSegment(themeId)}/split`,
+    {
+      method: "POST",
+      token,
+      body: payload,
+      idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    },
+  );
+}
+
+export function renameTheme(
+  runId: string,
+  token: string,
+  themeId: string,
+  payload: RenameThemeRequest,
+  idempotencyKey?: string,
+): Promise<ReviewTheme> {
+  return requestJson<ReviewTheme>(
+    `/runs/${encodeSegment(runId)}/themes/${encodeSegment(themeId)}`,
+    {
+      method: "PATCH",
+      token,
+      body: payload,
+      idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    },
+  );
+}
+
+export function lockReview(
+  runId: string,
+  token: string,
+  payload: LockReviewRequest = {},
+  idempotencyKey?: string,
+): Promise<LockReviewResponse> {
+  return requestJson<LockReviewResponse>(`/runs/${encodeSegment(runId)}/lock`, {
+    method: "POST",
+    token,
+    body: payload,
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+  });
 }

@@ -142,3 +142,126 @@ export interface LocalDraftInterview {
   pastedText?: string;
   contentHash?: string;
 }
+
+export type HypothesisVerdict = "supported" | "contradicted" | "insufficient" | "mixed";
+export type ClaimType = "pain" | "workaround" | "desire" | "objection" | "other";
+export type ClaimStance = "support" | "contradict" | "neutral" | "soft_positive";
+export type ThemeStatus = "proposed" | "approved" | "rejected" | "merged" | "split";
+
+export interface ReviewRunSummary {
+  id: string;
+  state: RunState;
+  version: number;
+  total_interviewees: number;
+  locked_at: string | null;
+}
+
+export interface HypothesisAudit {
+  id: string;
+  idx: number;
+  text: string;
+  verdict: HypothesisVerdict | string;
+  support: number;
+  contradict: number;
+  soft: number;
+  mixed: number;
+  total: number;
+}
+
+export interface ReviewClaim {
+  id: string;
+  participant_id: string;
+  type: ClaimType | string;
+  summary: string;
+  quote: string;
+  start: number | null;
+  end: number | null;
+  hypothesis_id: string | null;
+  stance: ClaimStance | string | null;
+  context: string;
+}
+
+export interface ReviewTheme {
+  id: string;
+  title: string;
+  description: string;
+  status: ThemeStatus | string;
+  origin: string;
+  version: number;
+  unique_participants: number;
+  total_interviewees: number;
+  share: number;
+  weak: boolean;
+  claims: ReviewClaim[];
+}
+
+export interface RejectedThemeSummary {
+  id: string;
+  title: string;
+  version: number;
+}
+
+export interface UnverifiedClaim {
+  id: string;
+  participant_id: string;
+  type: string;
+  summary: string;
+  quote: string;
+  reason: string;
+}
+
+export interface ReviewPayload {
+  run: ReviewRunSummary;
+  hypotheses: HypothesisAudit[];
+  themes: ReviewTheme[];
+  rejected_themes: RejectedThemeSummary[];
+  unverified: UnverifiedClaim[];
+}
+
+export type DecisionAction = "approve" | "reject" | "undo" | "propose";
+
+export interface DecisionRequest {
+  action: DecisionAction;
+  expected_version: number;
+  note?: string;
+}
+
+export interface MergeThemesRequest {
+  theme_ids: string[];
+  new_title: string;
+  expected_versions: Record<string, number>;
+  note?: string;
+}
+
+export interface SplitGroupInput {
+  title: string;
+  claim_ids: string[];
+}
+
+export interface SplitThemeRequest {
+  groups: SplitGroupInput[];
+  expected_version: number;
+  note?: string;
+}
+
+export interface SplitThemeResponse {
+  themes: ReviewTheme[];
+}
+
+export interface RenameThemeRequest {
+  title: string;
+  expected_version: number;
+  note?: string;
+}
+
+export interface LockReviewRequest {
+  expected_version?: number;
+  note?: string;
+}
+
+export interface LockReviewResponse {
+  run_id: string;
+  state: RunState;
+  locked_at: string;
+  version: number;
+}

@@ -7,6 +7,10 @@ export const MAX_HYPOTHESES = 3;
 export const MIN_HYPOTHESIS_CHARS = 10;
 export const MAX_HYPOTHESIS_CHARS = 240;
 
+export const MIN_THEME_TITLE_CHARS = 3;
+export const MAX_THEME_TITLE_CHARS = 80;
+export const MAX_DECISION_NOTE_CHARS = 280;
+
 export const MAX_NAMES_TO_SCRUB = 30;
 export const MIN_NAME_CHARS = 2;
 export const MAX_NAME_CHARS = 60;
