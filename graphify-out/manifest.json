@@ -30,10 +30,10 @@
     "semantic_hash": "5ca5c183338a91b33833d468e20437ff"
   },
   "src/backend/db/repositories.py": {
-    "mtime": 1795963439.442747,
-    "seen": 1795995306.0789514,
-    "ast_hash": "05a3dd8fc4bd9d69dd29fb770c707fea",
-    "semantic_hash": "05a3dd8fc4bd9d69dd29fb770c707fea"
+    "mtime": 1795997755.6578128,
+    "seen": 1795997831.8879068,
+    "ast_hash": "44ef1d23f4574aae3fe660850c25aa91",
+    "semantic_hash": ""
   },
   "src/backend/db/schema.sql": {
     "mtime": 1795963220.8678236,
@@ -66,15 +66,15 @@
     "semantic_hash": "8845e1106171ce68b2fef018b42ffb25"
   },
   "CHANGELOG.md": {
-    "mtime": 1795997410.3585477,
-    "seen": 1795997423.5281105,
-    "ast_hash": "d7f3368ad8a8f752d989058559fcd340",
+    "mtime": 1795997822.04821,
+    "seen": 1795997831.8880537,
+    "ast_hash": "4ffffed3c6ba9ff5d9d05ea3c0e45bd9",
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1795997411.6846907,
-    "seen": 1795997423.5281126,
-    "ast_hash": "1fa19f6c2ebe71b89c021cc4dea544a5",
+    "mtime": 1795997824.0979652,
+    "seen": 1795997831.8880577,
+    "ast_hash": "6712840df45335e5671fdeb42d501a97",
     "semantic_hash": ""
   },
   "README.md": {
@@ -84,9 +84,9 @@
     "semantic_hash": "32ed95da3f1e9789b7c0855ffee398b4"
   },
   "TASK_TRACKER.md": {
-    "mtime": 1795997408.9213927,
-    "seen": 1795997423.5281167,
-    "ast_hash": "7c1c78bce32547adb70fefdfc1114701",
+    "mtime": 1795997820.0314531,
+    "seen": 1795997831.8880653,
+    "ast_hash": "04537062cd685a4e95d3fc37c5827d86",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -663,6 +663,24 @@
     "mtime": 1795997303.6400337,
     "seen": 1795997423.52827,
     "ast_hash": "dd82288048223e8b258bf6de9035935f",
+    "semantic_hash": ""
+  },
+  "src/backend/pipeline/extract.py": {
+    "mtime": 1795997801.569078,
+    "seen": 1795997831.88798,
+    "ast_hash": "63e228bc9025a9c3b7f60f3aaf8fc54d",
+    "semantic_hash": ""
+  },
+  "tests/backend/test_extract.py": {
+    "mtime": 1795997800.829903,
+    "seen": 1795997831.8880205,
+    "ast_hash": "b95ded3eed31b96a0221275c270cf724",
+    "semantic_hash": ""
+  },
+  "src/backend/llm/prompts/extract.md": {
+    "mtime": 1795997757.1445553,
+    "seen": 1795997831.8883343,
+    "ast_hash": "19c740e0c4dc5ad94cf614947d40da28",
     "semantic_hash": ""
   }
 }
