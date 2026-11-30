@@ -19,7 +19,7 @@ Status: ☐ todo · ◐ in progress · ☑ done · ✖ cut. Owners: **A** = back
 
 ## Phase 2 — Review gate (Dec 6–12)
 - ☑ T-020 Cluster stage + recount + hypothesis rules (A)
-- ☐ T-021 Review/decision/merge/split/lock APIs + versioning (A)
+- ☑ T-021 Review/decision/merge/split/lock APIs + versioning (A)
 - ☐ T-022 S2 New Run + S3 Processing (B)
 - ☐ T-023 S4 Review Gate UI (B, largest task)
 - ☐ T-024 Brief generation + re-verification + templates fallback (A)

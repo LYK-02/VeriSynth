@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-30 21:55 IST (+0530) — T-021: FastAPI Review Gate APIs, security controls, and atomic decisions
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (Owner A)
+- **What:** Added `src/backend/security/` (`tokens.py`, `ratelimit.py`, `validation.py`), `src/backend/api/` (`deps.py`, `health.py`, `runs.py`, `interviews.py`, `review.py`, `brief.py`, `demo.py`), `src/backend/main.py`, atomic review/decision/merge/split/rename/lock helpers in `src/backend/db/repositories.py`, and `tests/backend/test_api.py`; updated `TASK_TRACKER.md` (`T-021` ☑), `CHANGELOG.md`, and `graphify-out/`.
+- **Why:** Expose all 18 endpoints from `API_SPECIFICATION.md` with server-enforced Review Gate invariants, constant-time token verification (`RUN_NOT_FOUND` on wrong token), optimistic concurrency (`VERSION_CONFLICT`), atomic single-transaction decision logging, 60s idempotency, rate limits, CORS, and security headers ahead of frontend UI work (`T-017`/`T-022`/`T-023`).
+- **How:** Implemented custom sliding-window `SlidingWindowRateLimiter` (120/min read, 20/min write, 10/hr create) without new dependencies, 128-bit `secrets.token_urlsafe(16)` tokens hashed with SHA-256 + `hmac.compare_digest`, 60s in-memory `IdempotencyStore` scoped by `(run_id, method, path, key)`, lifespan startup (`init_db`, `mark_interrupted_runs`, 30-min periodic `purge_expired_runs`), atomic `decide_theme_atomic`/`merge_themes_atomic`/`split_theme_atomic`/`rename_theme_atomic`/`lock_run_atomic` in `repositories.py` writing immutable `decisions` rows inside the same `transaction(conn)`, `UNDECIDED_THEMES` and `NOT_LOCKED` server gates, deterministic SQL-backed `/brief` stub (until `T-024`), and FastAPI `Annotated` dependencies (`ruff` `B008` clean).
+- **Verification:** Ran `.venv/bin/black`, `./scripts/check.sh`, and `.venv/bin/pytest -v` — secret hygiene passed, `check_fixtures.py` passed (`FIXTURES OK`), `ruff check` passed, `black --check` passed (`49 files would be left unchanged`), and all 51 pytest tests passed in 3.72s (including happy + error paths across all 18 endpoints, multipart PII upload, `RUN_EXPIRED`/`RUN_NOT_FOUND`, `UNDECIDED_THEMES`, `NOT_LOCKED`, `VERSION_CONFLICT`, `MERGE_INVALID`, `SPLIT_INVALID`, `THEME_NOT_ACTIVE`, idempotent repeat, `undo` compensating audit row, `429 RATE_LIMITED`, `demo/benchmark`, and cascade delete leaving 0 child rows).
+- **Gotchas / Next:** `GET /api/runs/{id}/brief` serves a deterministic SQL-only stub until `T-024` (`src/backend/pipeline/brief.py` + `llm/prompts/brief.md` + quote/number re-verification). Next task per `00_START_HERE.md` is frontend `T-017`/`T-022` (`src/frontend/` design tokens, base UI components, S2 New Run, and S3 Processing).
+
 ## 2026-11-30 21:40 IST (+0530) — T-020: Theme clustering, SQL recount, hypothesis audit, and resumable pipeline worker
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (Owner A)
