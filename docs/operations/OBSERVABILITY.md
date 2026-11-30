@@ -8,7 +8,7 @@ Structured JSON to stdout: `ts, level, run_id (short hash), stage, event, provid
 ## In-app diagnostics
 - `run_events` (shown in S3 collapsed log).
 - `llm_usage` → `GET /runs/{id}/usage`: calls, prompt/completion tokens per provider/stage → used to fill the AI Disclosure Statement ("estimate of tokens or calls per run").
-- `/health`: `{status, providers:{gemini:bool, groq:bool, openrouter:bool, ollama:bool}, version}` (booleans only).
+- `/health`: `{status, providers:{gemini:bool, groq:bool, nvidia:bool, openrouter:bool, ollama:bool}, version}` (booleans only).
 
 ## Metrics to watch during judging
 Pipeline failures by stage, provider failover count, p95 stage latency, purge count.

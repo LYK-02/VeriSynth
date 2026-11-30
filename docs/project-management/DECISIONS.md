@@ -8,7 +8,7 @@ Related: `../../AGENTS.md`, `../architecture/TECH_STACK.md`. Format: ID — deci
 | D-001 | Build **VeriSynth** (interview synthesis) | Safest to finish; strongest on human-judgment and reliability criteria; Gemini research ranked it #1 (self-scored, so treated as input not proof). Differentiator is the hypothesis audit + code-verified evidence. |
 | D-002 | FastAPI + Next.js + SQLite | Team skills, validation with Pydantic, $0 |
 | D-003 | No LangGraph in MVP; pause = persisted run state | Fewer dependencies; same human-checkpoint behavior; revisit only if ahead of schedule |
-| D-004 | Free providers only; failover Gemini → Groq → OpenRouter → Ollama | Hackathon rule + reliability |
+| D-004 | Free providers only; failover Gemini → Groq → NVIDIA → OpenRouter → Ollama | Hackathon rule + reliability |
 | D-008 | No semantic/long-term memory; "run memory" only | Not needed; reduces privacy risk |
 | D-009 | Light theme only ("Paper Trail") | Time |
 | D-011 | Weak-signal threshold 30%; verdict thresholds in `VALIDATION_RULES.md` | Transparent, tunable, in code |

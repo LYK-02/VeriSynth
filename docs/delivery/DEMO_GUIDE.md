@@ -36,6 +36,7 @@ The agent extracts, verifies and groups evidence. The founder decides which them
 | (verified id) | Google AI Studio | extraction, clustering, brief | free tier | | |
 | (verified id) | Groq | fallback LLM | free tier | | |
 | whisper (verified id) | Groq | transcription (optional) | free tier | | |
+| (verified id) | NVIDIA NIM (`build.nvidia.com`) | fallback LLM (open-weight Nemotron) | free tier | | |
 | (verified id) | OpenRouter `:free` | fallback | free | | |
 | (optional) | Ollama local | offline fallback | open-weight | | |
 | Coding assistants used while building | (list) | code/docs drafting | (declare plan used while *building*; allowed but must be declared) | n/a | n/a |
