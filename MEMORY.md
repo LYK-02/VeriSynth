@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-30 21:40 IST (+0530) — T-020: Theme clustering, SQL recount, hypothesis audit, and resumable pipeline worker
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (Owner A)
+- **What:** Added `src/backend/llm/prompts/cluster.md`, `src/backend/pipeline/cluster.py`, `src/backend/pipeline/audit.py`, `src/backend/pipeline/runner.py` (`run_pipeline`, `PipelineWorker`, `mark_interrupted_runs`), `list_verified_ready_claims` / `count_claims_by_verification` / `list_themes` / `delete_themes_for_run` in `src/backend/db/repositories.py`, and `tests/backend/test_cluster.py` + `tests/backend/test_runner.py`; updated `TASK_TRACKER.md` (`T-020` ☑), `CHANGELOG.md`, and `graphify-out/`.
+- **Why:** Wire the complete LLM-proposes / code-disposes clustering stage, SQL participant recount, rule-based hypothesis audit, and fault-tolerant pipeline state persistence ahead of `T-021` review/decision APIs.
+- **How:** `cluster.py` projects verified claims strictly as `(claim_id, type, summary, participant_id)` inside untrusted delimiters (zero quotes, raw text, or pre-computed counts), strips unknown/hallucinated `claim_id`s, deduplicates cross-theme assignments so every verified ready claim belongs to exactly one active theme, routes orphans into `"Unthemed"`, and recounts in SQL (`repositories.count_theme_participants`). `audit.py` wraps SQL theme recount + deterministic `repositories.audit_hypotheses`. `runner.py` advances persisted `runs.state` across `ingesting → scrubbing → [transcribing] → extracting → verifying → clustering → awaiting_review`, preserves prior-stage rows on failure/interruption (`mark_interrupted_runs` -> `INTERRUPTED`) so retries resume at the failed stage without re-extracting, and `PipelineWorker` bounds active execution to `max_concurrent=3` in-process threads with per-worker SQLite connections.
+- **Verification:** Ran `./scripts/check.sh` and `.venv/bin/pytest -v` — secret hygiene passed, `check_fixtures.py` passed (`FIXTURES OK`), `ruff check` passed, `black --check` passed (`35 files would be left unchanged`), and all 47 pytest tests passed in 1.11s (including benchmark end-to-end assertions matching `expected_counts.json`, planted fake rejection, resume after `cluster` outage and simulated restart `INTERRUPTED`, and 5-run `PipelineWorker` peak concurrency = 3).
+- **Gotchas / Next:** Pending audio `transcribe` execution inside `runner.py` raises `NOT_READY` when triggered before `T-031`; text-only runs skip `transcribe` automatically. Next task per `00_START_HERE.md` is `T-021` (`src/backend/api/` FastAPI endpoints + rate limits + idempotency + optimistic concurrency + review/lock/audit/health).
+
 ## 2026-11-30 21:29 IST (+0530) — T-015: Deterministic quote verification stage
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (Owner A)
