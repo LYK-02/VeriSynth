@@ -28,8 +28,10 @@ data/
 node_modules/
 src/frontend/.next/
 src/frontend/out/
+src/frontend/next-env.d.ts
 .next/
 out/
+*.tsbuildinfo
 npm-debug.log*
 playwright-report/
 test-results/
