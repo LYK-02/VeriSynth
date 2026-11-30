@@ -1,17 +1,17 @@
 # Graph Report - VeriSynth  (2026-11-30)
 
 ## Corpus Check
-- 154 files · ~66,968 words
+- 155 files · ~67,577 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .example 1)
 
 ## Summary
-- 1455 nodes · 3331 edges · 106 communities (68 shown, 38 thin omitted)
+- 1459 nodes · 3334 edges · 109 communities (72 shown, 37 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 230 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7a778572`
+- Built from commit: `eca159fc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -65,16 +65,16 @@
 - /health Endpoint
 - run_events Diagnostic Log
 - logging.py
-- test_counts.py
-- base.py
+- create_run
+- router.py
 - test_verify.py
 - claims Table
 - package.json
 - verify.py
 - scrub.py
 - runner.py
-- NvidiaRateLimiter
-- get_run_status
+- runner.py
+- Any
 - cluster.py
 - merge_themes
 - Devpost Submission Package & Checklist
@@ -82,35 +82,34 @@
 - index.ts
 - F12: Benchmark Pack
 - themes Table
-- router.py
+- ProviderRouter
 - Observability Specification
 - check_fixtures.py
 - AppContainer
 - repositories.py
 - api.ts
-- Any
+- audit_hypotheses
 - get_run_status
 - ApiDomainError
 - add_interview
 - new/page.tsx
 - get_brief
-- ProviderRateLimitError
-- OllamaProvider
-- OpenAICompatibleProvider
-- ProviderInvalidResponseError
-- LLMCallResult
+- parse_turns
+- PipelineWorker
 - get_health
 - app/page.tsx
 - compilerOptions
 - processing/page.tsx
 - schemas.py
-- PipelineWorker
-- utc_now_iso
+- AppContainer
+- PipelineStageError
 - eslint.config.mjs
 - layout.tsx
-- parse_and_validate_json
-- build_cluster_user_prompt
+- scripts
+- test_counts.py
 - build_extract_user_prompt
+- rate_limit
+- Task Skill Orchestrator
 
 ## God Nodes (most connected - your core abstractions)
 1. `ProviderRouter` - 59 edges
@@ -131,10 +130,10 @@
   docs/project-management/UPDATE_WORKFLOW.md → MEMORY.md
 - `docs/README.md (48-File Documentation Index)` --conceptually_related_to--> `T-010 SQLite Persistence & Code-Only Counting Implementation`  [AMBIGUOUS]
   docs/README.md → MEMORY.md
+- `_mock_router_factory()` --uses--> `Settings`  [INFERRED]
+  tests/backend/test_api.py → src/backend/config.py
 - `test_health_headers_cors_and_startup_fail_fast()` --uses--> `ConfigError`  [INFERRED]
   tests/backend/test_api.py → src/backend/config.py
-- `test_decisions_append_only_and_optimistic_versioning()` --uses--> `VersionConflictError`  [INFERRED]
-  tests/backend/test_counts.py → src/backend/db/repositories.py
 
 ## Import Cycles
 - None detected.
@@ -163,11 +162,11 @@
 - **PII Scrubbing, No-Log Policy, Secret Hygiene, and TTL Purge** — docs_development_environment_startup_and_secret_rules, docs_development_agent_prompts_t_011_012_ingest_and_scrub_pii_scrubbing, docs_development_agent_prompts_t_013_provider_router_failover_chain, docs_development_agent_prompts_t_026_deployment_docker_purge_and_secret_scan, docs_development_agent_prompts_review_security_and_acceptance_audit_adversarial_probes [INFERRED 0.95]
 - **Run-Scoped State & TTL Memory Lifecycle** — docs_architecture_database_schema_runs, docs_architecture_system_architecture_state_machine, docs_memory_memory_system_run_scoped_memory, docs_memory_memory_update_mutation_lifecycle, docs_memory_memory_update_write_rules, docs_design_ui_ux_specification_s7_expired [INFERRED 0.95]
 
-## Communities (106 total, 38 thin omitted)
+## Communities (109 total, 37 thin omitted)
 
 ### Community 0 - "test_runner.py"
 Cohesion: 0.08
-Nodes (28): Settings, get_connection(), init_db(), add_interview(), create_run(), hash_token(), MockProvider, lifespan() (+20 more)
+Nodes (26): Settings, get_connection(), init_db(), list_claims(), MockProvider, parse_and_validate_json(), lifespan(), run_extract_stage() (+18 more)
 
 ### Community 1 - "Sequential Agent Prompt Execution Order"
 Cohesion: 0.06
@@ -194,8 +193,8 @@ Cohesion: 0.17
 Nodes (13): Quality Readiness Gate, A10 Brief .md & .json DB-Matched Exports, A14-A16 Keyboard, 375px Mobile & Unaided UX, A2 Verified Quotes Only (verified=1), A3 Deterministic SQL Unique-Participant Counts, A4 Weak-Signal Badge (< 30% Share), A5 Polite False Signal Isolation, A7-A8 Append-Only Audit Trail & 8s Undo (+5 more)
 
 ### Community 7 - "test_api.py"
-Cohesion: 0.11
-Nodes (15): ProviderUnavailableError, create_app(), api_env(), _create_ready_5_run(), _mock_router_factory(), _factory(), _ready_transcript(), test_health_headers_cors_and_startup_fail_fast() (+7 more)
+Cohesion: 0.13
+Nodes (12): create_app(), api_env(), _create_ready_5_run(), _mock_router_factory(), _ready_transcript(), test_health_headers_cors_and_startup_fail_fast(), test_retry_endpoint_demo_benchmark_and_rate_limiting(), _flaky_factory() (+4 more)
 
 ### Community 8 - "TRD.md (Technical Requirements Document)"
 Cohesion: 0.13
@@ -242,12 +241,16 @@ Cohesion: 0.29
 Nodes (7): Data Flow Specification, Data Flow Invariants, Integration Spec — Model Providers, Project Structure, System Architecture, Five Architecture Principles, Tech Stack
 
 ### Community 19 - "test_router.py"
+Cohesion: 0.15
+Nodes (15): ConfigError, load_settings(), _parse_int(), read_dotenv_values(), clear_cooldowns(), ExtractClaimsResponse, _reset_cooldowns(), test_5xx_retries_once_then_falls_back_and_all_fail_raises() (+7 more)
+
+### Community 20 - "NvidiaRateLimiter"
 Cohesion: 0.10
-Nodes (16): ConfigError, load_settings(), _parse_int(), read_dotenv_values(), clear_cooldowns(), ProviderRouter, ExtractClaimsResponse, _reset_cooldowns() (+8 more)
+Nodes (3): GroqTokenBucket, NvidiaRateLimiter, test_nvidia_rate_limiter_delays_calls_beyond_rpm_limit()
 
 ### Community 21 - "ingest.py"
-Cohesion: 0.13
-Nodes (12): _classify_role(), compute_content_hash(), decode_text_bytes(), find_duplicate_participant(), ingest_interview(), IngestedInterview, IngestError, _is_binary_bytes() (+4 more)
+Cohesion: 0.15
+Nodes (10): compute_content_hash(), decode_text_bytes(), find_duplicate_participant(), ingest_interview(), IngestedInterview, IngestError, _is_binary_bytes(), sanitize_filename() (+2 more)
 
 ### Community 22 - "HETIC AI Agents for Founders Challenge 2026"
 Cohesion: 0.20
@@ -266,16 +269,16 @@ Cohesion: 0.12
 Nodes (17): Ollama (Local Open-Weight Offline Fallback), Recovery Scenarios Playbook, Dec 15 Scratch Redeploy Drill, Free-Tier Docker Backend Host (HF Space or Render), Decision D-005 (Backend Host Selection), Vercel Free Frontend (Next.js), Reliability Readiness Gate, A9 Provider Failover & UI Switch Note (+9 more)
 
 ### Community 44 - "run_pipeline"
-Cohesion: 0.16
-Nodes (12): transaction(), add_run_event(), get_run(), list_interviews(), lock_run_atomic(), update_run_state(), _fail_run(), _has_pending_audio() (+4 more)
+Cohesion: 0.22
+Nodes (7): transaction(), add_run_event(), list_interviews(), _has_pending_audio(), mark_interrupted_runs(), _run_ingest_stage(), _run_scrub_stage()
 
 ### Community 45 - "Ephemeral 24h TTL Data Philosophy"
 Cohesion: 0.33
 Nodes (6): Non-User Asset Backups, Ephemeral 24h TTL Data Philosophy, Deployment Rollback Procedure, Structured JSON Stdout Logging, A11 Complete Run Row Deletion, Log Redaction, TTL Purge & Dependency Controls
 
 ### Community 46 - "append_decision"
-Cohesion: 0.15
-Nodes (10): append_decision(), check_expected_version(), decide_theme_atomic(), get_theme(), merge_themes_atomic(), rename_theme_atomic(), RepositoryRuleError, split_theme_atomic() (+2 more)
+Cohesion: 0.10
+Nodes (17): append_decision(), check_expected_version(), create_theme(), decide_theme_atomic(), get_theme(), link_theme_claims(), list_decisions(), lock_run_atomic() (+9 more)
 
 ### Community 47 - "Demo Guide and Devpost Submission"
 Cohesion: 0.22
@@ -290,60 +293,64 @@ Cohesion: 0.29
 Nodes (7): 4-Step Run Debug Procedure, run_events Diagnostic Log, Pipeline & UI Latency Targets, A1 One-Click Benchmark <= 4 min, Bug Severity Levels (S1-S4), Per-Stage Pipeline Error Recovery, Bug Regression & Main Branch CI Rule
 
 ### Community 52 - "logging.py"
-Cohesion: 0.21
-Nodes (5): _purge_loop(), get_logger(), log_structured(), redact_secrets(), short_run_hash()
+Cohesion: 0.20
+Nodes (6): _purge_loop(), _fail_run(), get_logger(), log_structured(), redact_secrets(), short_run_hash()
 
-### Community 53 - "test_counts.py"
-Cohesion: 0.27
-Nodes (10): create_theme(), insert_claims(), link_theme_claims(), _seed_run_with_interviews(), test_audit_hypotheses_ignores_unverified_and_short(), test_cascade_delete_and_ttl_purge(), test_decisions_append_only_and_optimistic_versioning(), test_distinct_participant_counting_and_weak_flag() (+2 more)
+### Community 53 - "create_run"
+Cohesion: 0.15
+Nodes (13): add_interview(), add_turns(), create_run(), hash_token(), insert_claims(), cluster_db(), _seed_run_with_interviews(), test_audit_hypotheses_ignores_unverified_and_short() (+5 more)
+
+### Community 54 - "router.py"
+Cohesion: 0.06
+Nodes (14): LLMCallResult, OpenAICompatibleProvider, parse_retry_after(), Provider, ProviderError, ProviderInvalidResponseError, ProviderRateLimitError, ProviderTransientError (+6 more)
 
 ### Community 56 - "test_verify.py"
-Cohesion: 0.12
-Nodes (20): _load_turns_for_interview(), parse_turns(), _flush_turn(), ParsedTurn, verify_claim(), test_parse_turns_qa_and_multiline_offsets(), test_parse_turns_unlabeled_text_becomes_unknown(), _make_turns() (+12 more)
+Cohesion: 0.16
+Nodes (13): verify_claim(), test_benchmark_seeded_quotes_verify_and_planted_fake_fails(), test_cross_participant_attribution_rejected(), test_curly_quotes_case_double_spaces_and_dashes_still_verify(), test_exact_quote_verified_with_exact_offsets(), test_interviewer_quote_rejected(), test_length_boundaries_5_to_60_words(), test_offsets_prefer_interviewee_turn_when_interviewer_echoes_phrase() (+5 more)
 
 ### Community 57 - "claims Table"
 Cohesion: 0.21
 Nodes (13): Stage 1: Ingest, Stage 7: SQL Recount, Stage 2: Local Scrub, Stage 5: Deterministic Verify, claims Table, Derived Participant Counts, hypotheses Table, interviews Table (+5 more)
 
 ### Community 58 - "package.json"
-Cohesion: 0.05
-Nodes (45): autoprefixer, @axe-core/playwright, eslint, eslint-config-next, @playwright/test, postcss, prettier, react-dom (+37 more)
+Cohesion: 0.07
+Nodes (36): autoprefixer, @axe-core/playwright, eslint, eslint-config-next, @playwright/test, postcss, prettier, react-dom (+28 more)
 
 ### Community 59 - "verify.py"
-Cohesion: 0.12
-Nodes (9): count_words(), _find_quote_in_turns(), _resolve_turn_slice(), _normalize_char(), normalize_quote(), normalize_text(), normalize_with_map(), NormalizedText (+1 more)
+Cohesion: 0.18
+Nodes (6): _normalize_char(), normalize_quote(), normalize_text(), normalize_with_map(), NormalizedText, test_normalize_offsets_round_trip()
 
 ### Community 60 - "scrub.py"
-Cohesion: 0.18
-Nodes (8): _overlaps(), _protect_spans(), _replace_outside_protected(), scrub_text(), ScrubResult, test_parse_turns_vtt_preserves_timestamps_and_classifies_voices(), test_scrub_names_case_insensitive_whole_word_only(), test_scrub_removes_all_pii_types_and_preserves_labels()
+Cohesion: 0.15
+Nodes (10): _overlaps(), _protect_spans(), _replace_outside_protected(), scrub_text(), ScrubResult, test_parse_turns_qa_and_multiline_offsets(), test_parse_turns_unlabeled_text_becomes_unknown(), test_parse_turns_vtt_preserves_timestamps_and_classifies_voices() (+2 more)
 
-### Community 61 - "runner.py"
-Cohesion: 0.08
-Nodes (6): AuditStageResult, ClusterStageResult, ExtractStageResult, load_extract_prompt(), PipelineResult, SlidingWindowRateLimiter
+### Community 62 - "runner.py"
+Cohesion: 0.21
+Nodes (5): AuditStageResult, run_audit_stage(), ClusterStageResult, PipelineResult, run_pipeline()
 
-### Community 63 - "get_run_status"
-Cohesion: 0.22
-Nodes (4): get_run_status(), count_claims_by_verification(), list_run_events(), summarize_llm_usage()
+### Community 63 - "Any"
+Cohesion: 0.19
+Nodes (7): get_brief(), get_interview(), get_run(), get_run_by_token(), list_unverified_claims(), _row_to_dict(), test_token_lookup_constant_time()
 
 ### Community 64 - "cluster.py"
 Cohesion: 0.18
-Nodes (6): delete_themes_for_run(), list_verified_ready_claims(), load_cluster_prompt(), _normalize_theme_description(), _normalize_theme_title(), run_cluster_stage()
+Nodes (6): build_cluster_claim_payload(), build_cluster_user_prompt(), load_cluster_prompt(), _normalize_theme_description(), _normalize_theme_title(), run_cluster_stage()
 
 ### Community 65 - "merge_themes"
 Cohesion: 0.09
-Nodes (20): handle_repo_error(), decide_theme(), DecisionRequest, get_audit_log(), lock_review(), LockReviewRequest, merge_themes(), MergeThemesRequest (+12 more)
+Nodes (21): handle_repo_error(), decide_theme(), DecisionRequest, get_audit_log(), get_review_payload(), lock_review(), LockReviewRequest, merge_themes() (+13 more)
 
 ### Community 66 - "Devpost Submission Package & Checklist"
 Cohesion: 0.25
 Nodes (9): Demo Video Script (2:45), Devpost Submission Package & Checklist, HETIC AI Agents for Founders Challenge 2026, Human Judgment Principle, README.md Reference, SYSTEM_ARCHITECTURE.md Reference, A6 Server-Enforced Review Gate Lock, Submission-Complete Definition (+1 more)
 
 ### Community 67 - "run_verify_stage"
-Cohesion: 0.22
-Nodes (5): _load_turns(), run_verify_stage(), VerifyResult, VerifyStageResult, test_run_verify_stage_updates_claims_and_logs_event()
+Cohesion: 0.14
+Nodes (8): count_words(), _find_quote_in_turns(), _load_turns(), _resolve_turn_slice(), run_verify_stage(), VerifyResult, VerifyStageResult, test_run_verify_stage_updates_claims_and_logs_event()
 
 ### Community 68 - "index.ts"
-Cohesion: 0.09
-Nodes (16): react, Badge(), BADGE_CONFIG, BadgeProps, BadgeVariant, BANNER_CONFIG, BannerProps, BannerVariant (+8 more)
+Cohesion: 0.08
+Nodes (21): lucide-react, react, Badge(), BADGE_CONFIG, BadgeProps, BadgeVariant, BANNER_CONFIG, BannerProps (+13 more)
 
 ### Community 69 - "F12: Benchmark Pack"
 Cohesion: 0.33
@@ -353,9 +360,9 @@ Nodes (6): Tests & Benchmark Fixtures Layout, F12-F13 Benchmark Pack & Provider 
 Cohesion: 0.50
 Nodes (5): Stage 6: Cluster Themes, Stage 4: Extract Claims, theme_claims Table, themes Table, Scoped LLM Context Assembly
 
-### Community 72 - "router.py"
-Cohesion: 0.21
-Nodes (4): RouterMeta, NvidiaProvider, OpenRouterProvider, build_providers()
+### Community 72 - "ProviderRouter"
+Cohesion: 0.15
+Nodes (4): ProviderUnavailableError, RouterMeta, ProviderRouter, _factory()
 
 ### Community 73 - "Observability Specification"
 Cohesion: 0.67
@@ -370,24 +377,24 @@ Cohesion: 0.16
 Nodes (3): IdempotencyStore, require_run_access(), verify_run_token()
 
 ### Community 77 - "repositories.py"
-Cohesion: 0.10
-Nodes (12): count_decisions(), delete_claims_for_run(), delete_interview(), delete_run(), get_brief(), get_interview(), get_run_by_token(), list_turns() (+4 more)
+Cohesion: 0.09
+Nodes (14): add_llm_usage(), count_claims_by_verification(), count_decisions(), delete_claims_for_run(), delete_interview(), delete_run(), delete_themes_for_run(), list_run_events() (+6 more)
 
 ### Community 78 - "api.ts"
 Cohesion: 0.12
 Nodes (28): handleStartAnalysis(), ApiClientError, createRun(), deleteInterview(), encodeSegment(), getApiBase(), getHealth(), getRunStatus() (+20 more)
 
-### Community 79 - "Any"
-Cohesion: 0.09
-Nodes (15): _build_stub_brief_payload(), get_review_payload(), add_turns(), audit_hypotheses(), compute_hypothesis_verdict(), count_ready_interviews(), count_theme_participants(), list_claims() (+7 more)
+### Community 79 - "audit_hypotheses"
+Cohesion: 0.13
+Nodes (8): _build_stub_brief_payload(), audit_hypotheses(), count_ready_interviews(), count_theme_participants(), list_claims_for_active_themes(), list_hypotheses(), list_themes(), test_distinct_participant_counting_and_weak_flag()
 
 ### Community 80 - "get_run_status"
-Cohesion: 0.12
-Nodes (5): delete_run(), retry_run(), start_run(), PipelineStageError, _resolve_start_index()
+Cohesion: 0.18
+Nodes (4): delete_run(), get_run_status(), retry_run(), start_run()
 
 ### Community 81 - "ApiDomainError"
-Cohesion: 0.09
-Nodes (12): start_benchmark_demo(), _client_ip(), rate_limit(), _dependency(), create_run(), CreateRunRequest, generate_run_token(), hash_run_token() (+4 more)
+Cohesion: 0.11
+Nodes (9): start_benchmark_demo(), create_run(), CreateRunRequest, generate_run_token(), hash_run_token(), ApiDomainError, validate_consent(), validate_hypotheses() (+1 more)
 
 ### Community 82 - "add_interview"
 Cohesion: 0.16
@@ -401,9 +408,9 @@ Nodes (26): NewRunPage(), handleAddName(), handleAddPaste(), parseFileToDraft(),
 Cohesion: 0.29
 Nodes (3): get_brief(), get_usage(), _render_stub_markdown()
 
-### Community 88 - "ProviderInvalidResponseError"
-Cohesion: 0.14
-Nodes (4): ProviderError, ProviderInvalidResponseError, ProviderTransientError, GroqProvider
+### Community 85 - "parse_turns"
+Cohesion: 0.21
+Nodes (8): list_turns(), _load_turns_for_interview(), _classify_role(), parse_turns(), _flush_turn(), ParsedTurn, _strip_vtt_tags(), _make_turns()
 
 ### Community 92 - "app/page.tsx"
 Cohesion: 0.23
@@ -414,20 +421,16 @@ Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
 ### Community 94 - "processing/page.tsx"
-Cohesion: 0.15
-Nodes (20): lucide-react, buildStepperItems(), isTerminalReviewReady(), ProcessingContent(), ProcessingPage(), ProcessingSkeleton(), STAGE_SEQUENCE, STATE_STAGE_INDEX (+12 more)
+Cohesion: 0.20
+Nodes (16): buildStepperItems(), isTerminalReviewReady(), ProcessingContent(), ProcessingPage(), ProcessingSkeleton(), STAGE_SEQUENCE, STATE_STAGE_INDEX, STATE_LABEL (+8 more)
 
 ### Community 95 - "schemas.py"
-Cohesion: 0.22
-Nodes (4): BriefNarrativeSection, ClusterThemesResponse, ExtractedClaimItem, ProposedThemeItem
+Cohesion: 0.18
+Nodes (5): BriefNarrativeSection, ClusterThemesResponse, ExtractedClaimItem, ProposedThemeItem, strip_json_fences()
 
-### Community 96 - "PipelineWorker"
-Cohesion: 0.08
-Nodes (6): AppContainer, get_container(), get_db(), PipelineWorker, test_in_process_worker_enforces_max_3_concurrent_runs(), _router_factory()
-
-### Community 97 - "utc_now_iso"
-Cohesion: 0.33
-Nodes (3): add_llm_usage(), purge_expired_runs(), utc_now_iso()
+### Community 96 - "AppContainer"
+Cohesion: 0.13
+Nodes (4): AppContainer, get_container(), get_db(), SlidingWindowRateLimiter
 
 ### Community 98 - "eslint.config.mjs"
 Cohesion: 0.25
@@ -436,6 +439,18 @@ Nodes (4): compat, __dirname, eslintConfig, __filename
 ### Community 99 - "layout.tsx"
 Cohesion: 0.29
 Nodes (4): inter, jetBrainsMono, metadata, sourceSerif4
+
+### Community 100 - "scripts"
+Cohesion: 0.25
+Nodes (8): scripts, build, dev, format, lint, start, test:e2e, typecheck
+
+### Community 104 - "rate_limit"
+Cohesion: 0.33
+Nodes (3): _client_ip(), rate_limit(), _dependency()
+
+### Community 105 - "Task Skill Orchestrator"
+Cohesion: 0.50
+Nodes (3): Automatic Routing Table, Resolution Protocol, Task Skill Orchestrator
 
 ## Ambiguous Edges - Review These
 - `Transcript Ingest, Deduplication, and Speaker Label Parsing` → `Custom VTT Parser and Rate Limiter Preference`  [AMBIGUOUS]
@@ -457,22 +472,22 @@ Nodes (4): inter, jetBrainsMono, metadata, sourceSerif4
 
 ## Knowledge Gaps
 - **112 isolated node(s):** `verisynth`, `Universal Session Starter, End-of-Task Verification, and Human Review`, `Structured Logging and API Error Shape Standards`, `python-multipart`, `Stage 8: Founder Review Gate` (+107 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 552 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 555 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **37 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ProviderRouter` connect `test_router.py` to `PipelineWorker`, `test_runner.py`, `cluster.py`, `test_api.py`, `router.py`, `run_pipeline`, `ProviderRateLimitError`, `ProviderInvalidResponseError`, `LLMCallResult`, `runner.py`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Why does `ProviderRouter` connect `ProviderRouter` to `AppContainer`, `test_runner.py`, `cluster.py`, `test_api.py`, `test_router.py`, `router.py`, `PipelineWorker`, `runner.py`, `runner.py`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Are the 14 inferred relationships involving `ProviderRouter` (e.g. with `AppContainer` and `Settings`) actually correct?**
   _`ProviderRouter` has 14 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `verisynth`, `Universal Session Starter, End-of-Task Verification, and Human Review`, `Structured Logging and API Error Shape Standards` to the rest of the system?**
   _112 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `test_runner.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.0847457627118644 - nodes in this community are weakly interconnected._
-- **Why does `OllamaProvider` connect `OllamaProvider` to `router.py`, `ProviderRateLimitError`, `base.py`, `ProviderInvalidResponseError`, `LLMCallResult`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+  _Cohesion score 0.07562008469449485 - nodes in this community are weakly interconnected._
+- **Why does `create_app()` connect `test_api.py` to `AppContainer`, `test_runner.py`, `ProviderRouter`, `AppContainer`, `run_pipeline`, `ApiDomainError`, `test_router.py`, `logging.py`, `runner.py`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
