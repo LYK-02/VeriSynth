@@ -12,7 +12,7 @@ Status: ☐ todo · ◐ in progress · ☑ done · ✖ cut. Owners: **A** = back
 - ☑ T-011 Ingest + speaker parsing + too_short rule (A)
 - ☑ T-012 PII scrub + tests (A)
 - ☑ T-013 Provider router + mocked-429 test (A)
-- ☐ T-014 Extract stage + schema + prompts (A)
+- ☑ T-014 Extract stage + schema + prompts (A)
 - ☐ T-015 Verify stage + tests incl. planted fake quote (A)
 - ☑ T-016 Write 12-interview benchmark + expected_counts.json (B, with A review)
 - ☐ T-017 Design tokens + base components (B)

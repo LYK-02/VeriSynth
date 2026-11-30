@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-30 05:47 IST (+0530) — T-014: Claim extraction stage and prompt
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (Owner A)
+- **What:** Added `src/backend/llm/prompts/extract.md`, `src/backend/pipeline/extract.py` (`run_extract_stage`, `build_extract_user_prompt`, `resolve_hypothesis_id`, `load_extract_prompt`), `list_turns` and `delete_claims_for_run` in `src/backend/db/repositories.py`, and `tests/backend/test_extract.py`; updated `TASK_TRACKER.md` (`T-014` ☑), `CHANGELOG.md`, and `graphify-out/`.
+- **Why:** Extract verbatim unverified claims (`verified=0`) per chunked interview turn without counting, enforcing anti-prompt-injection delimiters, participant validation, and idempotent stage re-runs ahead of `T-015` verification.
+- **How:** `extract.md` marks `<<<BEGIN_TRANSCRIPT_DATA>>>` as untrusted data, forbids counting/paraphrasing, and distinguishes `polite_hypothetical` from `paid_signal`. `run_extract_stage` deletes prior `claims` for `run_id`, skips non-`ready` (`too_short`) interviews, chunks turns with `chunk_turns`, drops claims whose `participant_id != pid`, maps valid `hypothesis_ref` (`h1`/idx/UUID) safely to `hypotheses.id` (or `None`), logs chunk errors in `run_events` if a chunk fails after repair retries, and inserts claims with `verified=0`.
+- **Verification:** Ran `./scripts/check.sh` and `.venv/bin/pytest -v` — `check_fixtures.py` passed, secret scan passed, `ruff check` passed, `black --check` (`28 files would be left unchanged`), and all 27 tests passed in 0.71s (including 3 new `MockProvider` tests in `test_extract.py`).
+- **Gotchas / Next:** Verification (`start_char`, `end_char`, `verified=1`, `verify_reason`) is intentionally deferred to the next task (`T-015`: `src/backend/pipeline/verify.py` + `tests/backend/test_verify.py` incl. planted fake quote).
+
 ## 2026-11-30 05:40 IST (+0530) — T-016: 12-interview synthetic benchmark fixtures and ground truth
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (following `00_START_HERE.md` plan order before `T-014`)
