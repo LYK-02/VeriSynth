@@ -318,6 +318,8 @@ test.describe("T-017/T-022 S2 New Run, S3 Processing, Guards & Axe A11y", () => 
     await expect(
       page.getByRole("status").filter({ hasText: "Model failover active" }),
     ).toBeVisible();
+    const s3AxeResults = await new AxeBuilder({ page }).analyze();
+    expect(s3AxeResults.violations).toEqual([]);
     await page.screenshot({
       path: path.join(ARTIFACT_DIR, "s3_processing_1280.png"),
       fullPage: true,
