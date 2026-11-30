@@ -66,15 +66,15 @@
     "semantic_hash": "8845e1106171ce68b2fef018b42ffb25"
   },
   "CHANGELOG.md": {
-    "mtime": 1795996758.1972477,
-    "seen": 1795996772.4843526,
-    "ast_hash": "021a2e299812646090f0f362eec35862",
+    "mtime": 1795997410.3585477,
+    "seen": 1795997423.5281105,
+    "ast_hash": "d7f3368ad8a8f752d989058559fcd340",
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1795996759.6314018,
-    "seen": 1795996772.484355,
-    "ast_hash": "e01c5f16893d8bcd2e73cb0b34306958",
+    "mtime": 1795997411.6846907,
+    "seen": 1795997423.5281126,
+    "ast_hash": "1fa19f6c2ebe71b89c021cc4dea544a5",
     "semantic_hash": ""
   },
   "README.md": {
@@ -84,9 +84,9 @@
     "semantic_hash": "32ed95da3f1e9789b7c0855ffee398b4"
   },
   "TASK_TRACKER.md": {
-    "mtime": 1795996756.3020442,
-    "seen": 1795996772.4843605,
-    "ast_hash": "6bb1a110e8213881591519cbb6781f52",
+    "mtime": 1795997408.9213927,
+    "seen": 1795997423.5281167,
+    "ast_hash": "7c1c78bce32547adb70fefdfc1114701",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "src/backend/llm/__init__.py": {
-    "mtime": 1795996537.6107523,
-    "seen": 1795996772.4842832,
-    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "mtime": 1795997113.9635715,
+    "seen": 1795997423.5280488,
+    "ast_hash": "68b329da9893e34099c7d8ad5cb9c940",
     "semantic_hash": ""
   },
   "src/backend/llm/base.py": {
@@ -573,6 +573,96 @@
     "mtime": 1795996747.871139,
     "seen": 1795996772.4843407,
     "ast_hash": "560af2f46db218fe802d9ee896749db3",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/check_fixtures.py": {
+    "mtime": 1795997389.3382797,
+    "seen": 1795997423.5280976,
+    "ast_hash": "b269b4f910cd28b41bf04c2b2fd0fdc6",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/expected_counts.json": {
+    "mtime": 1795997338.3327768,
+    "seen": 1795997423.5281,
+    "ast_hash": "b8bfb8a4e890cd13ded01f8cd72d3fbc",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/hypotheses.json": {
+    "mtime": 1795997260.2813559,
+    "seen": 1795997423.528103,
+    "ast_hash": "9bea1f6fff868fcf96182f8b9eb7f6ab",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/benchmark/P01.txt": {
+    "mtime": 1795997261.6765065,
+    "seen": 1795997423.5282495,
+    "ast_hash": "1d593fb7dac3ae342661d13827565f70",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/benchmark/P02.txt": {
+    "mtime": 1795997262.9856477,
+    "seen": 1795997423.5282516,
+    "ast_hash": "9daca665b9c5a1f99844f4dbef248bd4",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/benchmark/P03.txt": {
+    "mtime": 1795997264.796843,
+    "seen": 1795997423.528254,
+    "ast_hash": "7cbf047378984fba86c3f3be767f83a0",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/benchmark/P04.txt": {
+    "mtime": 1795997266.1739917,
+    "seen": 1795997423.528256,
+    "ast_hash": "83b02dafcb3b6458b05aac458418fd42",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/benchmark/P05.txt": {
+    "mtime": 1795997267.8521726,
+    "seen": 1795997423.528258,
+    "ast_hash": "c1740abff73f0a95b78a050632ebb910",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/benchmark/P06.txt": {
+    "mtime": 1795997269.838387,
+    "seen": 1795997423.5282598,
+    "ast_hash": "6fd8994a65c61ac4e1305f598cdfc921",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/benchmark/P07.txt": {
+    "mtime": 1795997296.4602592,
+    "seen": 1795997423.5282614,
+    "ast_hash": "8015da22a6abd72cd25157bb6166c4eb",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/benchmark/P08.txt": {
+    "mtime": 1795997369.1311626,
+    "seen": 1795997423.528263,
+    "ast_hash": "f08a328d306a21479a11415737d6d0b1",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/benchmark/P09.txt": {
+    "mtime": 1795997299.4395804,
+    "seen": 1795997423.528265,
+    "ast_hash": "175f932c80f7e5b6e61ec5631ab2d53b",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/benchmark/P10.txt": {
+    "mtime": 1795997371.2343264,
+    "seen": 1795997423.5282664,
+    "ast_hash": "b39a146ed12a01a857e3edfa40a9a901",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/benchmark/P11.txt": {
+    "mtime": 1795997372.6674812,
+    "seen": 1795997423.5282683,
+    "ast_hash": "bcca17fffcf5c19c3319ec1b6883fa2a",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/benchmark/P12.txt": {
+    "mtime": 1795997303.6400337,
+    "seen": 1795997423.52827,
+    "ast_hash": "dd82288048223e8b258bf6de9035935f",
     "semantic_hash": ""
   }
 }

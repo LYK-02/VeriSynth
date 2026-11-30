@@ -1,17 +1,17 @@
 # Graph Report - VeriSynth  (2026-11-30)
 
 ## Corpus Check
-- 95 files · ~33,450 words
+- 98 files · ~39,226 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .example 1)
 
 ## Summary
-- 812 nodes · 1528 edges · 72 communities (47 shown, 25 thin omitted)
-- Extraction: 88% EXTRACTED · 12% INFERRED · 1% AMBIGUOUS · INFERRED: 177 edges (avg confidence: 0.92)
+- 819 nodes · 1547 edges · 74 communities (45 shown, 29 thin omitted)
+- Extraction: 88% EXTRACTED · 11% INFERRED · 1% AMBIGUOUS · INFERRED: 177 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5277f7fc`
+- Built from commit: `cf392961`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -58,7 +58,7 @@
 - verisynth
 - chunking.py
 - Failover, Restart Recovery & Fallback Cases (E13-E15, E23, E25, E30-E32)
-- LLMCallResult
+- Provider
 - Ephemeral 24h TTL Data Philosophy
 - Recovery Scenarios Playbook
 - Groq (Free Tier Fallback LLM & Optional Whisper)
@@ -79,10 +79,12 @@
 - GeminiProvider
 - OllamaProvider
 - repositories.py
-- _seed_run_with_interviews
+- check_fixtures.py
 - test_scrub.py
 - F12: Benchmark Pack
 - themes Table
+- LLMCallResult
+- MockProvider
 
 ## God Nodes (most connected - your core abstractions)
 1. `ProviderRouter` - 26 edges
@@ -91,9 +93,9 @@
 4. `Sequential Agent Prompt Execution Order` - 18 edges
 5. `DECISIONS.md (Architecture & Project Decisions)` - 18 edges
 6. `Provider` - 17 edges
-7. `load_settings()` - 16 edges
-8. `ProviderTransientError` - 16 edges
-9. `ProviderInvalidResponseError` - 16 edges
+7. `ProviderTransientError` - 16 edges
+8. `ProviderInvalidResponseError` - 16 edges
+9. `load_settings()` - 16 edges
 10. `docs/README.md (48-File Documentation Index)` - 16 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -135,11 +137,11 @@
 - **PII Scrubbing, No-Log Policy, Secret Hygiene, and TTL Purge** — docs_development_environment_startup_and_secret_rules, docs_development_agent_prompts_t_011_012_ingest_and_scrub_pii_scrubbing, docs_development_agent_prompts_t_013_provider_router_failover_chain, docs_development_agent_prompts_t_026_deployment_docker_purge_and_secret_scan, docs_development_agent_prompts_review_security_and_acceptance_audit_adversarial_probes [INFERRED 0.95]
 - **Run-Scoped State & TTL Memory Lifecycle** — docs_architecture_database_schema_runs, docs_architecture_system_architecture_state_machine, docs_memory_memory_system_run_scoped_memory, docs_memory_memory_update_mutation_lifecycle, docs_memory_memory_update_write_rules, docs_design_ui_ux_specification_s7_expired [INFERRED 0.95]
 
-## Communities (72 total, 25 thin omitted)
+## Communities (74 total, 29 thin omitted)
 
 ### Community 0 - "test_cascade_delete_and_ttl_purge"
-Cohesion: 0.19
-Nodes (8): add_llm_usage(), add_run_event(), append_decision(), create_theme(), delete_run(), purge_expired_runs(), utc_now_iso(), test_cascade_delete_and_ttl_purge()
+Cohesion: 0.15
+Nodes (12): add_llm_usage(), add_run_event(), add_turns(), append_decision(), create_theme(), delete_run(), link_theme_claims(), purge_expired_runs() (+4 more)
 
 ### Community 1 - "Sequential Agent Prompt Execution Order"
 Cohesion: 0.06
@@ -166,8 +168,8 @@ Cohesion: 0.17
 Nodes (13): Quality Readiness Gate, A10 Brief .md & .json DB-Matched Exports, A14-A16 Keyboard, 375px Mobile & Unaided UX, A2 Verified Quotes Only (verified=1), A3 Deterministic SQL Unique-Participant Counts, A4 Weak-Signal Badge (< 30% Share), A5 Polite False Signal Isolation, A7-A8 Append-Only Audit Trail & 8s Undo (+5 more)
 
 ### Community 7 - "connection.py"
-Cohesion: 0.13
-Nodes (7): get_connection(), init_db(), transaction(), compute_hypothesis_verdict(), db_conn(), test_compute_hypothesis_verdict_rules(), db_conn()
+Cohesion: 0.17
+Nodes (4): get_connection(), init_db(), transaction(), db_conn()
 
 ### Community 8 - "TRD.md (Technical Requirements Document)"
 Cohesion: 0.13
@@ -215,7 +217,7 @@ Nodes (7): Data Flow Specification, Data Flow Invariants, Integration Spec — M
 
 ### Community 19 - "test_router.py"
 Cohesion: 0.06
-Nodes (27): ConfigError, load_settings(), _parse_int(), read_dotenv_values(), list_run_events(), summarize_llm_usage(), ProviderUnavailableError, RouterMeta (+19 more)
+Nodes (25): ConfigError, load_settings(), _parse_int(), read_dotenv_values(), list_run_events(), ProviderUnavailableError, clear_cooldowns(), ProviderRouter (+17 more)
 
 ### Community 20 - "NvidiaRateLimiter"
 Cohesion: 0.10
@@ -241,10 +243,6 @@ Nodes (8): chunk_turns(), _flush(), estimate_tokens(), _format_turn_line(), _spl
 Cohesion: 0.22
 Nodes (9): Reliability Readiness Gate, A9 Provider Failover & UI Switch Note, Input & Interview Validation Cases (E1-E5, E22), Failover, Restart Recovery & Fallback Cases (E13-E15, E23, E25, E30-E32), Review Concurrency, Idempotency & Session Cases (E16-E21, E24, E26-E27, E29), HTTP Error Codes Catalog, K1 PII Scrub Regex Limits, API Endpoint Tests (pytest + test client) (+1 more)
 
-### Community 44 - "LLMCallResult"
-Cohesion: 0.12
-Nodes (3): LLMCallResult, MockProvider, Provider
-
 ### Community 45 - "Ephemeral 24h TTL Data Philosophy"
 Cohesion: 0.33
 Nodes (6): Non-User Asset Backups, Ephemeral 24h TTL Data Philosophy, Deployment Rollback Procedure, Structured JSON Stdout Logging, A11 Complete Run Row Deletion, Log Redaction, TTL Purge & Dependency Controls
@@ -265,33 +263,29 @@ Nodes (5): Deployment Failure Handling, Keep-Alive & Judging Window (Dec 18 - Ja
 Cohesion: 0.40
 Nodes (5): 4-Step Run Debug Procedure, run_events Diagnostic Log, Pipeline & UI Latency Targets, A1 One-Click Benchmark <= 4 min, Per-Stage Pipeline Error Recovery
 
-### Community 53 - "OpenAICompatibleProvider"
-Cohesion: 0.13
-Nodes (4): OpenAICompatibleProvider, NvidiaProvider, OpenRouterProvider, build_providers()
-
 ### Community 54 - "ProviderRateLimitError"
 Cohesion: 0.15
-Nodes (4): ProviderError, ProviderRateLimitError, ProviderTransientError, GroqProvider
+Nodes (4): ProviderError, ProviderInvalidResponseError, ProviderRateLimitError, GroqProvider
 
 ### Community 55 - "normalize.py"
 Cohesion: 0.18
 Nodes (6): _normalize_char(), normalize_quote(), normalize_text(), normalize_with_map(), NormalizedText, test_normalize_offsets_round_trip()
 
 ### Community 56 - "Any"
-Cohesion: 0.19
-Nodes (6): create_run(), get_run(), get_run_by_token(), list_claims(), _row_to_dict(), test_token_lookup_constant_time()
+Cohesion: 0.16
+Nodes (7): get_run(), get_run_by_token(), list_claims(), list_interviews(), _row_to_dict(), summarize_llm_usage(), test_token_lookup_constant_time()
 
 ### Community 57 - "claims Table"
 Cohesion: 0.21
 Nodes (13): Stage 1: Ingest, Stage 7: SQL Recount, Stage 2: Local Scrub, Stage 5: Deterministic Verify, claims Table, Derived Participant Counts, hypotheses Table, interviews Table (+5 more)
 
 ### Community 58 - "logging.py"
-Cohesion: 0.22
+Cohesion: 0.23
 Nodes (4): get_logger(), log_structured(), redact_secrets(), short_run_hash()
 
 ### Community 59 - "Connection"
-Cohesion: 0.19
-Nodes (6): add_turns(), audit_hypotheses(), count_ready_interviews(), count_theme_participants(), list_hypotheses(), update_claim_verification()
+Cohesion: 0.18
+Nodes (7): audit_hypotheses(), count_ready_interviews(), count_theme_participants(), insert_claims(), list_hypotheses(), test_audit_hypotheses_ignores_unverified_and_short(), test_distinct_participant_counting_and_weak_flag()
 
 ### Community 60 - "scrub.py"
 Cohesion: 0.21
@@ -306,12 +300,12 @@ Cohesion: 0.25
 Nodes (7): _classify_role(), parse_turns(), _flush_turn(), ParsedTurn, _strip_vtt_tags(), test_parse_turns_qa_and_multiline_offsets(), test_parse_turns_unlabeled_text_becomes_unknown()
 
 ### Community 66 - "repositories.py"
-Cohesion: 0.28
-Nodes (3): hash_token(), list_interviews(), verify_token()
+Cohesion: 0.21
+Nodes (5): add_interview(), create_run(), hash_token(), verify_token(), _seed_run_with_interviews()
 
-### Community 67 - "_seed_run_with_interviews"
+### Community 67 - "check_fixtures.py"
 Cohesion: 0.25
-Nodes (6): add_interview(), insert_claims(), link_theme_claims(), _seed_run_with_interviews(), test_audit_hypotheses_ignores_unverified_and_short(), test_distinct_participant_counting_and_weak_flag()
+Nodes (5): compute_hypothesis_verdict(), test_compute_hypothesis_verdict_rules(), _assert(), _check_quote_in_participant(), validate_fixtures()
 
 ### Community 68 - "test_scrub.py"
 Cohesion: 0.43
@@ -344,22 +338,22 @@ Nodes (5): Stage 6: Cluster Themes, Stage 4: Extract Claims, theme_claims Table,
   docs/operations/DEPLOYMENT.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **112 isolated node(s):** `verisynth`, `Universal Session Starter, End-of-Task Verification, and Human Review`, `Structured Logging and API Error Shape Standards`, `python-multipart`, `Screen S6: Audit Log (/runs/{id}/audit)` (+107 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 278 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **112 isolated node(s):** `verisynth`, `Universal Session Starter, End-of-Task Verification, and Human Review`, `Structured Logging and API Error Shape Standards`, `python-multipart`, `Stage 8: Founder Review Gate` (+107 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 281 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ProviderRouter` connect `test_router.py` to `LLMCallResult`, `router.py`, `OpenAICompatibleProvider`, `ProviderRateLimitError`, `base.py`?**
+- **Why does `ProviderRouter` connect `test_router.py` to `OllamaProvider`, `LLMCallResult`, `Provider`, `router.py`, `ProviderRateLimitError`?**
   _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `ProviderRouter` (e.g. with `Settings` and `LLMCallResult`) actually correct?**
   _`ProviderRouter` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `verisynth`, `Universal Session Starter, End-of-Task Verification, and Human Review`, `Structured Logging and API Error Shape Standards` to the rest of the system?**
   _112 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Sequential Agent Prompt Execution Order` be split into smaller, more focused modules?**
-  _Cohesion score 0.05516431924882629 - nodes in this community are weakly interconnected._
-- **Why does `Provider` connect `LLMCallResult` to `GeminiProvider`, `OllamaProvider`, `test_router.py`, `router.py`, `OpenAICompatibleProvider`, `base.py`?**
+- **Should `test_cascade_delete_and_ttl_purge` be split into smaller, more focused modules?**
+  _Cohesion score 0.1471861471861472 - nodes in this community are weakly interconnected._
+- **Why does `Provider` connect `Provider` to `GeminiProvider`, `OllamaProvider`, `LLMCallResult`, `MockProvider`, `test_router.py`, `router.py`, `OpenAICompatibleProvider`, `base.py`?**
   _High betweenness centrality (0.009) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
