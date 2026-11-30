@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-30 05:28 IST (+0530) — T-013 (+ NVIDIA NIM): Provider router, env config, structured logging, and mocked failover tests
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (Owner A)
+- **What:** Implemented `src/backend/config.py`, `src/backend/util/logging.py`, `src/backend/llm/__init__.py`, `src/backend/llm/schemas.py`, `src/backend/llm/base.py` (`Provider`, `OpenAICompatibleProvider`, `MockProvider`), `gemini.py`, `groq.py` (`GroqTokenBucket` + Whisper `transcribe`), `nvidia.py` (`NvidiaRateLimiter`), `openrouter.py`, `ollama.py`, `router.py` (`ProviderRouter`), and `tests/backend/test_router.py`; updated `INTEGRATION_SPEC.md`, `DEMO_GUIDE.md`, `OBSERVABILITY.md`, `DECISIONS.md` (`D-004`), `TASK_TRACKER.md` (`T-013` ☑), `CHANGELOG.md`, and `graphify-out/`.
+- **Why:** Provide free-tier-only LLM failover (`Gemini -> Groq -> NVIDIA -> OpenRouter -> Ollama`), startup env validation, cooldown/backoff/JSON-repair handling, client-side rate limiting, and `llm_usage`/`run_events` observability without hard-coded model IDs or secret leakage.
+- **How:** Extracted OpenAI-compatible `/chat/completions` logic into `OpenAICompatibleProvider` in `base.py` so `groq.py`, `nvidia.py`, and `openrouter.py` share one HTTP/error-mapping path; Gemini uses `x-goog-api-key` header (never URL query params). `NvidiaProvider` relies on prompt JSON + Pydantic validation/max-2 repair retries (no `response_format`) and enforces `NVIDIA_RPM_LIMIT` (default 30) via injectable clock/sleep sliding window. `ProviderRouter` keeps a lock-guarded cooldown map, retries 5xx/timeouts once after 1 s, logs only redacted structured JSON and DB `llm_usage`/`run_events` metadata, and raises `PROVIDER_UNAVAILABLE` if all fail.
+- **Verification:** Ran `./scripts/check.sh` and `.venv/bin/pytest -v` — secret hygiene scan passed, `ruff check` passed, `black --check` (`25 files would be left unchanged`), and all 24 backend tests passed (`8` in `test_counts.py`, `8` in `test_scrub.py`, `8` in `test_router.py` mocked with `respx`). Live provider calls (including NVIDIA NIM `/chat/completions` and `/v1/models`) and `GET /api/health` router wiring (deferred to `T-021`) were NOT run here.
+- **Gotchas / Next:** `src/backend/api/` (`GET /api/health`) does not exist yet — wire `settings.provider_health_flags()` (already returning `nvidia: bool`) in `T-021`. Human still needs to verify free model IDs and terms in provider consoles (`T-001` / `D-007` and `D-014`). Next backend task in order: `T-016` (12-interview benchmark fixtures) then `T-014` (`extract.py` + `prompts/extract.md`).
+
 ## 2026-11-30 05:19 IST (+0530) — Add NVIDIA NIM env variables to `.env.example`, `.env`, and docs
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (per user request)
