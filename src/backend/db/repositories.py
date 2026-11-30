@@ -402,6 +402,53 @@ def delete_claims_for_run(conn: sqlite3.Connection, run_id: str) -> int:
     return cur.rowcount
 
 
+def list_verified_ready_claims(conn: sqlite3.Connection, run_id: str) -> list[dict[str, Any]]:
+    """Return verified claims belonging to ready interviews for clustering and review."""
+    rows = conn.execute(
+        """
+        SELECT c.*
+        FROM claims c
+        JOIN interviews i ON i.id = c.interview_id
+        WHERE c.run_id = ? AND c.verified = 1 AND i.status = 'ready'
+        ORDER BY c.participant_id ASC, c.start_char ASC, c.id ASC
+        """,
+        (run_id,),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def count_claims_by_verification(conn: sqlite3.Connection, run_id: str) -> dict[str, int]:
+    """Return exact counts of verified vs unverified claims for a run."""
+    row = conn.execute(
+        """
+        SELECT
+            COALESCE(SUM(CASE WHEN verified = 1 THEN 1 ELSE 0 END), 0) AS verified,
+            COALESCE(SUM(CASE WHEN verified = 0 THEN 1 ELSE 0 END), 0) AS unverified
+        FROM claims
+        WHERE run_id = ?
+        """,
+        (run_id,),
+    ).fetchone()
+    if row is None:
+        return {"verified": 0, "unverified": 0}
+    return {"verified": int(row["verified"]), "unverified": int(row["unverified"])}
+
+
+def list_themes(conn: sqlite3.Connection, run_id: str) -> list[dict[str, Any]]:
+    """Return all themes for a run ordered by position and creation timestamp."""
+    rows = conn.execute(
+        "SELECT * FROM themes WHERE run_id = ? ORDER BY position ASC, created_at ASC",
+        (run_id,),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def delete_themes_for_run(conn: sqlite3.Connection, run_id: str) -> int:
+    """Delete all themes (and cascading theme_claims) for a run before clustering rerun."""
+    cur = conn.execute("DELETE FROM themes WHERE run_id = ?", (run_id,))
+    return cur.rowcount
+
+
 def create_theme(
     conn: sqlite3.Connection,
     *,
