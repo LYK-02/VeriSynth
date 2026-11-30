@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-11-30 22:52 IST (+0530) — Automatic `.agents` Skill Orchestrator & Progress Snapshot
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (`gravitas`, `architecture-patterns`, `code-review-excellence`)
+- **What:** Added always-on `.agents/rules/skill-orchestrator.md` (`trigger: always_on`) and `.agents/skills/skill-orchestrator/SKILL.md` mapping all 32 pre-existing skills in `.agents/skills/` and remaining `TASK_TRACKER.md` tasks (`T-023..T-035`) to domain triggers and project guardrails; updated `AGENTS.md`, `docs/development/agent-prompts/00_START_HERE.md`, and `CHANGELOG.md`.
+- **Why:** Ensure every relevant skill from `.agents/skills/` is automatically identified and loaded per task without manual reminders while preserving `AGENTS.md`, `DESIGN_SYSTEM.md`, and `DECISIONS.md` (`D-001` no LangChain, `D-002` SQLite, `D-009` light mode) precedence.
+- **How:** Audited all 32 skill directories in `.agents/skills/`, built a compact `always_on` routing table in `.agents/rules/skill-orchestrator.md` plus a detailed task-by-task matrix in `.agents/skills/skill-orchestrator/SKILL.md`, and verified 100% coverage of all 32 existing skills programmatically.
+- **Verification:** Verified all 32 skills present in `skill-orchestrator/SKILL.md` (`32/32 covered`), `./scripts/check.sh` passed (`51 passed`), and `graphify update .` updated. Project status per `TASK_TRACKER.md`: `12/24` tasks done (`50%`; Owner `A` `9/12`, Owner `B` `3/7` with `T-023, T-025, T-032, T-033` next, Shared `A+B` `0/5`).
+- **Gotchas / Next:** Ready to start remaining Owner B + pipeline tasks cleanly one task per slice (`T-023` Review Gate UI next, then `T-024`, `T-025`, `T-026`, `T-032`, `T-033` plus human `A+B` tasks).
+
 ## 2026-11-30 22:46 IST (+0530) — Frontend Polish (`unslop` + `.agents` task-matched skills)
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (`gravitas`, `unslop`, `frontend-developer`, `frontend-security-coder`, `code-review-excellence`, `test-automator`)
