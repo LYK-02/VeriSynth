@@ -3,7 +3,7 @@
 This repo is documentation-first. Docs are the source of truth. If code and docs disagree, stop and ask, or update the doc via `DECISIONS.md`.
 
 ## Before coding
-1. **Always use `gravitas` first:** read `.agents/skills/gravitas/SKILL.md` and follow its 6 invariants, policy/decision records, and verification hierarchy before doing any task.
+1. **Always use `gravitas` + task-matched `.agents` skills first:** read `.agents/skills/gravitas/SKILL.md` and follow `.agents/rules/skill-orchestrator.md` (`.agents/skills/skill-orchestrator/SKILL.md`) to load every task-relevant skill from `.agents/skills/` before editing.
 2. Read: `README.md`, `MEMORY.md`, `docs/planning/PRD.md`, `SCOPE.md`, `docs/architecture/SYSTEM_ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `API_SPECIFICATION.md`, `docs/design/DESIGN_SYSTEM.md`, `UI_UX_SPECIFICATION.md`, `docs/development/IMPLEMENTATION_PLAN.md`, `TASK_TRACKER.md`.
 3. Inspect existing code before editing. Never rewrite working modules without a task.
 
