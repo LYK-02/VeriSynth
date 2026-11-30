@@ -301,6 +301,15 @@ def add_turns(
     )
 
 
+def list_turns(conn: sqlite3.Connection, interview_id: str) -> list[dict[str, Any]]:
+    """Return parsed turns for an interview ordered by idx."""
+    rows = conn.execute(
+        "SELECT * FROM turns WHERE interview_id = ? ORDER BY idx ASC",
+        (interview_id,),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def list_interviews(conn: sqlite3.Connection, run_id: str) -> list[dict[str, Any]]:
     """Return interviews for a run ordered by participant_id."""
     rows = conn.execute(
@@ -385,6 +394,12 @@ def list_claims(
             (run_id, verified),
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def delete_claims_for_run(conn: sqlite3.Connection, run_id: str) -> int:
+    """Delete all extracted claims for a run (used before idempotent extract rerun)."""
+    cur = conn.execute("DELETE FROM claims WHERE run_id = ?", (run_id,))
+    return cur.rowcount
 
 
 def create_theme(
