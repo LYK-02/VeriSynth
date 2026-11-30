@@ -1,22 +1,22 @@
 # Graph Report - VeriSynth  (2026-11-30)
 
 ## Corpus Check
-- 83 files · ~27,871 words
+- 95 files · ~33,450 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .example 1)
 
 ## Summary
-- 611 nodes · 1023 edges · 52 communities (32 shown, 20 thin omitted)
-- Extraction: 86% EXTRACTED · 13% INFERRED · 1% AMBIGUOUS · INFERRED: 134 edges (avg confidence: 0.92)
+- 812 nodes · 1528 edges · 72 communities (47 shown, 25 thin omitted)
+- Extraction: 88% EXTRACTED · 12% INFERRED · 1% AMBIGUOUS · INFERRED: 177 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3a97fac7`
+- Built from commit: `5277f7fc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- repositories.py
+- test_cascade_delete_and_ttl_purge
 - Sequential Agent Prompt Execution Order
 - Provider Router (src/backend/llm/router.py)
 - AI Disclosure Statement
@@ -35,9 +35,9 @@
 - Frontend Layout (src/frontend/)
 - docs/README.md (48-File Documentation Index)
 - Data Flow Specification
-- Paper Trail UI Components
-- runs Table
-- test_scrub.py
+- test_router.py
+- NvidiaRateLimiter
+- ingest_interview
 - HETIC AI Agents for Founders Challenge 2026
 - LLM Output, Quote Verification & Prompt Injection Cases (E8-E12, E28)
 - DECISIONS.md Reference
@@ -58,24 +58,43 @@
 - verisynth
 - chunking.py
 - Failover, Restart Recovery & Fallback Cases (E13-E15, E23, E25, E30-E32)
-- decisions Table (Append-Only Audit Log)
+- LLMCallResult
 - Ephemeral 24h TTL Data Philosophy
 - Recovery Scenarios Playbook
 - Groq (Free Tier Fallback LLM & Optional Whisper)
 - /health Endpoint
 - run_events Diagnostic Log
+- router.py
+- OpenAICompatibleProvider
+- ProviderRateLimitError
+- normalize.py
+- Any
+- claims Table
+- logging.py
+- Connection
+- scrub.py
+- update_run_state
+- base.py
+- ingest.py
+- GeminiProvider
+- OllamaProvider
+- repositories.py
+- _seed_run_with_interviews
+- test_scrub.py
+- F12: Benchmark Pack
+- themes Table
 
 ## God Nodes (most connected - your core abstractions)
-1. `Sequential Agent Prompt Execution Order` - 18 edges
-2. `DECISIONS.md (Architecture & Project Decisions)` - 18 edges
-3. `docs/README.md (48-File Documentation Index)` - 16 edges
-4. `test_cascade_delete_and_ttl_purge()` - 13 edges
-5. `Public URL Release Gate (A1-A16)` - 13 edges
-6. `AGENTS.md (Rules for AI Coding Agents)` - 13 edges
-7. `parse_turns()` - 12 edges
-8. `ingest_interview()` - 12 edges
-9. `requirements.txt (Pinned Backend Dependencies)` - 12 edges
-10. `scrub_text()` - 11 edges
+1. `ProviderRouter` - 26 edges
+2. `LLMCallResult` - 20 edges
+3. `ProviderRateLimitError` - 18 edges
+4. `Sequential Agent Prompt Execution Order` - 18 edges
+5. `DECISIONS.md (Architecture & Project Decisions)` - 18 edges
+6. `Provider` - 17 edges
+7. `load_settings()` - 16 edges
+8. `ProviderTransientError` - 16 edges
+9. `ProviderInvalidResponseError` - 16 edges
+10. `docs/README.md (48-File Documentation Index)` - 16 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `README.md (Root Placeholder)` --semantically_similar_to--> `docs/README.md (48-File Documentation Index)`  [AMBIGUOUS] [semantically similar]
@@ -84,9 +103,9 @@
   docs/project-management/UPDATE_WORKFLOW.md → MEMORY.md
 - `docs/README.md (48-File Documentation Index)` --conceptually_related_to--> `T-010 SQLite Persistence & Code-Only Counting Implementation`  [AMBIGUOUS]
   docs/README.md → MEMORY.md
-- `T-010 SQLite Persistence & Code-Only Counting Implementation` --implements--> `Polite Hypothetical Non-Support Rule`  [EXTRACTED]
-  MEMORY.md → docs/planning/PRD.md
 - `T-013: Provider Router & Mocked-429 Test` --implements--> `Provider Failover Chain (Gemini -> Groq -> OpenRouter :free -> Ollama)`  [INFERRED]
+  TASK_TRACKER.md → docs/README.md
+- `T-003: Confirm Teammate Eligibility & Devpost Team` --conceptually_related_to--> `HETIC AI Agents for Founders Challenge 2026`  [INFERRED]
   TASK_TRACKER.md → docs/README.md
 
 ## Import Cycles
@@ -116,19 +135,19 @@
 - **PII Scrubbing, No-Log Policy, Secret Hygiene, and TTL Purge** — docs_development_environment_startup_and_secret_rules, docs_development_agent_prompts_t_011_012_ingest_and_scrub_pii_scrubbing, docs_development_agent_prompts_t_013_provider_router_failover_chain, docs_development_agent_prompts_t_026_deployment_docker_purge_and_secret_scan, docs_development_agent_prompts_review_security_and_acceptance_audit_adversarial_probes [INFERRED 0.95]
 - **Run-Scoped State & TTL Memory Lifecycle** — docs_architecture_database_schema_runs, docs_architecture_system_architecture_state_machine, docs_memory_memory_system_run_scoped_memory, docs_memory_memory_update_mutation_lifecycle, docs_memory_memory_update_write_rules, docs_design_ui_ux_specification_s7_expired [INFERRED 0.95]
 
-## Communities (52 total, 20 thin omitted)
+## Communities (72 total, 25 thin omitted)
 
-### Community 0 - "repositories.py"
-Cohesion: 0.05
-Nodes (41): transaction(), add_interview(), add_llm_usage(), add_run_event(), add_turns(), append_decision(), audit_hypotheses(), check_expected_version() (+33 more)
+### Community 0 - "test_cascade_delete_and_ttl_purge"
+Cohesion: 0.19
+Nodes (8): add_llm_usage(), add_run_event(), append_decision(), create_theme(), delete_run(), purge_expired_runs(), utc_now_iso(), test_cascade_delete_and_ttl_purge()
 
 ### Community 1 - "Sequential Agent Prompt Execution Order"
 Cohesion: 0.06
 Nodes (72): Agent Prompts Guide (00_START_HERE), Sequential Agent Prompt Execution Order, Universal Session Starter, End-of-Task Verification, and Human Review, 8 Adversarial Security, Gate, and Grounding Audit Probes, Final Security and Acceptance Audit Prompt (REVIEW), Human Console Verification of Free-Tier Models and Quotas (D-007), T-001 Verify Free Models and Limits Prompt, Repository-Only Participant Counting and Pure Hypothesis Verdict Function (+64 more)
 
 ### Community 2 - "Provider Router (src/backend/llm/router.py)"
-Cohesion: 0.06
-Nodes (43): Review Payload Shape, Stage 6: Cluster Themes, Stage 4: Extract Claims, Stage 1: Ingest, Stage 7: SQL Recount, Stage 2: Local Scrub, Stage 3: Transcribe (Audio Only), Stage 5: Deterministic Verify (+35 more)
+Cohesion: 0.13
+Nodes (19): Stage 3: Transcribe (Audio Only), Gemini Free Tier (AI Studio), Groq Provider & Whisper, OpenRouter :free & Ollama Fallbacks, Versioned LLM Prompts (prompts/*.md), Provider Router (src/backend/llm/router.py), Backend Layout (src/backend/), System Component Topology (+11 more)
 
 ### Community 3 - "AI Disclosure Statement"
 Cohesion: 0.18
@@ -147,8 +166,8 @@ Cohesion: 0.17
 Nodes (13): Quality Readiness Gate, A10 Brief .md & .json DB-Matched Exports, A14-A16 Keyboard, 375px Mobile & Unaided UX, A2 Verified Quotes Only (verified=1), A3 Deterministic SQL Unique-Participant Counts, A4 Weak-Signal Badge (< 30% Share), A5 Polite False Signal Isolation, A7-A8 Append-Only Audit Trail & 8s Undo (+5 more)
 
 ### Community 7 - "connection.py"
-Cohesion: 0.17
-Nodes (3): get_connection(), init_db(), db_conn()
+Cohesion: 0.13
+Nodes (7): get_connection(), init_db(), transaction(), compute_hypothesis_verdict(), db_conn(), test_compute_hypothesis_verdict_rules(), db_conn()
 
 ### Community 8 - "TRD.md (Technical Requirements Document)"
 Cohesion: 0.13
@@ -159,8 +178,8 @@ Cohesion: 0.15
 Nodes (23): AGENTS.md (Rules for AI Coding Agents), Documentation-First Source of Truth Rule, Agent Engineering, Vertical-Slice & Granular Git Rules, gravitas.md (Always-On Pre-Task Agent Rule), Gravitas Pre-Task Grounding & Verification Workflow, CHANGELOG.md (Project Change History), D-007 (Open): Console-Verified Free Model IDs & Limits, MEMORY.md (Engineering Task Memory Log) (+15 more)
 
 ### Community 10 - "Review, Lock, Brief & Audit Endpoints"
-Cohesion: 0.24
-Nodes (11): Review, Lock, Brief & Audit Endpoints, Stages 9-10: Brief & Export, briefs Table, F8-F11 Review Gate, Audit & Brief Specs, F10: Decision Brief & Export, F11: Audit Log, F8: Founder Review Gate, F9: Hypothesis Audit (+3 more)
+Cohesion: 0.13
+Nodes (22): Review, Lock, Brief & Audit Endpoints, Review Payload Shape, Stages 9-10: Brief & Export, Stage 8: Founder Review Gate, briefs Table, decisions Table (Append-Only Audit Log), llm_usage Table, run_events Table (+14 more)
 
 ### Community 11 - "DECISIONS.md (Architecture & Project Decisions)"
 Cohesion: 0.14
@@ -171,8 +190,8 @@ Cohesion: 0.40
 Nodes (6): UPDATE_WORKFLOW.md (State Mutations, Undo & Concurrency), 60s In-Memory Idempotency-Key Deduplication, Lock Review Mutation (Irreversible Freeze), Optimistic Locking (expected_version / 409 VERSION_CONFLICT), Review Theme Mutations (Approve, Reject, Rename, Merge, Split + 8s Undo), T-021: Review/Decision/Merge/Split/Lock APIs & Versioning
 
 ### Community 13 - "API Specification (REST, JSON)"
-Cohesion: 0.31
-Nodes (10): API Specification (REST, JSON), Database Schema (SQLite), Feature Specifications, Feature Why / What / How, State Management, Validation Rules, Memory Retrieval, Memory System (+2 more)
+Cohesion: 0.20
+Nodes (14): API Specification (REST, JSON), X-Run-Token Authentication, Database Schema (SQLite), SQLite & Excluded Persistence Infrastructure, Feature Specifications, Feature Why / What / How, Validation Rules, Constant-Time Run Token Access Control (+6 more)
 
 ### Community 14 - "VeriSynth Multi-Stage Synthesis Pipeline"
 Cohesion: 0.18
@@ -180,11 +199,11 @@ Nodes (12): Should-Have Scope (Audio, Follow-Up Questions, CSV Export), D-002: F
 
 ### Community 15 - "Run Lifecycle & Demo Endpoints"
 Cohesion: 0.25
-Nodes (11): App-Level Rate Limits, Run Lifecycle & Demo Endpoints, hypotheses Table, Correctness Scope & Concurrency Cap, F1-F4 Setup, Ingestion, Scrub & Transcription Specs, F1: Run Setup with Hypotheses, F2: Interview Ingestion, F3: Local PII Scrub (+3 more)
+Nodes (11): App-Level Rate Limits, Run Lifecycle & Demo Endpoints, Correctness Scope & Concurrency Cap, F1-F4 Setup, Ingestion, Scrub & Transcription Specs, F1: Run Setup with Hypotheses, F2: Interview Ingestion, F3: Local PII Scrub, F4: Optional Audio Transcription (+3 more)
 
 ### Community 16 - "Frontend Layout (src/frontend/)"
-Cohesion: 0.25
-Nodes (8): Frontend Layout (src/frontend/), Key & Browser Security Boundaries, Next.js (App Router) + TypeScript + Tailwind, Paper Trail Color Tokens (tokens.css), Design System — Paper Trail, Typography, Spacing & Radius Scale, Client State, Optimistic Overlay & Undo Buffer, UI/UX Specification
+Cohesion: 0.14
+Nodes (14): Idempotency & Optimistic Locking, Frontend Layout (src/frontend/), Key & Browser Security Boundaries, Next.js (App Router) + TypeScript + Tailwind, Accessibility, Motion & Editorial Voice, Paper Trail Color Tokens (tokens.css), Paper Trail UI Components, Design System — Paper Trail (+6 more)
 
 ### Community 17 - "docs/README.md (48-File Documentation Index)"
 Cohesion: 0.22
@@ -194,17 +213,17 @@ Nodes (13): Team-Priced Discovery Tools (Dovetail, Condens, Looppanel), PRD.md (
 Cohesion: 0.29
 Nodes (7): Data Flow Specification, Data Flow Invariants, Integration Spec — Model Providers, Project Structure, System Architecture, Five Architecture Principles, Tech Stack
 
-### Community 19 - "Paper Trail UI Components"
-Cohesion: 0.33
-Nodes (6): Idempotency & Optimistic Locking, Accessibility, Motion & Editorial Voice, Paper Trail UI Components, Polling Cadence, Optimistic Concurrency & ErrorBanner, Screen S3: Processing (/runs/{id}/processing), Versioning & Content-Hash Duplicate Handling
-
-### Community 20 - "runs Table"
-Cohesion: 0.29
-Nodes (8): X-Run-Token Authentication, llm_usage Table, run_events Table, runs Table, LLM Usage Logging Contract, Run State Machine, Plain Python Stage Functions, Constant-Time Run Token Access Control
-
-### Community 21 - "test_scrub.py"
+### Community 19 - "test_router.py"
 Cohesion: 0.06
-Nodes (31): _classify_role(), compute_content_hash(), decode_text_bytes(), find_duplicate_participant(), ingest_interview(), IngestedInterview, IngestError, _is_binary_bytes() (+23 more)
+Nodes (27): ConfigError, load_settings(), _parse_int(), read_dotenv_values(), list_run_events(), summarize_llm_usage(), ProviderUnavailableError, RouterMeta (+19 more)
+
+### Community 20 - "NvidiaRateLimiter"
+Cohesion: 0.10
+Nodes (3): GroqTokenBucket, NvidiaRateLimiter, test_nvidia_rate_limiter_delays_calls_beyond_rpm_limit()
+
+### Community 21 - "ingest_interview"
+Cohesion: 0.13
+Nodes (10): compute_content_hash(), decode_text_bytes(), find_duplicate_participant(), ingest_interview(), IngestedInterview, IngestError, _is_binary_bytes(), sanitize_filename() (+2 more)
 
 ### Community 22 - "HETIC AI Agents for Founders Challenge 2026"
 Cohesion: 0.20
@@ -215,16 +234,16 @@ Cohesion: 0.67
 Nodes (3): LLM Output, Quote Verification & Prompt Injection Cases (E8-E12, E28), Transcript Prompt Injection Defense, Backend Unit Tests (pytest & respx)
 
 ### Community 42 - "chunking.py"
-Cohesion: 0.16
+Cohesion: 0.19
 Nodes (8): chunk_turns(), _flush(), estimate_tokens(), _format_turn_line(), _split_oversized_turn(), TextChunk, TurnLike, test_chunk_turns_preserves_turns_and_caps_tokens()
 
 ### Community 43 - "Failover, Restart Recovery & Fallback Cases (E13-E15, E23, E25, E30-E32)"
 Cohesion: 0.22
 Nodes (9): Reliability Readiness Gate, A9 Provider Failover & UI Switch Note, Input & Interview Validation Cases (E1-E5, E22), Failover, Restart Recovery & Fallback Cases (E13-E15, E23, E25, E30-E32), Review Concurrency, Idempotency & Session Cases (E16-E21, E24, E26-E27, E29), HTTP Error Codes Catalog, K1 PII Scrub Regex Limits, API Endpoint Tests (pytest + test client) (+1 more)
 
-### Community 44 - "decisions Table (Append-Only Audit Log)"
-Cohesion: 0.29
-Nodes (7): Stage 8: Founder Review Gate, decisions Table (Append-Only Audit Log), SQLite & Excluded Persistence Infrastructure, Indexed SQL Read Paths, Explicitly Excluded AI Memory Features, Run Table Mutation Lifecycle, Repository Write, Lock & TTL Purge Rules
+### Community 44 - "LLMCallResult"
+Cohesion: 0.12
+Nodes (3): LLMCallResult, MockProvider, Provider
 
 ### Community 45 - "Ephemeral 24h TTL Data Philosophy"
 Cohesion: 0.33
@@ -246,6 +265,66 @@ Nodes (5): Deployment Failure Handling, Keep-Alive & Judging Window (Dec 18 - Ja
 Cohesion: 0.40
 Nodes (5): 4-Step Run Debug Procedure, run_events Diagnostic Log, Pipeline & UI Latency Targets, A1 One-Click Benchmark <= 4 min, Per-Stage Pipeline Error Recovery
 
+### Community 53 - "OpenAICompatibleProvider"
+Cohesion: 0.13
+Nodes (4): OpenAICompatibleProvider, NvidiaProvider, OpenRouterProvider, build_providers()
+
+### Community 54 - "ProviderRateLimitError"
+Cohesion: 0.15
+Nodes (4): ProviderError, ProviderRateLimitError, ProviderTransientError, GroqProvider
+
+### Community 55 - "normalize.py"
+Cohesion: 0.18
+Nodes (6): _normalize_char(), normalize_quote(), normalize_text(), normalize_with_map(), NormalizedText, test_normalize_offsets_round_trip()
+
+### Community 56 - "Any"
+Cohesion: 0.19
+Nodes (6): create_run(), get_run(), get_run_by_token(), list_claims(), _row_to_dict(), test_token_lookup_constant_time()
+
+### Community 57 - "claims Table"
+Cohesion: 0.21
+Nodes (13): Stage 1: Ingest, Stage 7: SQL Recount, Stage 2: Local Scrub, Stage 5: Deterministic Verify, claims Table, Derived Participant Counts, hypotheses Table, interviews Table (+5 more)
+
+### Community 58 - "logging.py"
+Cohesion: 0.22
+Nodes (4): get_logger(), log_structured(), redact_secrets(), short_run_hash()
+
+### Community 59 - "Connection"
+Cohesion: 0.19
+Nodes (6): add_turns(), audit_hypotheses(), count_ready_interviews(), count_theme_participants(), list_hypotheses(), update_claim_verification()
+
+### Community 60 - "scrub.py"
+Cohesion: 0.21
+Nodes (4): _overlaps(), _protect_spans(), _replace_outside_protected(), ScrubResult
+
+### Community 61 - "update_run_state"
+Cohesion: 0.21
+Nodes (6): check_expected_version(), list_decisions(), update_run_state(), update_theme_with_version(), VersionConflictError, test_decisions_append_only_and_optimistic_versioning()
+
+### Community 63 - "ingest.py"
+Cohesion: 0.25
+Nodes (7): _classify_role(), parse_turns(), _flush_turn(), ParsedTurn, _strip_vtt_tags(), test_parse_turns_qa_and_multiline_offsets(), test_parse_turns_unlabeled_text_becomes_unknown()
+
+### Community 66 - "repositories.py"
+Cohesion: 0.28
+Nodes (3): hash_token(), list_interviews(), verify_token()
+
+### Community 67 - "_seed_run_with_interviews"
+Cohesion: 0.25
+Nodes (6): add_interview(), insert_claims(), link_theme_claims(), _seed_run_with_interviews(), test_audit_hypotheses_ignores_unverified_and_short(), test_distinct_participant_counting_and_weak_flag()
+
+### Community 68 - "test_scrub.py"
+Cohesion: 0.43
+Nodes (4): scrub_text(), test_parse_turns_vtt_preserves_timestamps_and_classifies_voices(), test_scrub_names_case_insensitive_whole_word_only(), test_scrub_removes_all_pii_types_and_preserves_labels()
+
+### Community 69 - "F12: Benchmark Pack"
+Cohesion: 0.33
+Nodes (6): Tests & Benchmark Fixtures Layout, F12-F13 Benchmark Pack & Provider Failover Specs, F12: Benchmark Pack, F13: Provider Failover, Screen S1: Landing (/), Synthetic Benchmark & Demo Data Policy
+
+### Community 70 - "themes Table"
+Cohesion: 0.50
+Nodes (5): Stage 6: Cluster Themes, Stage 4: Extract Claims, theme_claims Table, themes Table, Scoped LLM Context Assembly
+
 ## Ambiguous Edges - Review These
 - `Transcript Ingest, Deduplication, and Speaker Label Parsing` → `Custom VTT Parser and Rate Limiter Preference`  [AMBIGUOUS]
   docs/development/agent-prompts/T-011-012_ingest_and_scrub.md · relation: conceptually_related_to
@@ -253,35 +332,35 @@ Nodes (5): 4-Step Run Debug Procedure, run_events Diagnostic Log, Pipeline & UI 
   docs/development/DEPENDENCIES.md · relation: conceptually_related_to
 - `Constant-Time Run Token Auth, Optimistic Locking, Idempotency, and Transactional Decisions` → `Custom VTT Parser and Rate Limiter Preference`  [AMBIGUOUS]
   docs/development/agent-prompts/T-021_review_apis.md · relation: conceptually_related_to
-- `T-010 SQLite Persistence & Code-Only Counting Implementation` → `docs/README.md (48-File Documentation Index)`  [AMBIGUOUS]
-  docs/README.md · relation: conceptually_related_to
 - `Frontend Layout (src/frontend/)` → `Client State, Optimistic Overlay & Undo Buffer`  [AMBIGUOUS]
   docs/design/STATE_MANAGEMENT.md · relation: implements
+- `docs/README.md (48-File Documentation Index)` → `T-010 SQLite Persistence & Code-Only Counting Implementation`  [AMBIGUOUS]
+  docs/README.md · relation: conceptually_related_to
+- `docs/README.md (48-File Documentation Index)` → `README.md (Root Placeholder)`  [AMBIGUOUS]
+  README.md · relation: semantically_similar_to
 - `Ollama (Local Open-Weight Offline Fallback)` → `Live-Provider Smoke Script (Dec 1, 12, 16)`  [AMBIGUOUS]
   docs/quality/TESTING_STRATEGY.md · relation: conceptually_related_to
 - `Free-Tier Docker Backend Host (HF Space or Render)` → `Keep-Alive & Judging Window (Dec 18 - Jan 8, 2027)`  [AMBIGUOUS]
   docs/operations/DEPLOYMENT.md · relation: conceptually_related_to
-- `docs/README.md (48-File Documentation Index)` → `README.md (Root Placeholder)`  [AMBIGUOUS]
-  README.md · relation: semantically_similar_to
 
 ## Knowledge Gaps
-- **112 isolated node(s):** `verisynth`, `Universal Session Starter, End-of-Task Verification, and Human Review`, `Structured Logging and API Error Shape Standards`, `python-multipart`, `Stage 8: Founder Review Gate` (+107 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 194 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **112 isolated node(s):** `verisynth`, `Universal Session Starter, End-of-Task Verification, and Human Review`, `Structured Logging and API Error Shape Standards`, `python-multipart`, `Screen S6: Audit Log (/runs/{id}/audit)` (+107 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 278 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `docs/README.md (48-File Documentation Index)` connect `docs/README.md (48-File Documentation Index)` to `USER_FLOWS.md (End-to-End User Journeys)`, `TRD.md (Technical Requirements Document)`, `AGENTS.md (Rules for AI Coding Agents)`, `DECISIONS.md (Architecture & Project Decisions)`, `UPDATE_WORKFLOW.md (State Mutations, Undo & Concurrency)`, `VeriSynth Multi-Stage Synthesis Pipeline`, `HETIC AI Agents for Founders Challenge 2026`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+- **Why does `ProviderRouter` connect `test_router.py` to `LLMCallResult`, `router.py`, `OpenAICompatibleProvider`, `ProviderRateLimitError`, `base.py`?**
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **Are the 9 inferred relationships involving `ProviderRouter` (e.g. with `Settings` and `LLMCallResult`) actually correct?**
+  _`ProviderRouter` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `verisynth`, `Universal Session Starter, End-of-Task Verification, and Human Review`, `Structured Logging and API Error Shape Standards` to the rest of the system?**
   _112 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `repositories.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.05471956224350205 - nodes in this community are weakly interconnected._
-- **Why does `Devpost Submission Package & Checklist` connect `Devpost Submission Package & Checklist` to `AI Disclosure Statement`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `Sequential Agent Prompt Execution Order` be split into smaller, more focused modules?**
   _Cohesion score 0.05516431924882629 - nodes in this community are weakly interconnected._
+- **Why does `Provider` connect `LLMCallResult` to `GeminiProvider`, `OllamaProvider`, `test_router.py`, `router.py`, `OpenAICompatibleProvider`, `base.py`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
