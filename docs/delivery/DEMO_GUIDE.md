@@ -1,6 +1,7 @@
 # DEMO GUIDE AND DEVPOST SUBMISSION
 
 Related: `../quality/ACCEPTANCE_CRITERIA.md`, `../quality/TESTING_STRATEGY.md`, `../quality/KNOWN_ISSUES.md`, `../operations/OBSERVABILITY.md`.
+Drafted Devpost assets (`T-033`): `docs/delivery/devpost/` (`project_page.md`, `architecture_diagram.md`, `ai_disclosure.md`, `time_saved_report.md`, `human_judgment.md`, `responsible_ai.md`, `submission_checklist.md`).
 Hackathon: HETIC AI Agents for Founders Challenge 2026 — official deadline **Dec 18, 2026, 5:00 PM Paris time (9:30 PM IST)**; plan to submit **Dec 17**.
 
 ## Required Devpost items → where we get them
