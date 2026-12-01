@@ -20,7 +20,7 @@ verisynth/
 │   │   └── util/                   # normalize.py, chunking.py, logging.py
 │   └── frontend/
 │       ├── app/                    # routes per APP_FLOW.md
-│       ├── components/             # ui/ (Button, Badge, Card, CountBar), review/, brief/
+│       ├── components/             # ui/ (Button, Badge, Card, CountBar), home/, review/, brief/
 │       ├── lib/                    # api.ts, types.ts, store.ts
 │       └── styles/                 # tokens.css (from DESIGN_SYSTEM.md), globals.css
 ├── tests/
