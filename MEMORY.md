@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-12-01 15:02 IST (+0530) — T-030: Stopwatch trial recording sheet & measured Time-Saved Report generator
+- **Status:** in-progress
+- **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `gravitas`, `llm-evaluation`, `test-automator`, `code-review-excellence`)
+- **What:** Created `docs/delivery/evidence/time_trial_sheet.md`, `scripts/time_report.py`, and `tests/backend/test_time_report.py`; updated `TASK_TRACKER.md` (`T-030` `◐`), `CHANGELOG.md`, and `graphify-out/`.
+- **Why:** Provide the standardized stopwatch trial log template and deterministic Markdown report generator (`T-030`, `TESTING_STRATEGY.md`, `DEMO_GUIDE.md`) that computes before/after time savings solely from measured CSV/JSON trials and forbids percentage headline claims when `< 2` trials exist.
+- **How:** Implemented `scripts/time_report.py` with stdlib `csv`/`json`/`statistics` (zero new dependencies), strict numeric/mode validation (`manual` vs `verisynth`), optional auto-summing of `pipeline_only_minutes + human_review_minutes` when `total_minutes` is omitted for `verisynth`, error filtering ignoring `"none"`/`"n/a"` strings in caveats, and `< 2` sample suppression of `%` headline claims. Kept `time_trial_sheet.md` strictly free of invented numbers.
+- **Verification:** Ran `.venv/bin/black src tests scripts` (53 unchanged), `./scripts/check.sh` (secret hygiene repo+history clean, `FIXTURES OK`, `ruff` clean, `black --check` clean on 53 files, `65 passed` pytest including 3 new tests in `tests/backend/test_time_report.py`), and ran `scripts/time_report.py` CLI against `/tmp/DUMMY_time_trials.csv` (4 rows) and `/tmp/DUMMY_single_trial.json` (2 rows, `<2` notice & zero `%` verified) then deleted both dummy files.
+- **Gotchas / Next:** Humans still need to run the actual 2-person manual vs VeriSynth stopwatch trials on the 12 benchmark interviews, record results into `docs/delivery/evidence/trials.csv` (or `.json`), run `python3 scripts/time_report.py`, and flip `T-030` to `☑`. Next local UI task: **T-032** (Full S1 Landing page in `src/frontend/app/page.tsx`).
+
 ## 2026-12-01 14:35 IST (+0530) — T-026: Deployment packaging, security headers, cold-start UX, and history secret scan
 - **Status:** in-progress
 - **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `gravitas`, `backend-security-coder`, `secrets-management`, `security-auditor`, `security-scanning-security-dependencies`, `security-scanning-security-hardening`, `threat-modeling-expert`, `debugger`, `test-automator`, `code-review-excellence`)

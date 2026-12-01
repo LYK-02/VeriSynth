@@ -27,7 +27,7 @@ Status: ☐ todo · ◐ in progress · ☑ done · ✖ cut. Owners: **A** = back
 - ◐ T-026 Deploy skeleton to free hosts (A) — Docker/Compose/docs/headers/cold-start/secret-scan done locally; awaiting Docker build + live Render/HF/Vercel deploy by human
 
 ## Phase 3 — Proof and polish (Dec 13–17)
-- ☐ T-030 Stopwatch trial: manual vs agent, 12 interviews, 2 timers (A+B)
+- ◐ T-030 Stopwatch trial: manual vs agent, 12 interviews, 2 timers (A+B) — time_trial_sheet.md & scripts/time_report.py ready; awaiting human stopwatch runs
 - ☐ T-031 Audio path (should-have) (A)
 - ☐ T-032 Landing page S1 (B)
 - ☐ T-033 Architecture diagram, AI Disclosure table from /usage, Human Judgment, Responsible AI sections (B)
