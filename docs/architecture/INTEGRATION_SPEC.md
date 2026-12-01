@@ -9,7 +9,7 @@ Order for text stages: Gemini → Groq → NVIDIA → OpenRouter `:free` → Oll
 | Event | Behavior |
 |---|---|
 | HTTP 429 | Mark provider "cooling" for `Retry-After` (default 60 s); try next provider immediately |
-| HTTP 5xx / timeout (30 s) | One retry with 1 s backoff, then next provider |
+| HTTP 5xx / timeout (90 s) | One retry with 1 s backoff, then next provider |
 | Invalid JSON / schema fail | Retry same provider up to 2 times with "return valid JSON only" repair prompt; then next provider |
 | All providers fail | Stage → `failed_retryable`; UI shows Retry |
 | Token bucket (Groq) | Pre-call estimate; sleep to stay under configured TPM (`GROQ_TPM_LIMIT`, default 6000 for headroom) |
@@ -18,7 +18,7 @@ Order for text stages: Gemini → Groq → NVIDIA → OpenRouter `:free` → Oll
 ## Per-provider notes
 - **Gemini (AI Studio, free):** free-tier inputs may be used to improve Google products → consent notice mandatory before any run that may call Gemini. Search grounding is not used.
 - **Groq:** low token-per-minute limits → chunk ≤ 2,500 tokens; Whisper limits on audio seconds/hour and file size → enforce `MAX_AUDIO_MINUTES_PER_RUN`. Verify limits in console; retired models must not be referenced.
-- **NVIDIA NIM (`build.nvidia.com`):** free tier, open-weight Nemotron (`MODEL_NVIDIA`, OpenAI-compatible `/chat/completions`, no provider-specific JSON mode), ~40 RPM per model, intended for development/prototyping; one shared key means judges share the quota (verify terms and exact model IDs per `D-014`).
+- **NVIDIA NIM (`build.nvidia.com`):** free tier, open-weight Nemotron (`MODEL_NVIDIA`, OpenAI-compatible `/chat/completions`, no provider-specific JSON mode), ~40 RPM per model, intended for development/prototyping; one shared key means judges share the quota (`D-014`). `NvidiaProvider` automatically sends `chat_template_kwargs: {"enable_thinking": false}` for `nvidia/nemotron-3*` hybrid reasoning models (`nvidia/nemotron-3.5-lightning-30b-a3b` verified via `/v1/models` on 2026-12-01) and limits concurrent extraction workers (`MAX_EXTRACT_WORKERS = 4`) behind `NvidiaRateLimiter`.
 - **OpenRouter `:free`:** rotating models, low daily cap → fallback only.
 - **Ollama:** optional local fallback for offline demo; model chosen by env.
 

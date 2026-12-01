@@ -18,6 +18,7 @@ All numbers are **targets to be measured** on the deployed free-tier stack, then
 - Clustering: 1–3 calls, ≤ 15k input tokens depending on claim count (use a provider with larger context; if on Groq, batch by 2,500 tokens).
 - Brief: 1–2 calls, ≤ 6k tokens.
 - Total: roughly 60–120k tokens, 15–35 calls (**estimate; replace with measured values in the AI Disclosure**).
+  - *Local NVIDIA NIM benchmark actual (2026-12-01, `nvidia/nemotron-3.5-lightning-30b-a3b`, 4 parallel extract workers):* **25.53 s** end-to-end (`11` extract calls in ~10 s + `1` cluster call in 15.3 s = `12` calls, `15,702` prompt + `6,777` completion = `22,479` total tokens). Deployed free-host timing still needs measurement on the public host.
 
 ## Limits that drive design
 Groq free TPM cap → chunking + token bucket; free daily request caps → concurrency cap 3 runs; payload caps in `../design/VALIDATION_RULES.md`.
