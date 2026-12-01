@@ -575,6 +575,12 @@ function ReviewGateContent() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/runs/${encodeURIComponent(runId)}/audit`}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-button border border-rule bg-surface px-3 py-2 text-xs font-medium text-ink transition-colors duration-fast hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            >
+              {COPY.brief.viewAuditLog}
+            </Link>
             {isLocked ? (
               <Link
                 href={`/runs/${encodeURIComponent(runId)}/brief`}
