@@ -28,6 +28,9 @@ def get_connection(db_path: str | Path) -> sqlite3.Connection:
 
 def init_db(db_path: str | Path) -> None:
     """Create tables and indexes from schema.sql if they do not exist."""
+    db_str = str(db_path)
+    if db_str != ":memory:" and not db_str.startswith("file:"):
+        Path(db_str).parent.mkdir(parents=True, exist_ok=True)
     sql = SCHEMA_PATH.read_text(encoding="utf-8")
     conn = get_connection(db_path)
     try:

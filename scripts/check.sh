@@ -24,12 +24,23 @@ fi
 if command -v gitleaks >/dev/null 2>&1; then
   gitleaks git . --no-banner --redact
 else
+  SECRET_REGEX='(AIza[0-9A-Za-z_-]{35}|gsk_[0-9A-Za-z]{20,}|nvapi-[0-9A-Za-z_-]{20,}|sk-or-v1-[0-9a-fA-F]{20,}|sk-proj-[0-9A-Za-z_-]{20,}|ghp_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,})'
   # Scan tracked and untracked non-.env files; print filenames only (-l), never secret values
   if grep -rlE --exclude-dir=.git --exclude-dir=.venv --exclude-dir=node_modules \
+    --exclude-dir=__pycache__ --exclude-dir=.next --exclude-dir=.pytest_cache --exclude-dir=.ruff_cache \
     --exclude='.env' --exclude='.env.*' \
-    '(AIza[0-9A-Za-z_-]{35}|gsk_[0-9A-Za-z]{20,}|sk-or-v1-[0-9a-fA-F]{20,}|sk-proj-[0-9A-Za-z_-]{20,})' . ; then
+    "$SECRET_REGEX" . ; then
     echo "ERROR: Potential secret pattern detected in non-.env file!" >&2
     exit 1
+  fi
+  # Scan git commit history (commit + filenames only, never print secret values)
+  if git rev-parse --verify HEAD >/dev/null 2>&1; then
+    HISTORY_HITS="$(git log -G"$SECRET_REGEX" --all --name-only --pretty=format:"%h" || true)"
+    if [ -n "$HISTORY_HITS" ]; then
+      echo "$HISTORY_HITS" >&2
+      echo "ERROR: Potential secret pattern detected in git history!" >&2
+      exit 1
+    fi
   fi
 fi
 

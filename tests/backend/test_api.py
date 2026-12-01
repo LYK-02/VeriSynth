@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from src.backend.config import ConfigError, Settings
+from src.backend.config import ConfigError, Settings, load_settings
 from src.backend.db import repositories
-from src.backend.db.connection import get_connection
+from src.backend.db.connection import get_connection, init_db
 from src.backend.llm.base import MockProvider, ProviderUnavailableError
 from src.backend.llm.router import ProviderRouter
 from src.backend.main import create_app
@@ -276,6 +276,59 @@ def test_health_headers_cors_and_startup_fail_fast(tmp_path: Path):
         assert res.headers["Referrer-Policy"] == "no-referrer"
         assert "default-src" in res.headers["Content-Security-Policy"]
         assert res.headers.get("access-control-allow-origin") == "https://app.verisynth.example"
+
+
+def test_startup_purge_nested_db_dir_and_cors_trailing_slash(tmp_path: Path):
+    nested_db = tmp_path / "nested" / "data" / "verisynth.db"
+    settings = load_settings(
+        {
+            "NVIDIA_API_KEY": "nvapi-dummy-key",
+            "MODEL_NVIDIA": "nvidia/nemotron-test",
+            "ALLOWED_ORIGINS": "https://app.verisynth.example/ , https://preview.verisynth.example/",
+            "DATABASE_URL": str(nested_db),
+        }
+    )
+    assert settings.allowed_origins == (
+        "https://app.verisynth.example",
+        "https://preview.verisynth.example",
+    )
+
+    init_db(nested_db)
+    seed_conn = get_connection(nested_db)
+    try:
+        repositories.create_run(
+            seed_conn,
+            run_id="expired-on-boot",
+            token_hash="hash-expired",
+            hypotheses=[("h-exp", "Expired hypothesis text here.")],
+            consent_at=datetime.now(UTC).isoformat(),
+            ttl_hours=24,
+            now=datetime.now(UTC) - timedelta(hours=30),
+        )
+        repositories.create_run(
+            seed_conn,
+            run_id="active-on-boot",
+            token_hash="hash-active",
+            hypotheses=[("h-act", "Active hypothesis text here.")],
+            consent_at=datetime.now(UTC).isoformat(),
+            ttl_hours=24,
+            now=datetime.now(UTC),
+        )
+    finally:
+        seed_conn.close()
+
+    app = create_app(settings=settings, router_factory=_mock_router_factory(settings))
+    with TestClient(app) as client:
+        res = client.get("/api/health", headers={"Origin": "https://app.verisynth.example"})
+        assert res.status_code == 200
+        assert res.headers.get("access-control-allow-origin") == "https://app.verisynth.example"
+
+    verify_conn = get_connection(nested_db)
+    try:
+        assert repositories.get_run(verify_conn, "expired-on-boot") is None
+        assert repositories.get_run(verify_conn, "active-on-boot") is not None
+    finally:
+        verify_conn.close()
 
 
 def test_run_creation_validation_auth_interviews_and_expiry(api_env):

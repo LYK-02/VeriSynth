@@ -107,9 +107,9 @@ def load_settings(
         merged[k] = v
 
     origins_raw = merged.get("ALLOWED_ORIGINS", "http://localhost:3000")
-    origins = tuple(o.strip() for o in origins_raw.split(",") if o.strip()) or (
-        "http://localhost:3000",
-    )
+    origins = tuple(
+        cleaned for o in origins_raw.split(",") if (cleaned := o.strip().rstrip("/"))
+    ) or ("http://localhost:3000",)
 
     settings = Settings(
         gemini_api_key=merged.get("GEMINI_API_KEY", "").strip(),

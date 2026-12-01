@@ -68,7 +68,14 @@ def create_app(
         boot_conn = get_connection(container.settings.database_url)
         try:
             mark_interrupted_runs(boot_conn)
-            repositories.purge_expired_runs(boot_conn)
+            boot_purged = repositories.purge_expired_runs(boot_conn)
+            if boot_purged > 0:
+                log_structured(
+                    get_logger("verisynth.purge"),
+                    level="info",
+                    event="ttl_purge_startup",
+                    detail=f"purged={boot_purged}",
+                )
         finally:
             boot_conn.close()
 
