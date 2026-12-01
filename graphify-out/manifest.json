@@ -66,15 +66,15 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796060632.3379323,
-    "seen": 1796060657.3406456,
-    "ast_hash": "05773cf48eb03a63e53ee84ecb85e282",
+    "mtime": 1796100719.3595216,
+    "seen": 1796100748.157661,
+    "ast_hash": "c17ff1cc922be29809b9a755a35c559c",
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1796060634.6398149,
-    "seen": 1796060657.3406503,
-    "ast_hash": "e79fbb29deff43da9139dc8199342cce",
+    "mtime": 1796100732.4928493,
+    "seen": 1796100748.1576629,
+    "ast_hash": "bccf269e42b5d3e5ca0714f1f9feaf15",
     "semantic_hash": ""
   },
   "README.md": {
@@ -114,9 +114,9 @@
     "semantic_hash": "56293d2e3e56e32b9ff2da555910f3d6"
   },
   "docs/architecture/INTEGRATION_SPEC.md": {
-    "mtime": 1795996749.3012927,
-    "seen": 1795996772.4843743,
-    "ast_hash": "941fb7ff38071f83da284050b6d1dbc9",
+    "mtime": 1796100715.583426,
+    "seen": 1796100748.1579003,
+    "ast_hash": "c2a035280d50907adca6961c24432b05",
     "semantic_hash": ""
   },
   "docs/architecture/PROJECT_STRUCTURE.md": {
@@ -354,10 +354,10 @@
     "semantic_hash": ""
   },
   "docs/operations/PERFORMANCE_BUDGET.md": {
-    "mtime": 1795939378.0,
-    "seen": 1795995306.0790327,
-    "ast_hash": "b2ce259c5cbf24c0808c72670a3ad942",
-    "semantic_hash": "b2ce259c5cbf24c0808c72670a3ad942"
+    "mtime": 1796100717.2574685,
+    "seen": 1796100748.1596248,
+    "ast_hash": "088500f005701957be1be76604147ddf",
+    "semantic_hash": ""
   },
   "docs/operations/PRODUCTION_READINESS.md": {
     "mtime": 1795939378.0,
@@ -402,9 +402,9 @@
     "semantic_hash": "7a8529ca7de3e52243f538ee3e6d08a4"
   },
   "docs/project-management/DECISIONS.md": {
-    "mtime": 1796056121.6905234,
-    "seen": 1796057990.0828073,
-    "ast_hash": "2c83634f6850c77d607c2170666e9e30",
+    "mtime": 1796100711.5173225,
+    "seen": 1796100748.1599214,
+    "ast_hash": "8160e4ba12fa3892b73801decb681139",
     "semantic_hash": ""
   },
   "docs/project-management/UPDATE_WORKFLOW.md": {
@@ -516,9 +516,9 @@
     "semantic_hash": ""
   },
   "src/backend/llm/base.py": {
-    "mtime": 1795996644.2420473,
-    "seen": 1795996772.4842906,
-    "ast_hash": "5cb13ad8ddc46def9b0e632074abb0c3",
+    "mtime": 1796100188.0243037,
+    "seen": 1796100748.1533413,
+    "ast_hash": "4815a9311fd41949fa1fce801d00c9df",
     "semantic_hash": ""
   },
   "src/backend/llm/gemini.py": {
@@ -534,9 +534,9 @@
     "semantic_hash": ""
   },
   "src/backend/llm/nvidia.py": {
-    "mtime": 1795996635.2880929,
-    "seen": 1795996772.4842987,
-    "ast_hash": "c4d4e3e72ee1dfdc028cfca7d40b09c9",
+    "mtime": 1796100192.3315835,
+    "seen": 1796100748.153515,
+    "ast_hash": "cdb51709f4b9ac32d074975495830054",
     "semantic_hash": ""
   },
   "src/backend/llm/ollama.py": {
@@ -552,15 +552,15 @@
     "semantic_hash": ""
   },
   "src/backend/llm/router.py": {
-    "mtime": 1795996635.2900932,
-    "seen": 1795996772.4843059,
-    "ast_hash": "240104b8a7a8483dffb1557989c88a0e",
+    "mtime": 1796098329.651907,
+    "seen": 1796100748.1536922,
+    "ast_hash": "476103378b8efc357b0fb4c9afd2b5ee",
     "semantic_hash": ""
   },
   "src/backend/llm/schemas.py": {
-    "mtime": 1795996539.559957,
-    "seen": 1795996772.4843082,
-    "ast_hash": "2b968c0af9d78032396fd3e656f9b84b",
+    "mtime": 1796099921.5462902,
+    "seen": 1796100748.1536963,
+    "ast_hash": "3593eea4445995048dbddbd5c8b7ee6e",
     "semantic_hash": ""
   },
   "src/backend/util/logging.py": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "tests/backend/test_router.py": {
-    "mtime": 1795996747.871139,
-    "seen": 1795996772.4843407,
-    "ast_hash": "560af2f46db218fe802d9ee896749db3",
+    "mtime": 1796100486.2362776,
+    "seen": 1796100748.1571794,
+    "ast_hash": "aae093b675ab1b72b25956d1445b3e38",
     "semantic_hash": ""
   },
   "tests/fixtures/check_fixtures.py": {
@@ -666,15 +666,15 @@
     "semantic_hash": ""
   },
   "src/backend/pipeline/extract.py": {
-    "mtime": 1795997801.569078,
-    "seen": 1795997831.88798,
-    "ast_hash": "63e228bc9025a9c3b7f60f3aaf8fc54d",
+    "mtime": 1796098385.0241508,
+    "seen": 1796100748.1540315,
+    "ast_hash": "e130be42a08591050cbb40f3df39b8da",
     "semantic_hash": ""
   },
   "tests/backend/test_extract.py": {
-    "mtime": 1795997800.829903,
-    "seen": 1795997831.8880205,
-    "ast_hash": "b95ded3eed31b96a0221275c270cf724",
+    "mtime": 1796099488.1569011,
+    "seen": 1796100748.157177,
+    "ast_hash": "805320d1a546337d35e36d1be684323a",
     "semantic_hash": ""
   },
   "src/backend/llm/prompts/extract.md": {
