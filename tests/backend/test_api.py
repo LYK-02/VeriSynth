@@ -134,6 +134,43 @@ def _mock_router_factory(settings: Settings):
                         }
                     )
                 return json.dumps({"themes": themes})
+            if stage == "brief":
+                evidence = json.loads(
+                    user.split("<<<BEGIN_APPROVED_EVIDENCE>>>\n", 1)[1].split(
+                        "\n<<<END_APPROVED_EVIDENCE>>>", 1
+                    )[0]
+                )
+                total_iv = int(evidence["total_interviewees"])
+                if "approved_themes" not in evidence:
+                    return json.dumps({"text": f"Reviewed {total_iv} interviews."})
+                approved = evidence["approved_themes"]
+                weak = [t for t in approved if t["weak"]]
+                theme_narrs = {
+                    t["theme_id"]: (
+                        f"{t['title']} appeared in {t['unique_participants']} of "
+                        f"{t['total_interviewees']} interviews ({t['share_percent']}%), "
+                        f'e.g. "{t["quotes"][0]["quote"]}".'
+                        if t["quotes"]
+                        else (
+                            f"{t['title']} appeared in {t['unique_participants']} of "
+                            f"{t['total_interviewees']} interviews ({t['share_percent']}%)."
+                        )
+                    )
+                    for t in approved
+                }
+                contradictions_text = (
+                    f"{len(weak)} weak theme noted across {total_iv} interviews." if weak else ""
+                )
+                return json.dumps(
+                    {
+                        "executive_summary": (
+                            f"Reviewed {total_iv} interviews across {len(approved)} approved "
+                            "themes."
+                        ),
+                        "theme_narratives": theme_narrs,
+                        "contradictions_summary": contradictions_text,
+                    }
+                )
             raise AssertionError(f"Unexpected stage: {stage}")
 
         return ProviderRouter(
@@ -582,16 +619,22 @@ def test_review_gate_merge_split_rename_undo_lock_brief_audit_usage_and_delete(a
     )
     assert post_lock.status_code == 409
 
-    # Brief succeeds after lock (JSON + Markdown) and omits unverified/rejected quotes
+    # Brief succeeds after lock (JSON + Markdown), omits unverified/rejected quotes, marks complete
     brief_json = client.get(f"/api/runs/{run_id}/brief?format=json", headers=headers)
     assert brief_json.status_code == 200
-    assert len(brief_json.json()["approved_themes"]) == 2
-    assert len(brief_json.json()["rejected_appendix"]) == 1
-    assert brief_json.json()["rejected_appendix"][0]["reason"] == "Out of scope for v1"
+    brief_data = brief_json.json()
+    assert brief_data["generated_by"] == "llm_verified"
+    assert len(brief_data["approved_themes"]) == 2
+    assert len(brief_data["rejected_appendix"]) == 1
+    assert brief_data["rejected_appendix"][0]["reason"] == "Out of scope for v1"
+    assert "method_note" in brief_data and "thresholds" in brief_data["method_note"]
+    assert client.get(f"/api/runs/{run_id}", headers=headers).json()["state"] == "complete"
 
     brief_md = client.get(f"/api/runs/{run_id}/brief?format=md", headers=headers)
     assert brief_md.status_code == 200
     assert "text/markdown" in brief_md.headers["content-type"]
+    assert "## How This Was Verified" in brief_md.text
+    assert "## Rejected by Founder (Appendix)" in brief_md.text
     assert "This invented quote" not in brief_md.text
 
     # Audit log captures every human decision chronologically
@@ -625,6 +668,7 @@ def test_review_gate_merge_split_rename_undo_lock_brief_audit_usage_and_delete(a
             "decisions",
             "run_events",
             "llm_usage",
+            "briefs",
         ):
             cnt = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
             assert cnt == 0, f"Table {table} retained {cnt} rows after run deletion"
