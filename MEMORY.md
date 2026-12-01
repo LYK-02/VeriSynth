@@ -27,6 +27,24 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-12-01 21:51 IST (+0530) — Pre-submission check, pending task triage & checklist commit
+- **Status:** blocked (awaiting human/external steps `T-001`, `T-003`, `T-026` deploy, `T-030` stopwatch, `T-033` `/usage`+PNG, `T-034`, `T-035`, `git push`)
+- **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `gravitas`, `security-auditor`, `test-automator`, `code-review-excellence`)
+- **What:** Verified `TASK_TRACKER.md` (`17/24` local tasks complete), fixed missing `CHANGELOG.md` entry for `docs/delivery/HUMAN_CHECKLIST.md` + corrected `15:59` `MEMORY.md` factual discrepancy, verified `scripts/time_report.py --help` and `tests/fixtures/benchmark/` (`P01.txt`–`P12.txt`), and committed the previously uncommitted checklist, changelog, and memory updates locally.
+- **Why:** User asked to run the next task; confirmed all remaining tasks (`T-001`, `T-003`, `T-026` live deploy, `T-030` stopwatch trials, `T-033` live `/usage` + PNG export, `T-034` video, `T-035` Devpost submission) require human accounts, browser consoles, host dashboards, or missing local tools (`docker`, `mmdc`), while the `15:59` checklist changes were left uncommitted.
+- **How:** Audited core docs (`PRD.md`, `SCOPE.md`, `SYSTEM_ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `API_SPECIFICATION.md`, `DESIGN_SYSTEM.md`, `UI_UX_SPECIFICATION.md`, `IMPLEMENTATION_PLAN.md`, `SECURITY.md`, `ACCEPTANCE_CRITERIA.md`, `PRODUCTION_READINESS.md`), checked code/test guardrails (`deps.py`, `review.py`, `brief.py`, `repositories.py`, `prompts/*.md`), noted no root `LICENSE` file exists yet (`MIT` vs `Apache-2.0` choice for the human), and ran full local checks.
+- **Verification:** Ran `./scripts/check.sh` (secret hygiene repo+history clean, `FIXTURES OK`, `ruff` clean, `black --check` clean on `55` files, `71 passed` pytest), `npm --prefix src/frontend run typecheck` (`0` errors), `npm --prefix src/frontend run lint` (`No ESLint warnings or errors`), Prettier `--check` (`All matched files use Prettier code style!`), zero-hex check (`NO_HEX_IN_COMPONENTS_OR_APP`), and `PW_SCREENSHOT_DIR=/home/laik/VeriSynth/src/frontend/test-results npm --prefix src/frontend run test:e2e` (`14 passed (14.3s)`). Re-ran `./scripts/check.sh` after editing `CHANGELOG.md` and `MEMORY.md`.
+- **Gotchas / Next:** All local coding is finished; ask the user before `git push` to `origin/main`, confirm `MIT` vs `Apache-2.0` if they want a root `LICENSE` added, and hand off to `docs/delivery/HUMAN_CHECKLIST.md` starting at Step 1 (`git push`) and Step 2 (`T-001` console verification).
+
+## 2026-12-01 15:59 IST (+0530) — Add Human Action Checklist (`docs/delivery/HUMAN_CHECKLIST.md`)
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `gravitas`, `code-review-excellence`)
+- **What:** Created `docs/delivery/HUMAN_CHECKLIST.md` and linked it in `docs/delivery/devpost/submission_checklist.md` (with `CHANGELOG.md` and `MEMORY.md` finalized in the subsequent verification commit).
+- **Why:** Provide an ordered, self-contained Markdown checklist of all remaining human/external steps (`git push`, `T-001`, `T-003`, `T-026` live deploy, `T-030` stopwatch trials, `T-033` PNG/`/usage` fill-in, `T-034` video, `T-035` Devpost submit) after all local coding tasks completed.
+- **How:** Consolidated verified paths, commands, env var names, and acceptance checks from `README.md`, `DECISIONS.md`, `DEMO_GUIDE.md`, `time_trial_sheet.md`, `ACCEPTANCE_CRITERIA.md`, `PRODUCTION_READINESS.md`, and `TASK_TRACKER.md` without exposing secrets.
+- **Verification:** Ran `./scripts/check.sh` after all edits (secret hygiene repo+history clean, `FIXTURES OK`, `ruff` clean, `black --check` clean on `55` files, `71 passed` pytest).
+- **Gotchas / Next:** Remember to ask the user before running `git push` to `origin/main`. Next actions belong to the human team per `docs/delivery/HUMAN_CHECKLIST.md`.
+
 ## 2026-12-01 15:53 IST (+0530) — T-031: Groq Whisper Audio Path & Pre-Release Security/Acceptance Audit
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `gravitas`, `backend-architect`, `api-design-principles`, `error-handling-patterns`, `backend-security-coder`, `ml-engineer`, `frontend-developer`, `security-auditor`, `security-scanning-security-dependencies`, `security-scanning-security-hardening`, `test-automator`, `code-review-excellence`)
