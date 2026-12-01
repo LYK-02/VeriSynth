@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-12-01 15:35 IST (+0530) — T-033: Devpost delivery docs & architecture/AI-disclosure assets
+- **Status:** in-progress
+- **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `gravitas`, `architecture-patterns`, `threat-modeling-expert`, `llm-evaluation`, `code-review-excellence`)
+- **What:** Created `docs/delivery/devpost/` (`project_page.md`, `architecture_diagram.md`, `ai_disclosure.md`, `time_saved_report.md`, `human_judgment.md`, `responsible_ai.md`, `submission_checklist.md`), linked them in `docs/delivery/DEMO_GUIDE.md`, and updated `TASK_TRACKER.md` (`T-033` `◐`) and `CHANGELOG.md`.
+- **Why:** Prepare all required English Devpost written deliverables and Mermaid architecture/trust-boundary diagrams ahead of submission while strictly reporting only verified repository measurements and marking unmeasured metrics honestly (`T-033`, `DEMO_GUIDE.md`).
+- **How:** Audited `src/backend/config.py`, `llm/{router,gemini,groq,nvidia,openrouter,ollama}.py`, `pipeline/{scrub,verify,audit,brief,runner}.py`, `db/repositories.py`, `KNOWN_ISSUES.md` (`K1`–`K12`), `MEMORY_PRIVACY.md`, `SECURITY.md`, `OBSERVABILITY.md`, `PERFORMANCE_BUDGET.md`, and `BUG_TRACKING.md`. Included both system/trust-boundary flowchart and state-machine Mermaid diagrams with `mmdc`/Excalidraw export steps, documented the real observed `D-015` Nemotron / WCAG contrast / fake-clock findings alongside the single measured pre-`T-024` NVIDIA NIM baseline (`12` calls, `22,479` tokens, `25.53 s`), recorded AI-assisted development (`Antigravity` / `Gemini 4 Hydrogen`), and explicitly marked 3-run post-`T-024` `/usage`, `T-001` Gemini/Groq/OpenRouter IDs, and `T-030` stopwatch trials as `"not yet measured"`.
+- **Verification:** Ran `./scripts/check.sh` after all edits (secret hygiene repo+history clean, `FIXTURES OK`, `ruff` clean, `black --check` clean on `53` files, `65 passed` in `pytest`), verified no secrets or `.env` values appear in `docs/delivery/devpost/` via `git diff`, and checked provider boolean flags via `load_settings(..., require_provider=False).provider_health_flags()` (`gemini: True`, `nvidia: True`, others `False`; only `model_nvidia` set).
+- **Gotchas / Next:** Remember `AGENTS.md` requires asking the user before `git push` to GitHub (`origin`). Before flipping `T-033` to `☑`, human must complete `T-001` console model IDs, `T-026` live deploy, 3 full `/api/runs/{id}/usage` runs (`extract + cluster + brief`), export `architecture_diagram.md` to PNG, and run `T-030` stopwatch trials to overwrite `docs/delivery/devpost/time_saved_report.md` via `scripts/time_report.py`. Next remaining optional code task locally: **T-031** (Groq Whisper audio path, should-have) — or proceed straight to human `T-001`/`T-026`/`T-030`/`T-034`.
+
 ## 2026-12-01 15:19 IST (+0530) — T-032: Full S1 Landing Page, Review Specimen & E2E/Axe Coverage
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `gravitas`, `frontend-developer`, `frontend-security-coder`, `unslop`, `debugger`, `test-automator`, `code-review-excellence`)
