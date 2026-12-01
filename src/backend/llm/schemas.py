@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Literal, TypeVar
+from typing import Any, Literal, TypeVar
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 SchemaT = TypeVar("SchemaT", bound=BaseModel)
 
 _FENCE_RE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL | re.IGNORECASE)
+_INLINE_FENCE_RE = re.compile(r"```(?:json)?\s*(\{.*\})\s*```", re.DOTALL | re.IGNORECASE)
+_THINK_PREFIX_RE = re.compile(r"^\s*<think>.*?</think>\s*", re.DOTALL | re.IGNORECASE)
+_NULL_LITERALS = frozenset({"", "null", "none", "n/a"})
 
 
 class ExtractedClaimItem(BaseModel):
@@ -30,6 +33,29 @@ class ExtractedClaimItem(BaseModel):
     hypothesis_ref: str | None = Field(default=None, max_length=64)
     stance: Literal["supports", "contradicts", "neutral"] | None = None
 
+    @field_validator("claim_type", mode="before")
+    @classmethod
+    def _normalize_claim_type(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
+
+    @field_validator("hypothesis_ref", mode="before")
+    @classmethod
+    def _normalize_hypothesis_ref(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            cleaned = value.strip()
+            return None if cleaned.lower() in _NULL_LITERALS else cleaned
+        return value
+
+    @field_validator("stance", mode="before")
+    @classmethod
+    def _normalize_stance(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            cleaned = value.strip().lower()
+            return None if cleaned in _NULL_LITERALS else cleaned
+        return value
+
 
 class ExtractClaimsResponse(BaseModel):
     """Extraction stage JSON response capped at 50 claims per chunk."""
@@ -43,6 +69,22 @@ class ProposedThemeItem(BaseModel):
     title: str = Field(min_length=3, max_length=80)
     description: str = Field(default="", max_length=400)
     claim_ids: list[str] = Field(default_factory=list)
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def _normalize_title(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return " ".join(value.split()).strip()[:80]
+        return value
+
+    @field_validator("description", mode="before")
+    @classmethod
+    def _normalize_description(cls, value: Any) -> Any:
+        if value is None:
+            return ""
+        if isinstance(value, str):
+            return " ".join(value.split()).strip()[:400]
+        return value
 
 
 class ClusterThemesResponse(BaseModel):
@@ -60,10 +102,17 @@ class BriefNarrativeSection(BaseModel):
 
 
 def strip_json_fences(raw_text: str) -> str:
-    """Remove optional surrounding markdown ```json fences without altering inner content."""
-    text = raw_text.strip()
+    """Remove optional <think> tags or markdown ```json fences without altering JSON."""
+    text = _THINK_PREFIX_RE.sub("", raw_text).strip()
+    if text.startswith("{"):
+        return text
     match = _FENCE_RE.match(text)
-    return match.group(1).strip() if match else text
+    if match:
+        return match.group(1).strip()
+    inline = _INLINE_FENCE_RE.search(text)
+    if inline:
+        return inline.group(1).strip()
+    return text
 
 
 def parse_and_validate_json(raw_text: str, schema: type[SchemaT]) -> SchemaT:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping, Sequence
@@ -11,7 +12,7 @@ from typing import Any
 
 import httpx
 
-DEFAULT_TIMEOUT_SECONDS = 30.0
+DEFAULT_TIMEOUT_SECONDS = 90.0
 DEFAULT_RETRY_AFTER_SECONDS = 60.0
 
 
@@ -185,6 +186,17 @@ class OpenAICompatibleProvider(Provider):
         with httpx.Client(timeout=timeout_s) as client:
             return client.post(url, json=payload, headers=headers, timeout=timeout_s)
 
+    def _build_payload(self, stage: str, model: str, system: str, user: str) -> dict[str, Any]:
+        """Build OpenAI-compatible /chat/completions request body."""
+        return {
+            "model": model,
+            "temperature": 0.0,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        }
+
     def complete(
         self,
         stage: str,
@@ -194,14 +206,7 @@ class OpenAICompatibleProvider(Provider):
         timeout_s: float = DEFAULT_TIMEOUT_SECONDS,
     ) -> LLMCallResult:
         model = self.model_for_stage(stage)
-        payload = {
-            "model": model,
-            "temperature": 0.0,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
-        }
+        payload = self._build_payload(stage, model, system, user)
         started = time.monotonic()
         try:
             resp = self._post_chat(payload, timeout_s=timeout_s)
@@ -254,6 +259,7 @@ class MockProvider(Provider):
         self._model = model
         self._responses = list(responses or [])
         self._handler = handler
+        self._lock = threading.Lock()
         self.calls: list[tuple[str, str, str]] = []
 
     def is_configured(self) -> bool:
@@ -270,11 +276,15 @@ class MockProvider(Provider):
         *,
         timeout_s: float = DEFAULT_TIMEOUT_SECONDS,
     ) -> LLMCallResult:
-        self.calls.append((stage, system, user))
+        with self._lock:
+            self.calls.append((stage, system, user))
+            item: str | Exception | None = None
+            if self._handler is None and self._responses:
+                item = self._responses.pop(0)
+
         if self._handler is not None:
             raw_text = self._handler(stage, system, user)
-        elif self._responses:
-            item = self._responses.pop(0)
+        elif item is not None:
             if isinstance(item, Exception):
                 raise item
             raw_text = item

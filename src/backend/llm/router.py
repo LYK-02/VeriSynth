@@ -113,6 +113,7 @@ class ProviderRouter:
         self._conn = conn
         self._run_id = run_id
         self._logger = get_logger("verisynth.llm")
+        self._db_lock = threading.Lock()
         self._cooldowns = cooldowns if cooldowns is not None else _COOLDOWN_MAP
         self._cooldown_lock = threading.Lock() if cooldowns is not None else _COOLDOWN_LOCK
         self._providers = (
@@ -120,6 +121,11 @@ class ProviderRouter:
             if providers is not None
             else build_providers(settings, clock_fn=clock_fn, sleep_fn=sleep_fn)
         )
+
+    @property
+    def db_lock(self) -> threading.Lock:
+        """Mutex protecting shared SQLite connection writes across concurrent callers."""
+        return self._db_lock
 
     def _is_cooling(self, provider_name: str) -> bool:
         with self._cooldown_lock:
@@ -149,17 +155,18 @@ class ProviderRouter:
         error_code: str | None = None,
     ) -> None:
         if self._conn is not None and self._run_id is not None:
-            repositories.add_llm_usage(
-                self._conn,
-                run_id=self._run_id,
-                stage=stage,
-                provider=provider,
-                model=model,
-                prompt_tokens=prompt_tokens,
-                completion_tokens=completion_tokens,
-                ok=ok,
-                latency_ms=latency_ms,
-            )
+            with self._db_lock:
+                repositories.add_llm_usage(
+                    self._conn,
+                    run_id=self._run_id,
+                    stage=stage,
+                    provider=provider,
+                    model=model,
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=completion_tokens,
+                    ok=ok,
+                    latency_ms=latency_ms,
+                )
         log_structured(
             self._logger,
             level="info" if ok else "warning",
@@ -175,14 +182,15 @@ class ProviderRouter:
 
     def _record_event(self, *, stage: str, level: str, message: str, provider: str | None) -> None:
         if self._conn is not None and self._run_id is not None:
-            repositories.add_run_event(
-                self._conn,
-                run_id=self._run_id,
-                stage=stage,
-                level=level,
-                message=message,
-                provider=provider,
-            )
+            with self._db_lock:
+                repositories.add_run_event(
+                    self._conn,
+                    run_id=self._run_id,
+                    stage=stage,
+                    level=level,
+                    message=message,
+                    provider=provider,
+                )
 
     def _call_with_transient_retry(
         self,

@@ -6,6 +6,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Callable
+from typing import Any
 
 import httpx
 from src.backend.config import DEFAULT_NVIDIA_BASE_URL
@@ -67,6 +68,15 @@ class NvidiaProvider(OpenAICompatibleProvider):
             client=client,
         )
         self._limiter = NvidiaRateLimiter(rpm_limit, clock_fn=clock_fn, sleep_fn=sleep_fn)
+
+    def _build_payload(self, stage: str, model: str, system: str, user: str) -> dict[str, Any]:
+        payload = super()._build_payload(stage, model, system, user)
+        # Nemotron 3 / 3.5 NIMs are hybrid reasoning models that default to thinking=True
+        # (generating ~6k hidden reasoning tokens and causing >30s timeouts). Disable
+        # hidden thinking for fast, deterministic structured JSON extraction/clustering.
+        if model.lower().startswith("nvidia/nemotron-3"):
+            payload["chat_template_kwargs"] = {"enable_thinking": False}
+        return payload
 
     def complete(
         self,
