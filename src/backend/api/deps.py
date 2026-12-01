@@ -15,6 +15,12 @@ from src.backend.db import repositories
 from src.backend.db.connection import get_connection
 from src.backend.llm.router import ProviderRouter
 from src.backend.pipeline.runner import PipelineWorker
+from src.backend.pipeline.transcribe import (
+    default_audio_dir,
+    delete_run_audio_dir,
+    delete_staged_audio_file,
+    stage_audio_file,
+)
 from src.backend.security.ratelimit import SlidingWindowRateLimiter
 from src.backend.security.tokens import verify_run_token
 from src.backend.security.validation import ApiDomainError
@@ -93,6 +99,7 @@ class AppContainer:
         rate_limiter: SlidingWindowRateLimiter | None = None,
         idempotency: IdempotencyStore | None = None,
         router_factory: Callable[[sqlite3.Connection, str], ProviderRouter] | None = None,
+        audio_dir: Path | None = None,
     ) -> None:
         self.settings = settings
         self.fixtures_dir = fixtures_dir or (
@@ -101,15 +108,19 @@ class AppContainer:
         self.demo_enabled = demo_enabled
         self.rate_limiter = rate_limiter or SlidingWindowRateLimiter()
         self.idempotency = idempotency or IdempotencyStore()
+        self.audio_dir = audio_dir or default_audio_dir()
+        self._router_factory = router_factory
+        self._scrub_lock = threading.Lock()
+        self._scrub_names: dict[str, tuple[str, ...]] = {}
         self.worker = PipelineWorker(
             settings.database_url,
             settings,
             max_concurrent=3,
             router_factory=router_factory,
+            audio_dir=self.audio_dir,
+            names_to_scrub_lookup=self.get_scrub_names,
+            on_transcribe_done=self.clear_scrub_names,
         )
-        self._router_factory = router_factory
-        self._scrub_lock = threading.Lock()
-        self._scrub_names: dict[str, tuple[str, ...]] = {}
 
     def create_router(self, conn: sqlite3.Connection, run_id: str) -> ProviderRouter:
         """Instantiate a ProviderRouter using configured test factory or default settings."""
@@ -125,9 +136,21 @@ class AppContainer:
         with self._scrub_lock:
             return self._scrub_names.get(run_id, ())
 
-    def clear_run_ephemeral(self, run_id: str) -> None:
+    def clear_scrub_names(self, run_id: str) -> None:
         with self._scrub_lock:
             self._scrub_names.pop(run_id, None)
+
+    def stage_audio(self, run_id: str, interview_id: str, ext: str, raw_bytes: bytes) -> Path:
+        """Stage uploaded audio bytes outside the database until transcribe finishes."""
+        return stage_audio_file(self.audio_dir, run_id, interview_id, ext, raw_bytes)
+
+    def delete_staged_audio(self, run_id: str, interview_id: str) -> None:
+        """Delete staged audio bytes for a single interview."""
+        delete_staged_audio_file(self.audio_dir, run_id, interview_id)
+
+    def clear_run_ephemeral(self, run_id: str) -> None:
+        self.clear_scrub_names(run_id)
+        delete_run_audio_dir(self.audio_dir, run_id)
         self.idempotency.clear_run(run_id)
 
 

@@ -161,15 +161,19 @@ def start_run(
             "At least 1 hypothesis is required to start.",
             status_code=422,
         )
-    ready_count = repositories.count_ready_interviews(conn, run_id)
-    if ready_count < 5:
+    interviews = repositories.list_interviews(conn, run_id)
+    ready_count = sum(1 for iv in interviews if iv["status"] == "ready")
+    pending_audio = sum(
+        1 for iv in interviews if iv["source_type"] == "audio" and iv["status"] == "pending"
+    )
+    if ready_count + pending_audio < 5:
         raise ApiDomainError(
             "NOT_ENOUGH_INTERVIEWS",
             f"Need 5-25 ready interviews before starting (found {ready_count}).",
             status_code=400,
         )
 
-    container.clear_run_ephemeral(run_id)
+    container.idempotency.clear_run(run_id)
     try:
         container.worker.submit(run_id)
     except PipelineStageError as exc:

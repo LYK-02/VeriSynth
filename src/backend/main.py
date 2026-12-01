@@ -36,6 +36,7 @@ def create_app(
     idempotency: IdempotencyStore | None = None,
     router_factory: Callable[[sqlite3.Connection, str], ProviderRouter] | None = None,
     validate_on_startup: bool | None = None,
+    audio_dir: Path | None = None,
 ) -> FastAPI:
     """Build and configure the FastAPI application strictly matching API_SPECIFICATION.md."""
     resolved_settings = settings or load_settings(
@@ -52,6 +53,7 @@ def create_app(
         rate_limiter=rate_limiter,
         idempotency=idempotency,
         router_factory=router_factory,
+        audio_dir=audio_dir,
     )
 
     @asynccontextmanager
@@ -68,13 +70,15 @@ def create_app(
         boot_conn = get_connection(container.settings.database_url)
         try:
             mark_interrupted_runs(boot_conn)
-            boot_purged = repositories.purge_expired_runs(boot_conn)
-            if boot_purged > 0:
+            boot_purged_ids = repositories.purge_expired_run_ids(boot_conn)
+            for purged_id in boot_purged_ids:
+                container.clear_run_ephemeral(purged_id)
+            if boot_purged_ids:
                 log_structured(
                     get_logger("verisynth.purge"),
                     level="info",
                     event="ttl_purge_startup",
-                    detail=f"purged={boot_purged}",
+                    detail=f"purged={len(boot_purged_ids)}",
                 )
         finally:
             boot_conn.close()
@@ -85,13 +89,15 @@ def create_app(
             while not stop_event.wait(PURGE_INTERVAL_SECONDS):
                 purge_conn = get_connection(container.settings.database_url)
                 try:
-                    purged = repositories.purge_expired_runs(purge_conn)
-                    if purged > 0:
+                    purged_ids = repositories.purge_expired_run_ids(purge_conn)
+                    for purged_id in purged_ids:
+                        container.clear_run_ephemeral(purged_id)
+                    if purged_ids:
                         log_structured(
                             get_logger("verisynth.purge"),
                             level="info",
                             event="ttl_purge",
-                            detail=f"purged={purged}",
+                            detail=f"purged={len(purged_ids)}",
                         )
                 finally:
                     purge_conn.close()

@@ -240,11 +240,19 @@ def delete_run(conn: sqlite3.Connection, run_id: str) -> bool:
     return cur.rowcount > 0
 
 
+def purge_expired_run_ids(conn: sqlite3.Connection, now_iso: str | None = None) -> list[str]:
+    """Delete all runs whose expires_at is earlier than now_iso and return deleted IDs."""
+    cutoff = now_iso or utc_now_iso()
+    rows = conn.execute("SELECT id FROM runs WHERE expires_at < ?", (cutoff,)).fetchall()
+    run_ids = [str(r["id"]) for r in rows]
+    if run_ids:
+        conn.execute("DELETE FROM runs WHERE expires_at < ?", (cutoff,))
+    return run_ids
+
+
 def purge_expired_runs(conn: sqlite3.Connection, now_iso: str | None = None) -> int:
     """Delete all runs whose expires_at is earlier than now_iso."""
-    cutoff = now_iso or utc_now_iso()
-    cur = conn.execute("DELETE FROM runs WHERE expires_at < ?", (cutoff,))
-    return cur.rowcount
+    return len(purge_expired_run_ids(conn, now_iso=now_iso))
 
 
 def add_interview(
@@ -292,6 +300,8 @@ def add_turns(
     turns: Sequence[Mapping[str, Any]],
 ) -> None:
     """Insert parsed speaker turns for an interview."""
+    if not turns:
+        return
     conn.executemany(
         """
         INSERT INTO turns (id, interview_id, idx, speaker, text, start_char, end_char)
@@ -310,6 +320,28 @@ def add_turns(
             for t in turns
         ],
     )
+
+
+def update_interview_transcription(
+    conn: sqlite3.Connection,
+    interview_id: str,
+    *,
+    scrubbed_text: str,
+    word_count: int,
+    status: str,
+    turns: Sequence[Mapping[str, Any]],
+) -> None:
+    """Persist scrubbed transcript, status, and parsed turns after audio transcription."""
+    conn.execute(
+        """
+        UPDATE interviews
+        SET scrubbed_text = ?, word_count = ?, status = ?
+        WHERE id = ?
+        """,
+        (scrubbed_text, word_count, status, interview_id),
+    )
+    conn.execute("DELETE FROM turns WHERE interview_id = ?", (interview_id,))
+    add_turns(conn, interview_id, turns)
 
 
 def list_turns(conn: sqlite3.Connection, interview_id: str) -> list[dict[str, Any]]:

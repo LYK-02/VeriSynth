@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 import threading
 import uuid
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,6 +20,11 @@ from src.backend.pipeline.audit import AuditStageResult, run_audit_stage
 from src.backend.pipeline.cluster import ClusterStageResult, run_cluster_stage
 from src.backend.pipeline.extract import run_extract_stage
 from src.backend.pipeline.ingest import IngestError, parse_turns
+from src.backend.pipeline.transcribe import (
+    default_audio_dir,
+    delete_run_audio_dir,
+    run_transcribe_stage,
+)
 from src.backend.pipeline.verify import run_verify_stage
 from src.backend.util.logging import get_logger, log_structured
 
@@ -248,12 +253,16 @@ def run_pipeline(
     router: ProviderRouter | None = None,
     min_ready_interviews: int = MIN_READY_INTERVIEWS,
     on_stage_transition: Callable[[str, str], None] | None = None,
+    audio_dir: Path | None = None,
+    names_to_scrub: Sequence[str] = (),
+    on_transcribe_done: Callable[[str], None] | None = None,
 ) -> PipelineResult:
     """Execute pipeline stages sequentially, persisting run state after each stage."""
     run = repositories.get_run(conn, run_id)
     if run is None:
         raise PipelineStageError("RUN_NOT_FOUND", f"Run '{run_id}' not found.", retryable=False)
 
+    resolved_audio_dir = audio_dir or default_audio_dir()
     start_index = _resolve_start_index(run)
     active_router = router or ProviderRouter(settings, conn=conn, run_id=run_id)
     executed: list[str] = []
@@ -262,6 +271,8 @@ def run_pipeline(
 
     for stage in PIPELINE_STAGES[start_index:]:
         if stage == "transcribe" and not _has_pending_audio(conn, run_id):
+            if on_transcribe_done is not None:
+                on_transcribe_done(run_id)
             continue
 
         new_state = STAGE_TO_STATE[stage]
@@ -275,11 +286,16 @@ def run_pipeline(
             elif stage == "scrub":
                 _run_scrub_stage(conn, run_id)
             elif stage == "transcribe":
-                raise PipelineStageError(
-                    "NOT_READY",
-                    "Audio transcription stage requires audio handler (T-031).",
-                    retryable=False,
+                run_transcribe_stage(
+                    conn,
+                    active_router,
+                    run_id,
+                    audio_dir=resolved_audio_dir,
+                    names_to_scrub=names_to_scrub,
+                    min_ready_interviews=min_ready_interviews,
                 )
+                if on_transcribe_done is not None:
+                    on_transcribe_done(run_id)
             elif stage == "extract":
                 extract_res = run_extract_stage(conn, active_router, run_id)
                 if (
@@ -307,6 +323,10 @@ def run_pipeline(
             )
             raise
         except IngestError as exc:
+            if stage == "transcribe":
+                delete_run_audio_dir(resolved_audio_dir, run_id)
+                if on_transcribe_done is not None:
+                    on_transcribe_done(run_id)
             _fail_run(
                 conn,
                 run_id,
@@ -317,6 +337,10 @@ def run_pipeline(
             )
             raise
         except PipelineStageError as exc:
+            if stage == "transcribe" and not exc.retryable:
+                delete_run_audio_dir(resolved_audio_dir, run_id)
+                if on_transcribe_done is not None:
+                    on_transcribe_done(run_id)
             _fail_run(
                 conn,
                 run_id,
@@ -385,6 +409,9 @@ class PipelineWorker:
         max_concurrent: int = DEFAULT_MAX_CONCURRENT_RUNS,
         router_factory: Callable[[sqlite3.Connection, str], ProviderRouter] | None = None,
         min_ready_interviews: int = MIN_READY_INTERVIEWS,
+        audio_dir: Path | None = None,
+        names_to_scrub_lookup: Callable[[str], Sequence[str]] | None = None,
+        on_transcribe_done: Callable[[str], None] | None = None,
     ) -> None:
         if max_concurrent <= 0:
             raise ValueError("max_concurrent must be positive")
@@ -393,6 +420,9 @@ class PipelineWorker:
         self._max_concurrent = max_concurrent
         self._router_factory = router_factory
         self._min_ready_interviews = min_ready_interviews
+        self._audio_dir = audio_dir or default_audio_dir()
+        self._names_to_scrub_lookup = names_to_scrub_lookup
+        self._on_transcribe_done = on_transcribe_done
         self._executor = ThreadPoolExecutor(
             max_workers=max_concurrent,
             thread_name_prefix="verisynth-pipeline",
@@ -464,6 +494,13 @@ class PipelineWorker:
                 run_id,
                 router=router,
                 min_ready_interviews=self._min_ready_interviews,
+                audio_dir=self._audio_dir,
+                names_to_scrub=(
+                    self._names_to_scrub_lookup(run_id)
+                    if self._names_to_scrub_lookup is not None
+                    else ()
+                ),
+                on_transcribe_done=self._on_transcribe_done,
             )
         finally:
             conn.close()

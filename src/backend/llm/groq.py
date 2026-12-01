@@ -111,10 +111,16 @@ class GroqProvider(OpenAICompatibleProvider):
         path = Path(audio_path)
         url = f"{self._base_url}/audio/transcriptions"
         headers = {"Authorization": f"Bearer {self._api_key}"}
+        mime_by_ext = {
+            ".mp3": "audio/mpeg",
+            ".wav": "audio/wav",
+            ".m4a": "audio/mp4",
+        }
+        mime_type = mime_by_ext.get(path.suffix.lower(), "application/octet-stream")
 
         try:
             with path.open("rb") as fh:
-                files = {"file": (path.name, fh, "application/octet-stream")}
+                files = {"file": (path.name, fh, mime_type)}
                 data = {"model": self._transcribe_model}
                 if self._client is not None:
                     resp = self._client.post(

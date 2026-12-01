@@ -11,7 +11,21 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from src.backend.api.deps import ContainerDep, DbDep, RunDep, rate_limit
 from src.backend.db import repositories
 from src.backend.db.connection import transaction
-from src.backend.pipeline.ingest import IngestError, find_duplicate_participant, ingest_interview
+from src.backend.pipeline.ingest import (
+    MAX_TEXT_BYTES,
+    IngestError,
+    find_duplicate_participant,
+    ingest_interview,
+    sanitize_filename,
+    validate_participant_label,
+)
+from src.backend.pipeline.transcribe import (
+    ALLOWED_AUDIO_EXTENSIONS,
+    MAX_AUDIO_BYTES,
+    check_audio_minutes_cap,
+    is_audio_enabled,
+    validate_audio_bytes,
+)
 from src.backend.security.validation import ApiDomainError
 from starlette.datastructures import UploadFile as StarletteUploadFile
 
@@ -40,6 +54,8 @@ def _source_type_from_filename(filename: str) -> str:
         return "vtt"
     if ext == ".md":
         return "md"
+    if ext in ALLOWED_AUDIO_EXTENSIONS:
+        return "audio"
     return "text"
 
 
@@ -89,7 +105,16 @@ async def add_interview(
         ):
             original_name = uploaded.filename or "upload.txt"
             source_type = _source_type_from_filename(original_name)
-            raw_bytes = await uploaded.read()
+            max_read = (MAX_AUDIO_BYTES if source_type == "audio" else MAX_TEXT_BYTES) + 1
+            chunks: list[bytes] = []
+            total_read = 0
+            while total_read < max_read:
+                chunk = await uploaded.read(min(1_048_576, max_read - total_read))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                total_read += len(chunk)
+            raw_bytes = b"".join(chunks)
         else:
             raw_paste = form.get("text") or form.get("pasted_text")
             if isinstance(raw_paste, str):
@@ -123,6 +148,60 @@ async def add_interview(
             f"Participant label '{pid.strip()}' already exists in this run.",
             status_code=422,
         )
+
+    if source_type == "audio":
+        if not is_audio_enabled(container.settings):
+            raise ApiDomainError(
+                "FILE_TYPE",
+                "Audio uploads require GROQ_API_KEY and MODEL_TRANSCRIBE_GROQ.",
+                status_code=415,
+            )
+        try:
+            validated_pid = validate_participant_label(pid)
+            audio_ext, audio_seconds = validate_audio_bytes(
+                raw_bytes or b"",
+                filename=original_name,
+            )
+            check_audio_minutes_cap(
+                existing,
+                audio_seconds,
+                container.settings.max_audio_minutes_per_run,
+            )
+        except IngestError as exc:
+            raise ApiDomainError(
+                exc.code,
+                exc.message,
+                status_code=_INGEST_STATUS_BY_CODE.get(exc.code, 400),
+            ) from exc
+
+        interview_id = str(uuid.uuid4())
+        safe_name = sanitize_filename(original_name)
+        container.stage_audio(run_id, interview_id, audio_ext, raw_bytes or b"")
+        try:
+            with transaction(conn):
+                repositories.add_interview(
+                    conn,
+                    interview_id=interview_id,
+                    run_id=run_id,
+                    participant_id=validated_pid,
+                    source_type="audio",
+                    original_name=safe_name,
+                    scrubbed_text="",
+                    word_count=0,
+                    audio_seconds=audio_seconds,
+                    status="pending",
+                )
+        except Exception:
+            container.delete_staged_audio(run_id, interview_id)
+            raise
+
+        return {
+            "interview_id": interview_id,
+            "participant_id": validated_pid,
+            "word_count": 0,
+            "status": "pending",
+            "warnings": [],
+        }
 
     scrub_names = container.get_scrub_names(run_id)
     try:
@@ -196,6 +275,7 @@ def delete_interview(
     run_id: str,
     interview_id: str,
     run: RunDep,
+    container: ContainerDep,
     conn: DbDep,
 ) -> Response:
     """Remove an uploaded interview before the pipeline starts."""
@@ -206,6 +286,7 @@ def delete_interview(
             status_code=409,
         )
     deleted = repositories.delete_interview(conn, run_id, interview_id)
+    container.delete_staged_audio(run_id, interview_id)
     if not deleted:
         raise ApiDomainError("RUN_NOT_FOUND", "Interview not found.", status_code=404)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
