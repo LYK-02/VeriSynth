@@ -138,9 +138,12 @@ export const COPY = {
     card2Title: "2. Customer interviews",
     card2Helper:
       "Add 5 to 25 interviews (.txt, .vtt, .md, <= 1 MB each). Interviews under 150 words are marked too_short and excluded from participant denominators.",
+    card2HelperWithAudio:
+      "Add 5 to 25 interviews (.txt, .vtt, .md <= 1 MB; or .mp3, .wav, .m4a <= 25 MB via Groq Whisper). Transcripts under 150 words are marked too_short.",
     tabDrop: "Upload files",
     tabPaste: "Paste notes",
     dropTitle: "Drag & drop .txt, .vtt, or .md files here",
+    dropTitleWithAudio: "Drag & drop .txt, .vtt, .md, .mp3, .wav, or .m4a files here",
     dropSubtitle:
       "Or browse from your computer. Files stay in browser memory until you click Start analysis.",
     browseFiles: "Choose files",
@@ -151,6 +154,9 @@ export const COPY = {
     minProgressSuffix: "of 5 minimum ready interviews",
     removeInterview: "Remove",
     tooShortTag: "Too short (<150 words)",
+    audioPendingTag: "Audio · Groq Whisper",
+    audioSubtleWarning:
+      "Audio uploads go to Groq Whisper for transcription before local PII scrubbing; speaker diarization is not performed.",
     duplicateWarning: "Possible duplicate transcript content",
     card3Title: "3. Privacy & PII scrubbing",
     namesLabel: "Optional names to remove before network calls",
@@ -204,11 +210,11 @@ export const COPY = {
     howComputedButton: "How computed",
     howComputedTitle: "How hypothesis verdicts are computed",
     howComputedRules: [
-      "Participant counts come strictly from SQL over unique ready interviewees with verified quotes (never from the LLM).",
-      "Supported: supporting unique share >= 40% and strictly more than 2x contradicting participants.",
-      "Contradicted: contradicting unique share >= 40% and strictly more than 2x supporting participants.",
-      "Mixed: both support and contradict shares are at least 30%.",
-      "Insufficient: all other evidence patterns, including polite false signals that lack concrete pain or action.",
+      "Participant counts come strictly from SQL over unique ready interviewees (>=150 words) with verified quotes (never from the LLM).",
+      "Supported: supporting unique share >= 50% and contradicting share < 20%.",
+      "Contradicted: contradicting unique share >= 30% and strictly more contradicting than supporting participants.",
+      "Insufficient: combined decisive share (support + contradict) < 30%; polite hypotheticals count as soft only and never support.",
+      "Mixed: all other decisive evidence patterns.",
     ],
     themesTitle: "Themes",
     rejectedSectionTitle: "Rejected themes",

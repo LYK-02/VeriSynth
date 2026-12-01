@@ -480,4 +480,151 @@ test.describe("T-017/T-022 S2 New Run, S3 Processing, Guards & Axe A11y", () => 
     ).toBeVisible();
     await expect(page.getByText(/Server is waking up/i)).toHaveCount(0);
   });
+
+  test("enables audio upload on S2 when groq is available and renders transcribe step on S3", async ({
+    page,
+  }) => {
+    const audioRunId = "run-audio-e2e-1";
+    const audioToken = "tok-audio-e2e";
+
+    await page.route("**/api/health", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          status: "ok",
+          providers: {
+            gemini: false,
+            groq: true,
+            nvidia: true,
+            openrouter: false,
+            ollama: false,
+          },
+          version: "0.1.0",
+        }),
+      });
+    });
+
+    await page.route("**/api/runs", async (route) => {
+      if (route.request().method() === "POST") {
+        await route.fulfill({
+          status: 201,
+          contentType: "application/json",
+          body: JSON.stringify({ run_id: audioRunId, token: audioToken }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+
+    await page.route(`**/api/runs/${audioRunId}/interviews`, async (route) => {
+      await route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({
+          interview_id: `iv-${Math.random().toString(36).slice(2)}`,
+          participant_id: "P01",
+          word_count: 0,
+          status: "pending",
+          warnings: [],
+        }),
+      });
+    });
+
+    await page.route(`**/api/runs/${audioRunId}/start`, async (route) => {
+      await route.fulfill({
+        status: 202,
+        contentType: "application/json",
+        body: JSON.stringify({ run_id: audioRunId, state: "created" }),
+      });
+    });
+
+    await page.route(`**/api/runs/${audioRunId}`, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          run_id: audioRunId,
+          state: "transcribing",
+          stage: "transcribe",
+          failed_stage: null,
+          error_code: null,
+          progress: 40,
+          provider: "groq",
+          version: 1,
+          is_demo: false,
+          counts: {
+            interviews_total: 5,
+            ready_interviews: 0,
+            too_short_interviews: 0,
+            claims_total: 0,
+            verified_claims: 0,
+            unverified_claims: 0,
+            active_themes: 0,
+          },
+          events: [
+            {
+              id: 1,
+              run_id: audioRunId,
+              stage: "transcribe",
+              level: "info",
+              message: "Transcribed & scrubbed P01 (180 words, status=ready).",
+              provider: "groq",
+              created_at: "2026-12-01T15:50:00Z",
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.goto("/new");
+    await expect(
+      page.getByText(
+        "Drag & drop .txt, .vtt, .md, .mp3, .wav, or .m4a files here",
+      ),
+    ).toBeVisible();
+
+    await page
+      .getByRole("textbox", { name: "Hypothesis 1", exact: true })
+      .fill(
+        "Finance teams lose four hours weekly reconciling vendor PDFs manually.",
+      );
+
+    const fileInput = page.getByLabel("Upload interview files");
+    // Spoofed PDF renamed as .mp3 must be rejected client-side
+    await fileInput.setInputFiles({
+      name: "spoofed.mp3",
+      mimeType: "audio/mpeg",
+      buffer: Buffer.from("%PDF-1.4 fake binary bytes"),
+    });
+    await expect(page.getByText(/Invalid \.mp3 audio header/i)).toBeVisible();
+    await page.getByRole("button", { name: "Remove spoofed.mp3" }).click();
+
+    // Minimal valid RIFF/WAVE header accepted
+    const wavHeader = Buffer.from(
+      "RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00",
+      "ascii",
+    );
+    await fileInput.setInputFiles(
+      Array.from({ length: 5 }, (_, idx) => ({
+        name: `call_0${idx + 1}.wav`,
+        mimeType: "audio/wav",
+        buffer: wavHeader,
+      })),
+    );
+    await expect(
+      page.getByText("5 of 5 minimum ready interviews"),
+    ).toBeVisible();
+    await expect(page.getByText("Audio · Groq Whisper")).toHaveCount(5);
+
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Start analysis" }).click();
+
+    await page.waitForURL(`**/runs/${audioRunId}/processing`);
+    await expect(
+      page
+        .getByRole("list", { name: "Pipeline progress" })
+        .getByText("Transcribe audio (Groq Whisper)"),
+    ).toBeVisible();
+  });
 });

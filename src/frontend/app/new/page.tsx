@@ -2,6 +2,7 @@
 
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import useSWR from "swr";
 import { FileText, Plus, Trash2, Upload, X } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { ResponsibleAiModal } from "@/components/ResponsibleAiModal";
@@ -9,6 +10,7 @@ import { Badge, Banner, Button, Card } from "@/components/ui";
 import {
   ApiClientError,
   createRun,
+  getHealth,
   startRun,
   uploadInterviewFile,
   uploadInterviewPaste,
@@ -17,11 +19,14 @@ import { COPY } from "@/lib/copy";
 import type { LocalDraftInterview } from "@/lib/types";
 import { useColdStartNotice } from "@/lib/useColdStartNotice";
 import {
+  ALLOWED_AUDIO_EXTENSIONS,
   ALLOWED_EXTENSIONS,
   collectMissingStartRequirements,
   countWords,
   getExtension,
+  isLikelyAudioBytes,
   isLikelyBinaryBytes,
+  MAX_AUDIO_BYTES,
   MAX_HYPOTHESES,
   MAX_HYPOTHESIS_CHARS,
   MAX_INTERVIEWS,
@@ -38,10 +43,76 @@ import {
 async function parseFileToDraft(
   file: File,
   existing: LocalDraftInterview[],
+  audioEnabled: boolean,
 ): Promise<LocalDraftInterview> {
   const localId = crypto.randomUUID();
   const label = nextDefaultParticipantLabel(existing);
   const ext = getExtension(file.name);
+  const isAudioExt = ALLOWED_AUDIO_EXTENSIONS.includes(
+    ext as (typeof ALLOWED_AUDIO_EXTENSIONS)[number],
+  );
+
+  if (isAudioExt) {
+    if (!audioEnabled) {
+      return {
+        localId,
+        participantLabel: label,
+        sourceType: "file",
+        originalName: file.name,
+        wordCount: 0,
+        status: "error",
+        errorMessage: `Audio upload is not enabled on this server. Allowed: .txt, .vtt, .md.`,
+        warnings: [],
+      };
+    }
+    if (file.size <= 0) {
+      return {
+        localId,
+        participantLabel: label,
+        sourceType: "file",
+        originalName: file.name,
+        wordCount: 0,
+        status: "error",
+        errorMessage: "Audio file is empty.",
+        warnings: [],
+      };
+    }
+    if (file.size > MAX_AUDIO_BYTES) {
+      return {
+        localId,
+        participantLabel: label,
+        sourceType: "file",
+        originalName: file.name,
+        wordCount: 0,
+        status: "error",
+        errorMessage: "Audio file exceeds the 25 MB free-tier upload limit.",
+        warnings: [],
+      };
+    }
+    const headerBytes = new Uint8Array(await file.slice(0, 64).arrayBuffer());
+    if (!isLikelyAudioBytes(headerBytes, ext)) {
+      return {
+        localId,
+        participantLabel: label,
+        sourceType: "file",
+        originalName: file.name,
+        wordCount: 0,
+        status: "error",
+        errorMessage: `Invalid ${ext} audio header; upload valid .mp3, .wav, or .m4a audio.`,
+        warnings: [],
+      };
+    }
+    return {
+      localId,
+      participantLabel: label,
+      sourceType: "file",
+      originalName: file.name,
+      wordCount: 0,
+      status: "pending",
+      warnings: [COPY.newRun.audioSubtleWarning],
+      file,
+    };
+  }
 
   if (!ALLOWED_EXTENSIONS.includes(ext as (typeof ALLOWED_EXTENSIONS)[number])) {
     return {
@@ -165,8 +236,14 @@ export default function NewRunPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const coldStartVisible = useColdStartNotice(submitting);
 
+  const { data: health } = useSWR("/health", getHealth, {
+    revalidateOnFocus: false,
+    shouldRetryOnError: false,
+  });
+  const audioEnabled = Boolean(health?.providers?.groq);
+
   const readyCount = useMemo(
-    () => interviews.filter((item) => item.status === "ready").length,
+    () => interviews.filter((item) => item.status === "ready" || item.status === "pending").length,
     [interviews],
   );
   const validNonErrorCount = useMemo(
@@ -185,12 +262,12 @@ export default function NewRunPage() {
       setSubmitError(null);
       const additions: LocalDraftInterview[] = [];
       for (const file of Array.from(files)) {
-        const draft = await parseFileToDraft(file, [...interviews, ...additions]);
+        const draft = await parseFileToDraft(file, [...interviews, ...additions], audioEnabled);
         additions.push(draft);
       }
       setInterviews((prev) => [...prev, ...additions]);
     },
-    [interviews],
+    [audioEnabled, interviews],
   );
 
   const handleAddPaste = () => {
@@ -290,7 +367,15 @@ export default function NewRunPage() {
           setInterviews((prev) =>
             prev.map((row) =>
               row.localId === item.localId
-                ? { ...row, status: item.wordCount >= MIN_READY_WORDS ? "ready" : "too_short" }
+                ? {
+                    ...row,
+                    status:
+                      item.status === "pending"
+                        ? "pending"
+                        : item.wordCount >= MIN_READY_WORDS
+                          ? "ready"
+                          : "too_short",
+                  }
                 : row,
             ),
           );
@@ -422,7 +507,9 @@ export default function NewRunPage() {
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="space-y-1">
               <h2 className="font-serif text-xl text-ink">{COPY.newRun.card2Title}</h2>
-              <p className="text-sm text-muted">{COPY.newRun.card2Helper}</p>
+              <p className="text-sm text-muted">
+                {audioEnabled ? COPY.newRun.card2HelperWithAudio : COPY.newRun.card2Helper}
+              </p>
             </div>
             <span
               className="rounded-button border border-rule bg-paper px-3 py-1 font-mono text-xs font-medium tabular-nums text-ink"
@@ -476,14 +563,16 @@ export default function NewRunPage() {
             >
               <Upload className="h-5 w-5 text-accent" strokeWidth={1.5} aria-hidden="true" />
               <div className="space-y-1">
-                <p className="text-sm font-medium text-ink">{COPY.newRun.dropTitle}</p>
+                <p className="text-sm font-medium text-ink">
+                  {audioEnabled ? COPY.newRun.dropTitleWithAudio : COPY.newRun.dropTitle}
+                </p>
                 <p className="text-xs text-muted">{COPY.newRun.dropSubtitle}</p>
               </div>
               <input
                 ref={fileInputRef}
                 type="file"
                 multiple
-                accept=".txt,.vtt,.md"
+                accept={audioEnabled ? ".txt,.vtt,.md,.mp3,.wav,.m4a" : ".txt,.vtt,.md"}
                 aria-label="Upload interview files"
                 onChange={(e) => {
                   void handleFilesSelected(e.target.files);
@@ -590,10 +679,12 @@ export default function NewRunPage() {
                           {item.originalName}
                         </span>
                         <span className="font-mono text-xs tabular-nums text-muted">
-                          {item.wordCount} words
+                          {item.status === "pending" ? "Audio" : `${item.wordCount} words`}
                         </span>
                         {item.status === "ready" ? (
                           <Badge variant="verified" label="Ready" />
+                        ) : item.status === "pending" ? (
+                          <Badge variant="proposed" label={COPY.newRun.audioPendingTag} />
                         ) : item.status === "too_short" ? (
                           <Badge variant="weak" label={COPY.newRun.tooShortTag} />
                         ) : item.status === "uploading" ? (

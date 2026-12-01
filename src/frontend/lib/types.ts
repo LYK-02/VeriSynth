@@ -135,7 +135,7 @@ export interface LocalDraftInterview {
   sourceType: "file" | "paste";
   originalName: string;
   wordCount: number;
-  status: "ready" | "too_short" | "error" | "uploading";
+  status: "ready" | "too_short" | "pending" | "error" | "uploading";
   errorMessage?: string;
   warnings: string[];
   file?: File;

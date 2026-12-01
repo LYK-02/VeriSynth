@@ -28,7 +28,7 @@ import { COPY } from "@/lib/copy";
 import type { RunState, RunStatusResponse } from "@/lib/types";
 import { useColdStartNotice } from "@/lib/useColdStartNotice";
 
-const STAGE_SEQUENCE = [
+const BASE_STAGE_SEQUENCE = [
   { id: "ingest", label: "Ingest & validate" },
   { id: "scrub", label: "Local PII scrub & speaker turns" },
   { id: "extract", label: "Extract candidate claims" },
@@ -37,37 +37,65 @@ const STAGE_SEQUENCE = [
   { id: "review", label: "Open Review Gate" },
 ] as const;
 
-const STATE_STAGE_INDEX: Record<string, number> = {
-  created: 0,
-  ingesting: 0,
-  scrubbing: 1,
-  transcribing: 2,
-  extracting: 2,
-  verifying: 3,
-  clustering: 4,
-  awaiting_review: 5,
-  locked: 5,
-  generating_brief: 5,
-  complete: 5,
-};
+const AUDIO_STAGE_SEQUENCE = [
+  { id: "ingest", label: "Ingest & validate" },
+  { id: "scrub", label: "Local PII scrub & speaker turns" },
+  { id: "transcribe", label: "Transcribe audio (Groq Whisper)" },
+  { id: "extract", label: "Extract candidate claims" },
+  { id: "verify", label: "Deterministic quote verification" },
+  { id: "cluster", label: "Cluster themes & SQL recount" },
+  { id: "review", label: "Open Review Gate" },
+] as const;
 
 function buildStepperItems(data: RunStatusResponse | undefined): StepItem[] {
+  const showTranscribe =
+    data?.state === "transcribing" ||
+    data?.failed_stage === "transcribe" ||
+    Boolean(data?.events.some((evt) => evt.stage === "transcribe"));
+  const sequence = showTranscribe ? AUDIO_STAGE_SEQUENCE : BASE_STAGE_SEQUENCE;
+
   if (!data) {
-    return STAGE_SEQUENCE.map((step, idx) => ({
+    return sequence.map((step, idx) => ({
       id: step.id,
       label: step.label,
       state: idx === 0 ? "running" : "waiting",
     }));
   }
 
+  const stageIndexByState: Record<string, number> = showTranscribe
+    ? {
+        created: 0,
+        ingesting: 0,
+        scrubbing: 1,
+        transcribing: 2,
+        extracting: 3,
+        verifying: 4,
+        clustering: 5,
+        awaiting_review: 6,
+        locked: 6,
+        generating_brief: 6,
+        complete: 6,
+      }
+    : {
+        created: 0,
+        ingesting: 0,
+        scrubbing: 1,
+        transcribing: 2,
+        extracting: 2,
+        verifying: 3,
+        clustering: 4,
+        awaiting_review: 5,
+        locked: 5,
+        generating_brief: 5,
+        complete: 5,
+      };
+
   const failedStage = data.failed_stage;
   const isFailed = data.state === "failed_retryable" || data.state === "failed_final";
-  const failedIndex = failedStage
-    ? STAGE_SEQUENCE.findIndex((step) => step.id === failedStage)
-    : -1;
-  const activeIndex = isFailed ? Math.max(0, failedIndex) : (STATE_STAGE_INDEX[data.state] ?? 0);
+  const failedIndex = failedStage ? sequence.findIndex((step) => step.id === failedStage) : -1;
+  const activeIndex = isFailed ? Math.max(0, failedIndex) : (stageIndexByState[data.state] ?? 0);
 
-  return STAGE_SEQUENCE.map((step, idx) => {
+  return sequence.map((step, idx) => {
     let state: StepState = "waiting";
     if (
       data.state === "awaiting_review" ||

@@ -20,8 +20,10 @@ export const MAX_INTERVIEWS = 25;
 export const MIN_READY_WORDS = 150;
 export const MAX_TEXT_WORDS = 20_000;
 export const MAX_TEXT_BYTES = 1_048_576;
+export const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
 
 export const ALLOWED_EXTENSIONS = [".txt", ".vtt", ".md"] as const;
+export const ALLOWED_AUDIO_EXTENSIONS = [".mp3", ".wav", ".m4a"] as const;
 const PARTICIPANT_LABEL_RE = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,19}$/;
 
 export function countWords(text: string): number {
@@ -101,6 +103,31 @@ export function isLikelyBinaryBytes(bytes: Uint8Array): boolean {
   return controlCount / sample.length > 0.05;
 }
 
+export function isLikelyAudioBytes(bytes: Uint8Array, ext: string): boolean {
+  if (bytes.length < 12) return false;
+  if (ext === ".wav") {
+    return (
+      bytes[0] === 0x52 &&
+      bytes[1] === 0x49 &&
+      bytes[2] === 0x46 &&
+      bytes[3] === 0x46 &&
+      bytes[8] === 0x57 &&
+      bytes[9] === 0x41 &&
+      bytes[10] === 0x56 &&
+      bytes[11] === 0x45
+    );
+  }
+  if (ext === ".mp3") {
+    const hasId3 = bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33;
+    const hasSync = bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0;
+    return hasId3 || hasSync;
+  }
+  if (ext === ".m4a") {
+    return bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70;
+  }
+  return false;
+}
+
 export function nextDefaultParticipantLabel(items: LocalDraftInterview[]): string {
   const used = new Set(items.map((item) => item.participantLabel.trim().toUpperCase()));
   let idx = 1;
@@ -128,7 +155,9 @@ export function collectMissingStartRequirements(params: {
   }
 
   const nonErrorInterviews = interviews.filter((i) => i.status !== "error");
-  const readyCount = nonErrorInterviews.filter((i) => i.status === "ready").length;
+  const readyCount = nonErrorInterviews.filter(
+    (i) => i.status === "ready" || i.status === "pending",
+  ).length;
   if (readyCount < MIN_READY_INTERVIEWS) {
     const needed = MIN_READY_INTERVIEWS - readyCount;
     missing.push(
