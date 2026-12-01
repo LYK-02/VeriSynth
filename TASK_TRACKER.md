@@ -23,7 +23,7 @@ Status: ☐ todo · ◐ in progress · ☑ done · ✖ cut. Owners: **A** = back
 - ☑ T-022 S2 New Run + S3 Processing (B)
 - ☑ T-023 S4 Review Gate UI (B, largest task)
 - ☑ T-024 Brief generation + re-verification + templates fallback (A)
-- ☐ T-025 S5 Brief + S6 Audit (B)
+- ☑ T-025 S5 Brief + S6 Audit (B)
 - ☐ T-026 Deploy skeleton to free hosts (A)
 
 ## Phase 3 — Proof and polish (Dec 13–17)
