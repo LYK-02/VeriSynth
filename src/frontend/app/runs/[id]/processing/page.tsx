@@ -26,6 +26,7 @@ import {
 } from "@/lib/api";
 import { COPY } from "@/lib/copy";
 import type { RunState, RunStatusResponse } from "@/lib/types";
+import { useColdStartNotice } from "@/lib/useColdStartNotice";
 
 const STAGE_SEQUENCE = [
   { id: "ingest", label: "Ingest & validate" },
@@ -128,7 +129,6 @@ function ProcessingContent() {
   const [token, setToken] = useState<string | null>(null);
   const [tokenChecked, setTokenChecked] = useState(false);
   const [pollIntervalMs, setPollIntervalMs] = useState<number>(2000);
-  const [coldStartVisible, setColdStartVisible] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -154,13 +154,11 @@ function ProcessingContent() {
     setTokenChecked(true);
   }, [runId, searchParams, router]);
 
-  // Switch polling cadence from 2s to 4s after 60s; show cold-start banner after 5s pending
+  // Switch polling cadence from 2s to 4s after 60s
   useEffect(() => {
     const slowdownTimer = window.setTimeout(() => setPollIntervalMs(4000), 60_000);
-    const coldTimer = window.setTimeout(() => setColdStartVisible(true), 5000);
     return () => {
       window.clearTimeout(slowdownTimer);
-      window.clearTimeout(coldTimer);
     };
   }, []);
 
@@ -184,6 +182,7 @@ function ProcessingContent() {
       revalidateOnFocus: true,
     },
   );
+  const coldStartVisible = useColdStartNotice(tokenChecked && isLoading && !data);
 
   useEffect(() => {
     if (error && (error.code === "RUN_NOT_FOUND" || error.code === "RUN_EXPIRED")) {

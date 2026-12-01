@@ -15,6 +15,7 @@ import {
 } from "@/lib/api";
 import { COPY } from "@/lib/copy";
 import type { LocalDraftInterview } from "@/lib/types";
+import { useColdStartNotice } from "@/lib/useColdStartNotice";
 import {
   ALLOWED_EXTENSIONS,
   collectMissingStartRequirements,
@@ -162,6 +163,7 @@ export default function NewRunPage() {
   const [showTooltip, setShowTooltip] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const coldStartVisible = useColdStartNotice(submitting);
 
   const readyCount = useMemo(
     () => interviews.filter((item) => item.status === "ready").length,
@@ -719,6 +721,12 @@ export default function NewRunPage() {
             </div>
           </div>
         </Card>
+
+        {coldStartVisible ? (
+          <Banner variant="info" title="Connecting">
+            {COPY.processing.coldStartNotice}
+          </Banner>
+        ) : null}
 
         {/* Submit bar with disabled Start + tooltip listing missing items */}
         <div className="relative flex flex-col gap-3 rounded-card border border-rule bg-surface p-5 shadow-subtle sm:flex-row sm:items-center sm:justify-between">

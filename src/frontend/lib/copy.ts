@@ -7,7 +7,7 @@ export const COPY = {
     freeModelsBadge: "Free models only",
     responsibleAiLink: "Responsible AI",
     repoLink: "GitHub",
-    repoUrl: "https://github.com/laik/VeriSynth",
+    repoUrl: "https://github.com/LYK-02/VeriSynth",
     deleteRunButton: "Delete this run",
   },
   home: {

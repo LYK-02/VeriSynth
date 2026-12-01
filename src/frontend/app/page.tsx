@@ -7,11 +7,13 @@ import { AppShell } from "@/components/AppShell";
 import { Banner, Button, Card } from "@/components/ui";
 import { ApiClientError, startBenchmarkDemo } from "@/lib/api";
 import { COPY } from "@/lib/copy";
+import { useColdStartNotice } from "@/lib/useColdStartNotice";
 
 export default function HomePage() {
   const router = useRouter();
   const [startingDemo, setStartingDemo] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const coldStartVisible = useColdStartNotice(startingDemo);
 
   const handleBenchmark = async () => {
     setStartingDemo(true);
@@ -35,6 +37,12 @@ export default function HomePage() {
         <Card className="space-y-5">
           <h1 className="font-serif text-3xl text-ink sm:text-4xl">{COPY.home.headline}</h1>
           <p className="text-base leading-relaxed text-muted sm:text-lg">{COPY.home.subhead}</p>
+
+          {coldStartVisible ? (
+            <Banner variant="info" title="Connecting">
+              {COPY.processing.coldStartNotice}
+            </Banner>
+          ) : null}
 
           {errorMsg ? (
             <Banner

@@ -383,4 +383,96 @@ test.describe("T-017/T-022 S2 New Run, S3 Processing, Guards & Axe A11y", () => 
       fullPage: true,
     });
   });
+
+  test("serves security headers and shows 5s cold-start waking notice on S1 and S3", async ({
+    page,
+  }) => {
+    await page.clock.install();
+
+    let releaseDemo!: () => void;
+    const demoReady = new Promise<void>((resolve) => {
+      releaseDemo = resolve;
+    });
+    let releaseStatus!: () => void;
+    const statusReady = new Promise<void>((resolve) => {
+      releaseStatus = resolve;
+    });
+
+    await page.route("**/api/demo/benchmark", async (route) => {
+      await demoReady;
+      await route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({ run_id: "cold-start-run", token: "cold-tok" }),
+      });
+    });
+
+    await page.route("**/api/runs/cold-start-run", async (route) => {
+      await statusReady;
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          run_id: "cold-start-run",
+          state: "extracting",
+          stage: "extract",
+          failed_stage: null,
+          error_code: null,
+          progress: 40,
+          provider: "nvidia",
+          version: 1,
+          is_demo: true,
+          counts: {
+            interviews_total: 12,
+            ready_interviews: 11,
+            too_short_interviews: 1,
+            claims_total: 4,
+            verified_claims: 0,
+            unverified_claims: 0,
+            active_themes: 0,
+          },
+          events: [],
+        }),
+      });
+    });
+
+    const homeResponse = await page.goto("/");
+    expect(homeResponse).not.toBeNull();
+    const headers = homeResponse!.headers();
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["referrer-policy"]).toBe("no-referrer");
+    expect(headers["x-frame-options"]).toBe("DENY");
+    expect(headers["content-security-policy"]).toContain("default-src 'self'");
+
+    await page
+      .getByRole("button", { name: "Try the 12-interview benchmark" })
+      .click();
+    await expect(page.getByText(/Server is waking up/i)).toHaveCount(0);
+
+    await page.clock.fastForward(5100);
+    await expect(
+      page.getByText(
+        "Server is waking up or waiting in the queue — thanks for holding.",
+      ),
+    ).toBeVisible();
+
+    releaseDemo();
+    await page.waitForURL("**/runs/cold-start-run/processing");
+
+    await expect(page.getByText(/Server is waking up/i)).toHaveCount(0);
+    await page.clock.fastForward(5100);
+    await expect(
+      page.getByText(
+        "Server is waking up or waiting in the queue — thanks for holding.",
+      ),
+    ).toBeVisible();
+
+    releaseStatus();
+    await expect(
+      page
+        .getByRole("list", { name: "Pipeline progress" })
+        .getByText("Extract candidate claims"),
+    ).toBeVisible();
+    await expect(page.getByText(/Server is waking up/i)).toHaveCount(0);
+  });
 });
