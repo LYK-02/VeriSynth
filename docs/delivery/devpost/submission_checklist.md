@@ -8,8 +8,8 @@ Related: [`docs/delivery/DEMO_GUIDE.md`](../DEMO_GUIDE.md), [`docs/quality/ACCEP
 ---
 
 ## 1. Local Code & Verification Status (Observed)
-- [x] **Repo, lint & backend suite:** `./scripts/check.sh` clean — secret hygiene scan (repo + git history), fixture validation (`FIXTURES OK`), `ruff`, `black`, and `65/65` pytest tests passing (including `expected_counts.json` parity, planted fake rejection, Review Gate locks, brief re-verification, and cascade delete).
-- [x] **Frontend build, typecheck, lint & E2E + Axe:** `typecheck` (`0` errors), `next lint` (`0` warnings/errors), zero hard-coded hex, `next build` (`6/6` static routes, `120–135 kB` First Load JS), and `13/13` Playwright E2E + Axe WCAG tests passing across `1280px` / `768px` / `375px` (`S1`–`S6`).
+- [x] **Repo, lint & backend suite:** `./scripts/check.sh` clean — secret hygiene scan (repo + git history), fixture validation (`FIXTURES OK`), `ruff`, `black`, and `71/71` pytest tests passing (including `expected_counts.json` parity, planted fake rejection, Review Gate locks, brief re-verification, Groq Whisper audio path `T-031`, and cascade/audio delete).
+- [x] **Frontend build, typecheck, lint & E2E + Axe:** `typecheck` (`0` errors), `next lint` (`0` warnings/errors), zero hard-coded hex, `next build` (`6/6` static routes, `121–135 kB` First Load JS), and `14/14` Playwright E2E + Axe WCAG tests passing across `1280px` / `768px` / `375px` (`S1`–`S6`, including S2/S3 audio upload flow and S4 `How computed` modal alignment).
 - [x] **Deployment packaging (`T-026` local):** Non-root `Dockerfile`, `.dockerignore`, `docker-compose.yml`, security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Content-Security-Policy`), and `5 s` cold-start UI notices verified locally.
 - [x] **Time-saved tooling (`T-030` local):** `docs/delivery/evidence/time_trial_sheet.md` and `scripts/time_report.py` implemented and unit-tested.
 - [x] **Devpost written drafts (`T-033`):** `project_page.md`, `architecture_diagram.md`, `ai_disclosure.md`, `time_saved_report.md`, `human_judgment.md`, `responsible_ai.md`, and this checklist created in `docs/delivery/devpost/`.

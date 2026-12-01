@@ -28,7 +28,7 @@ flowchart LR
 
   subgraph Providers["External Free-Tier / Open-Weight Providers"]
     G["1. Google AI Studio<br/>Gemini (free tier)"]
-    Q["2. Groq<br/>Open-weight LLM + Whisper*"]
+    Q["2. Groq<br/>Open-weight LLM + Whisper (optional audio)"]
     N["3. NVIDIA NIM<br/>Open-weight Nemotron"]
     O["4. OpenRouter<br/>:free fallback"]
     L["5. Ollama (optional)<br/>Local offline model"]
@@ -57,8 +57,8 @@ flowchart LR
 ```
 
 > *Notes:*
-> - Groq Whisper audio transcription (`Stage 3`) is specified as a should-have (`T-031`, `D-006`) and is not yet implemented (`runner.py` rejects pending audio transcription with `NOT_READY`).
-> - External providers receive only **scrubbed** interview chunks, verified `(claim_id, type, summary, participant_id)` projections for clustering, and founder-approved themes/quotes for brief narrative drafting. Raw uploads and unverified claims never leave the deterministic verification boundary into counts or brief prose.
+> - Groq Whisper audio transcription (`Stage 3`, `T-031`) is implemented and active when `GROQ_API_KEY` + `MODEL_TRANSCRIBE_GROQ` are configured: audio uploads (`.mp3`/`.wav`/`.m4a` `<= 25 MB`, `MAX_AUDIO_MINUTES_PER_RUN=60`) are staged ephemerally outside SQLite, transcribed via Groq Whisper, immediately locally PII-scrubbed (`Stage 2`), and deleted immediately after transcription, interview/run delete, or 24 h TTL purge.
+> - External providers receive only **scrubbed** interview chunks, verified `(claim_id, type, summary, participant_id)` projections for clustering, and founder-approved themes/quotes for brief narrative drafting (plus uploaded audio if optional audio is enabled). Raw text and unverified claims never enter counts or brief prose.
 
 ---
 
@@ -69,7 +69,9 @@ stateDiagram-v2
   [*] --> created: POST /api/runs
   created --> ingesting: POST /start or /demo/benchmark
   ingesting --> scrubbing: Ingest & word count (>=150w ready)
-  scrubbing --> extracting: Local regex + name scrub + turns
+  scrubbing --> transcribing: Optional audio pending
+  transcribing --> extracting: Groq Whisper -> scrub -> turns (audio deleted)
+  scrubbing --> extracting: Text path (local scrub + turns)
   extracting --> verifying: LLM JSON claims (verified=0)
   verifying --> clustering: Deterministic Python substring check
   clustering --> awaiting_review: LLM themes + SQL recount + hypothesis rules
@@ -98,7 +100,7 @@ stateDiagram-v2
 | Frontend (`src/frontend/`) | `app/` (`S1`–`S7`), `components/review/`, `components/brief/`, `lib/api.ts` | Client UX, SWR polling (`2s -> 4s`), `sessionStorage` token storage, optimistic Review Gate with `Idempotency-Key` & `expected_version` |
 | API & Security (`src/backend/api/`, `security/`) | `main.py`, `runs.py`, `interviews.py`, `review.py`, `brief.py`, `demo.py`, `tokens.py`, `ratelimit.py` | 18 REST endpoints, constant-time SHA-256 token verification (`404 RUN_NOT_FOUND` on mismatch), IP sliding-window rate limits, CORS, security headers |
 | Persistence (`src/backend/db/`) | `schema.sql`, `connection.py`, `repositories.py` | SQLite WAL, FK cascade delete, SQL `COUNT(DISTINCT participant_id)` counting, append-only `decisions` audit log, `llm_usage` & `run_events` |
-| Local Pipeline (`src/backend/pipeline/`) | `ingest.py`, `scrub.py`, `verify.py`, `audit.py`, `brief.py`, `runner.py` | Local PII scrubbing, `normalize_with_map` exact substring verifier (`5–60` words), brief quote/number re-verifier, deterministic template fallback |
+| Local Pipeline (`src/backend/pipeline/`) | `ingest.py`, `scrub.py`, `transcribe.py`, `verify.py`, `audit.py`, `brief.py`, `runner.py` | Local PII scrubbing, audio header/cap validation & immediate post-Whisper cleanup, `normalize_with_map` exact substring verifier (`5–60` words), brief quote/number re-verifier, template fallback |
 | LLM Router (`src/backend/llm/`) | `router.py`, `gemini.py`, `groq.py`, `nvidia.py`, `openrouter.py`, `ollama.py`, `schemas.py` | Fixed 5-provider failover order, `90s` timeout, Groq TPM bucket (`6000`), NVIDIA RPM limiter (`30`), Pydantic schema + max-2 JSON repair retries |
 
 ---
