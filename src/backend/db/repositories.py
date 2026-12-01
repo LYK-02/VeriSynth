@@ -866,6 +866,66 @@ def get_brief(conn: sqlite3.Connection, run_id: str) -> dict[str, Any] | None:
     return _row_to_dict(row)
 
 
+def save_brief(
+    conn: sqlite3.Connection,
+    *,
+    run_id: str,
+    markdown: str,
+    json_text: str,
+    generated_at: str | None = None,
+) -> dict[str, Any]:
+    """Persist generated decision brief Markdown and JSON payload for a run."""
+    ts = generated_at or utc_now_iso()
+    conn.execute(
+        """
+        INSERT INTO briefs (run_id, markdown, json, generated_at)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(run_id) DO UPDATE SET
+            markdown = excluded.markdown,
+            json = excluded.json,
+            generated_at = excluded.generated_at
+        """,
+        (run_id, markdown, json_text, ts),
+    )
+    row = get_brief(conn, run_id)
+    assert row is not None
+    return row
+
+
+def list_rejection_reasons(conn: sqlite3.Connection, run_id: str) -> dict[str, str | None]:
+    """Return latest founder rejection note per theme_id from append-only decisions."""
+    rows = conn.execute(
+        """
+        SELECT theme_id, note
+        FROM decisions
+        WHERE run_id = ? AND action = 'reject' AND theme_id IS NOT NULL
+        ORDER BY id ASC
+        """,
+        (run_id,),
+    ).fetchall()
+    reasons: dict[str, str | None] = {}
+    for row in rows:
+        reasons[str(row["theme_id"])] = row["note"]
+    return reasons
+
+
+def list_unlabeled_ready_participants(conn: sqlite3.Connection, run_id: str) -> list[str]:
+    """Return participant IDs of ready interviews whose parsed turns are all unlabeled."""
+    rows = conn.execute(
+        """
+        SELECT i.participant_id
+        FROM interviews i
+        JOIN turns t ON t.interview_id = i.id
+        WHERE i.run_id = ? AND i.status = 'ready'
+        GROUP BY i.id, i.participant_id
+        HAVING SUM(CASE WHEN t.speaker != 'unknown' THEN 1 ELSE 0 END) = 0
+        ORDER BY i.participant_id ASC
+        """,
+        (run_id,),
+    ).fetchall()
+    return [str(r["participant_id"]) for r in rows]
+
+
 def record_retry_decision(
     conn: sqlite3.Connection,
     *,

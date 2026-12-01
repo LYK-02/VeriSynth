@@ -107,8 +107,15 @@ class AppContainer:
             max_concurrent=3,
             router_factory=router_factory,
         )
+        self._router_factory = router_factory
         self._scrub_lock = threading.Lock()
         self._scrub_names: dict[str, tuple[str, ...]] = {}
+
+    def create_router(self, conn: sqlite3.Connection, run_id: str) -> ProviderRouter:
+        """Instantiate a ProviderRouter using configured test factory or default settings."""
+        if self._router_factory is not None:
+            return self._router_factory(conn, run_id)
+        return ProviderRouter(self.settings, conn=conn, run_id=run_id)
 
     def set_scrub_names(self, run_id: str, names: list[str]) -> None:
         with self._scrub_lock:

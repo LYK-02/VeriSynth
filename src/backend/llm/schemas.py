@@ -100,6 +100,28 @@ class BriefNarrativeSection(BaseModel):
     theme_narratives: dict[str, str] = Field(default_factory=dict)
     contradictions_summary: str = Field(default="", max_length=2000)
 
+    @field_validator("contradictions_summary", mode="before")
+    @classmethod
+    def _normalize_contradictions_summary(cls, value: Any) -> Any:
+        if value is None:
+            return ""
+        return value
+
+    @field_validator("theme_narratives", mode="before")
+    @classmethod
+    def _normalize_theme_narratives(cls, value: Any) -> Any:
+        if value is None:
+            return {}
+        if isinstance(value, dict):
+            return {str(k): ("" if v is None else str(v)) for k, v in value.items()}
+        return value
+
+
+class BriefSingleSectionResponse(BaseModel):
+    """Single-section regeneration response after a brief verification mismatch."""
+
+    text: str = Field(min_length=1, max_length=4000)
+
 
 def strip_json_fences(raw_text: str) -> str:
     """Remove optional <think> tags or markdown ```json fences without altering JSON."""
