@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-12-01 10:29 IST (+0530) — Add always-on `MEMORY.md` rule in `.agents/rules/`
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (`gravitas`, `code-review-excellence`)
+- **What:** Added `.agents/rules/memory.md` (`trigger: always_on`), cross-referenced it in `AGENTS.md` and `.agents/rules/skill-orchestrator.md`, and updated `CHANGELOG.md` and `graphify-out/`.
+- **Why:** Ensure every coding/debugging session running under `.agents/rules/` automatically reads `MEMORY.md` before starting and prepends a verified, secret-free newest-first entry after finishing or pausing any task.
+- **How:** Followed the `trigger: always_on` markdown format used by `.agents/rules/gravitas.md`, `.agents/rules/graphify.md`, and `.agents/rules/skill-orchestrator.md`, mirroring `MEMORY.md`'s existing template, privacy rules, accompanying doc/tracker updates, and granular commit policy.
+- **Verification:** Ran `./scripts/check.sh` (secret hygiene clean, fixtures OK, ruff clean, black clean, 55/55 pytest tests passed) and `graphify update .`.
+- **Gotchas / Next:** Remember `AGENTS.md` still requires asking the user before `git push` to GitHub (`origin`). Ready for **T-024** or **T-025**.
+
 ## 2026-12-01 10:25 IST (+0530) — Fix NVIDIA NIM Timeout, Model Selection (`nemotron-3.5-lightning-30b-a3b`), & Parallel Extraction
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (`gravitas`, `debugger`, `ai-engineer`, `backend-architect`, `error-handling-patterns`, `llm-evaluation`, `prompt-engineering-patterns`, `test-automator`, `code-review-excellence`)
