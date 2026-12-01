@@ -22,7 +22,7 @@ This repo is documentation-first. Docs are the source of truth. If code and docs
 - Work in small vertical slices (≤ ~150 lines changed per task) and verify each: run unit tests + the relevant manual check from `ACCEPTANCE_CRITERIA.md`.
 - Handle errors using codes in `ERROR_HANDLING.md`; cover edge cases in `EDGE_CASES.md`.
 - Model names come from env, never hard-coded.
-- After each task / code change: update affected docs, `CHANGELOG.md`, `TASK_TRACKER.md`, and add a newest-first entry to `MEMORY.md` (what, why, how, timestamp, files, verification, gotchas/next).
+- After each task / code change: update affected docs, `CHANGELOG.md`, `TASK_TRACKER.md`, and add a newest-first entry to `MEMORY.md` per `.agents/rules/memory.md` (what, why, how, timestamp, files, verification, gotchas/next).
 - **Granular commits (never `git add .` or `git add -A`):** stage specific files and commit each logical unit separately (e.g., code, tests, docs/tracker, `MEMORY.md`/`CHANGELOG.md`) after verification and checking `git diff` for no `.env` or secrets. Commit locally without asking; **ask the user before running `git push` to GitHub (`origin`)**.
 - Preserve existing behavior; add tests before refactoring.
 - **Never claim something works without running it.** Report what you ran and its output. If you could not run it, say so.

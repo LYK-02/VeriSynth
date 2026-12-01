@@ -24,4 +24,4 @@ Before implementing, debugging, reviewing, or modifying anything in VeriSynth, m
 1. Identify the active task (`TASK_TRACKER.md` ID or file scope).
 2. Load `gravitas` plus all matching domain skills from the table above (read their `SKILL.md` before mutating code).
 3. Resolve any conflict in favor of `AGENTS.md`, `DESIGN_SYSTEM.md`, and `DECISIONS.md` (project rules always win over generic skill templates).
-4. After edits, verify using `test-automator`, `code-review-excellence`, and `gravitas` checks (`./scripts/check.sh`, frontend checks/Playwright, `graphify update .`).
+4. After edits, verify using `test-automator`, `code-review-excellence`, and `gravitas` checks (`./scripts/check.sh`, frontend checks/Playwright, `graphify update .`), then update `MEMORY.md` per `.agents/rules/memory.md`.
