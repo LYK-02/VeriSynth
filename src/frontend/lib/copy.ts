@@ -17,6 +17,113 @@ export const COPY = {
     ctaNew: "Use my interviews",
     ctaDemo: "Try the 12-interview benchmark",
     demoCreating: "Loading benchmark interviews",
+    connectingTitle: "Connecting",
+    benchmarkErrorTitle: "Benchmark unavailable",
+    benchmarkErrorFallback:
+      "Could not start the benchmark run. Verify the backend server is running",
+    retryLabel: "Retry",
+    specimen: {
+      ariaLabel: "Sample Review Gate output from the 12-interview benchmark",
+      label: "Review Gate specimen · 12-interview benchmark",
+      meta: "11 ready · 1 excluded (P12 too_short) · 4 themes",
+      hypothesisId: "H2",
+      hypothesisText:
+        "Ops leads will pay $150/month for an automated Slack approval digest without ERP write-back",
+      hypothesisVerdictLabel: "Contradicted",
+      hypothesisBreakdown:
+        "support 2 · contradict 5 · soft 3 of 11 (polite hypotheticals excluded)",
+      strongThemeTitle: "Manual PO-to-invoice matching bottleneck",
+      strongThemeStatusLabel: "Approved",
+      quoteParticipantId: "P01",
+      quoteMetaLabel: "pain · verified substring",
+      quoteText:
+        "We spend four hours every Friday matching supplier PDFs line by line against NetSuite purchase orders.",
+      weakThemeTitle: "Multi-currency tax rounding friction",
+      weakThemeStatusLabel: "Proposed",
+      gateFooterNote: "Brief export stays server-locked until 0 proposed themes remain",
+    },
+    howItWorksTitle: "How it works",
+    howItWorksSubtitle:
+      "Models propose claims and clusters, deterministic code verifies every quote and count, and you decide what enters the brief",
+    stepPrefix: "Step",
+    steps: [
+      {
+        num: "01",
+        title: "Upload & scrub locally",
+        detail:
+          "Add 5 to 25 interviews (.txt, .vtt, .md, or pasted notes). Emails, phones, URLs, long digit IDs, and listed names are scrubbed before any network call.",
+      },
+      {
+        num: "02",
+        title: "Extract candidate claims",
+        detail:
+          "Free-tier models tag pains, objections, paid signals, polite hypotheticals, and hypothesis stances without computing counts.",
+      },
+      {
+        num: "03",
+        title: "Verify quotes in code",
+        detail:
+          "Exact normalized substring and speaker checks route paraphrases into the Unverified tray; SQL counts unique ready participants.",
+      },
+      {
+        num: "04",
+        title: "Judge in Review Gate",
+        detail:
+          "Approve, merge, split, rename, or reject every proposed theme. Brief generation stays locked on the server until zero undecided themes remain.",
+      },
+      {
+        num: "05",
+        title: "Lock & export brief",
+        detail:
+          "Re-verify every narrative quote and count in code, then export Markdown and JSON alongside an append-only audit log.",
+      },
+    ],
+    timeSavedTitle: "Time saved (12-interview stopwatch trial)",
+    timeSavedSubtitle:
+      "2-reviewer protocol on the same 12 benchmark interviews comparing manual synthesis against VeriSynth including Review Gate time. Measured results publish here once logged",
+    timeSavedStatus: "Stopwatch trial pending (T-030)",
+    timeSavedCards: [
+      {
+        label: "Manual baseline (12 interviews)",
+        value: "Not yet measured",
+      },
+      {
+        label: "VeriSynth incl. Review Gate",
+        value: "Not yet measured",
+      },
+      {
+        label: "Measured difference",
+        value: "Pending 2+ trials",
+      },
+    ],
+    timeSavedBody:
+      "No projected or assumed savings are shown. Once 2 paired manual and VeriSynth runs are timed using the trial sheet, exact mean, min, and max minutes will appear here.",
+    responsibleSummaryTitle: "Responsible AI & privacy boundary",
+    responsibleSummarySubtitle:
+      "Built for honest founder judgment using free-tier or open-weight models and zero cross-run memory",
+    responsibleSummaryItems: [
+      {
+        title: "Local scrub before network",
+        detail:
+          "PII regexes and user-listed names run locally first. Unlisted context clues can still remain, so avoid sensitive third-party data.",
+      },
+      {
+        title: "Code-verified evidence",
+        detail:
+          "Every displayed quote matches an exact normalized interviewee turn, and polite hypotheticals never count as hypothesis support.",
+      },
+      {
+        title: "Free-tier models only",
+        detail:
+          "Automatic failover across Gemini, Groq, NVIDIA NIM, OpenRouter free tiers, and local Ollama. Per-run calls and tokens appear in the final brief.",
+      },
+      {
+        title: "24-hour ephemeral memory",
+        detail:
+          "No user accounts and no cross-run learning. Runs expire automatically after 24 hours or immediately via Delete this run.",
+      },
+    ],
+    openDisclosureCta: "Read full Responsible AI disclosure",
   },
   newRun: {
     heading: "Start a new synthesis run",

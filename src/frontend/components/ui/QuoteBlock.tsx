@@ -48,9 +48,10 @@ export function QuoteBlock({
   className = "",
 }: QuoteBlockProps) {
   const highlighted = contextExpanded && context ? splitContextAroundQuote(context, quote) : null;
+  const radiusClass = /\brounded-/.test(className) ? "" : "rounded-card";
 
   return (
-    <figure className={["rounded-card border border-rule bg-surface p-4", className].join(" ")}>
+    <figure className={[radiusClass, "border border-rule bg-surface p-4", className].join(" ")}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {!hideParticipantTag ? (
