@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-12-01 10:45 IST (+0530) — T-024: Brief generation, quote/number re-verification, and template fallback
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen (XHigh); `gravitas`, `ai-engineer`, `prompt-engineering-patterns`, `llm-evaluation`, `error-handling-patterns`, `backend-architect`, `api-design-principles`, `architecture-patterns`, `backend-security-coder`, `test-automator`, `code-review-excellence`)
+- **What:** Created `src/backend/llm/prompts/brief.md`, `src/backend/pipeline/brief.py`, and `tests/backend/test_brief.py`; added `BriefSingleSectionResponse` and null-coercing validators in `src/backend/llm/schemas.py`; added `save_brief`, `list_rejection_reasons`, and `list_unlabeled_ready_participants` in `src/backend/db/repositories.py`; added `AppContainer.create_router` in `src/backend/api/deps.py`; wired `GET /api/runs/{run_id}/brief` in `src/backend/api/brief.py`; updated `tests/backend/test_api.py`, `TASK_TRACKER.md` (`T-024` ☑), `CHANGELOG.md`, and `graphify-out/`.
+- **Why:** Replace the pre-T-024 brief stub with LLM narrative drafting over strictly approved/verified evidence, deterministic code re-verification of every quote and number, single-section regeneration on mismatch, deterministic template fallback when verification fails or all providers are unavailable, rejected-themes-only appendix (title + reason), `"How this was verified"` method note with thresholds, and persisted `.json`/`.md` exports.
+- **How:** `pipeline/brief.py` enforces `NOT_LOCKED` before lock, transitions `locked -> generating_brief -> complete`, feeds the LLM only `approved` themes + `verified=1` ready quotes + SQL hypothesis verdicts inside `<<<BEGIN_APPROVED_EVIDENCE>>>` delimiters, validates every narrative section via `verify_brief_section` (blockquotes, double quotes, curly quotes, apostrophe-aware single quotes, unclosed quotes, `Pxx`/`Hx` refs, ratios, integer percentages, and counts while masking verbatim verified quotes and exact digit-containing titles/hypotheses), calls single-section regen once on failure (`_resolve_section_text` + safe metadata-only `run_events` warnings), falls back per-section or fully to deterministic templates if providers fail, persists `briefs`, and renders `.md` and `.json`.
+- **Verification:** Ran `.venv/bin/black src tests scripts` (clean), `./scripts/check.sh` (secret hygiene clean, fixtures OK, ruff clean, black clean on 51 files, `61 passed` pytest), `.venv/bin/pytest -v` (`61 passed in 4.72s`, including 6 new tests in `tests/backend/test_brief.py` and full API integration in `tests/backend/test_api.py`), and `graphify update .`.
+- **Gotchas / Next:** Remember `AGENTS.md` requires asking the user before `git push` to GitHub (`origin`). Next task per `TASK_TRACKER.md`: **T-025** (S5 Brief + S6 Audit UI, `(B)`).
+
 ## 2026-12-01 10:29 IST (+0530) — Add always-on `MEMORY.md` rule in `.agents/rules/`
 - **Status:** done
 - **Who / Tool:** Antigravity coding agent (`gravitas`, `code-review-excellence`)
