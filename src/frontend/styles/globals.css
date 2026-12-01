@@ -35,3 +35,29 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  html,
+  body {
+    background-color: var(--surface) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-serif), Georgia, serif !important;
+    font-size: 11pt !important;
+    line-height: 1.5 !important;
+  }
+
+  article,
+  figure {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  blockquote {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

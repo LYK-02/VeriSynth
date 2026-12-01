@@ -265,3 +265,147 @@ export interface LockReviewResponse {
   locked_at: string;
   version: number;
 }
+
+export interface BriefTooShortInterview {
+  participant_id: string;
+  word_count: number;
+  original_name: string;
+}
+
+export interface BriefModelUsage {
+  provider: string;
+  model: string;
+  calls: number;
+  ok_calls: number;
+  prompt_tokens: number;
+  completion_tokens: number;
+}
+
+export interface BriefRunFacts {
+  ready_interviews: number;
+  too_short_interviews: BriefTooShortInterview[];
+  total_uploaded: number;
+  locked_at: string | null;
+  models_used: BriefModelUsage[];
+  unlabeled_interviews_count: number;
+}
+
+export interface BriefQuote {
+  id: string;
+  participant_id: string;
+  claim_type: string;
+  quote: string;
+  start: number | null;
+  end: number | null;
+  verified: boolean;
+}
+
+export interface BriefApprovedTheme {
+  id: string;
+  title: string;
+  description: string;
+  narrative: string;
+  narrative_source: "llm" | "llm_regenerated" | "template" | string;
+  unique_participants: number;
+  total_interviewees: number;
+  share: number;
+  share_percent: number;
+  weak: boolean;
+  quotes: BriefQuote[];
+}
+
+export interface BriefWeakThemeSummary {
+  id: string;
+  title: string;
+  unique_participants: number;
+  total_interviewees: number;
+  share: number;
+  share_percent: number;
+}
+
+export interface BriefHypothesisAudit {
+  hypothesis_id: string;
+  id?: string;
+  idx: number;
+  text: string;
+  verdict: HypothesisVerdict | string;
+  support: number;
+  contradict: number;
+  soft: number;
+  mixed: number;
+  total: number;
+}
+
+export interface BriefContradictionsAndWeakSignals {
+  summary: string;
+  summary_source: "llm" | "llm_regenerated" | "template" | "none_needed" | string;
+  weak_themes: BriefWeakThemeSummary[];
+  contradicted_or_mixed_hypotheses: BriefHypothesisAudit[];
+}
+
+export interface BriefRejectedTheme {
+  id: string;
+  title: string;
+  reason: string | null;
+}
+
+export interface BriefMethodThresholds {
+  weak_signal_share_lt: number;
+  hypothesis_supported_min_support: number;
+  hypothesis_supported_max_contradict: number;
+  hypothesis_contradicted_min_contradict: number;
+  hypothesis_insufficient_max_decisive: number;
+  min_interview_words: number;
+  quote_min_words: number;
+  quote_max_words: number;
+}
+
+export interface BriefMethodNote {
+  text: string;
+  thresholds: BriefMethodThresholds;
+  excluded_too_short_participants: string[];
+  unlabeled_speaker_participants: string[];
+}
+
+export interface BriefVerificationReport {
+  executive_summary_source: string;
+  contradictions_source: string;
+  theme_sources: Record<string, string>;
+  regenerated_sections: string[];
+  templated_sections: string[];
+}
+
+export interface DecisionBriefPayload {
+  run_id: string;
+  title: string;
+  generated_at: string;
+  generated_by: "llm_verified" | "llm_partial_template" | "template" | string;
+  run_facts: BriefRunFacts;
+  executive_summary: string;
+  hypotheses: BriefHypothesisAudit[];
+  approved_themes: BriefApprovedTheme[];
+  contradictions_and_weak_signals: BriefContradictionsAndWeakSignals;
+  rejected_appendix: BriefRejectedTheme[];
+  method_note: BriefMethodNote;
+  verification_report: BriefVerificationReport;
+}
+
+export type AuditActionType =
+  "approve" | "reject" | "undo" | "rename" | "merge" | "split" | "lock" | "retry_stage";
+
+export interface AuditDecision {
+  id: number;
+  run_id: string;
+  theme_id: string | null;
+  action: AuditActionType | string;
+  before: Record<string, unknown>;
+  after: Record<string, unknown>;
+  note: string | null;
+  created_at: string;
+}
+
+export interface AuditLogResponse {
+  run_id: string;
+  decisions: AuditDecision[];
+  total: number;
+}

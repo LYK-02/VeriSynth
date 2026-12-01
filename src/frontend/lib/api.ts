@@ -2,8 +2,10 @@
 
 import type {
   ApiErrorEnvelope,
+  AuditLogResponse,
   CreateRunRequest,
   CreateRunResponse,
+  DecisionBriefPayload,
   DecisionRequest,
   HealthResponse,
   LockReviewRequest,
@@ -306,4 +308,39 @@ export function lockReview(
     body: payload,
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
+}
+
+export function getBriefJson(runId: string, token: string): Promise<DecisionBriefPayload> {
+  return requestJson<DecisionBriefPayload>(`/runs/${encodeSegment(runId)}/brief?format=json`, {
+    method: "GET",
+    token,
+  });
+}
+
+export async function fetchBriefMarkdown(runId: string, token: string): Promise<string> {
+  const res = await fetch(`${getApiBase()}/api/runs/${encodeSegment(runId)}/brief?format=md`, {
+    method: "GET",
+    headers: {
+      "X-Run-Token": token,
+    },
+  });
+  if (!res.ok) {
+    return parseErrorResponse(res);
+  }
+  return res.text();
+}
+
+export function getAuditLog(
+  runId: string,
+  token: string,
+  limit = 100,
+  offset = 0,
+): Promise<AuditLogResponse> {
+  return requestJson<AuditLogResponse>(
+    `/runs/${encodeSegment(runId)}/audit?limit=${limit}&offset=${offset}`,
+    {
+      method: "GET",
+      token,
+    },
+  );
 }
