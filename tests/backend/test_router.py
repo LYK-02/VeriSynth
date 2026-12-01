@@ -12,10 +12,19 @@ import respx
 from src.backend.config import ConfigError, load_settings
 from src.backend.db import repositories
 from src.backend.db.connection import get_connection, init_db
-from src.backend.llm.base import MockProvider, ProviderRateLimitError, ProviderUnavailableError
+from src.backend.llm.base import (
+    DEFAULT_TIMEOUT_SECONDS,
+    MockProvider,
+    ProviderRateLimitError,
+    ProviderUnavailableError,
+)
 from src.backend.llm.nvidia import NvidiaRateLimiter
 from src.backend.llm.router import ProviderRouter, build_providers, clear_cooldowns
-from src.backend.llm.schemas import ExtractClaimsResponse
+from src.backend.llm.schemas import (
+    ClusterThemesResponse,
+    ExtractClaimsResponse,
+    parse_and_validate_json,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -386,3 +395,109 @@ def test_groq_whisper_transcribe(tmp_path: Path, db_conn) -> None:
     usage = repositories.summarize_llm_usage(db_conn, "run-router-1")
     assert usage[0]["stage"] == "transcribe"
     assert usage[0]["provider"] == "groq"
+
+
+def test_default_timeout_propagated_to_provider_complete(db_conn) -> None:
+    observed_timeouts: list[float] = []
+
+    class _TimeoutSpyProvider(MockProvider):
+        def complete(
+            self,
+            stage: str,
+            system: str,
+            user: str,
+            *,
+            timeout_s: float = DEFAULT_TIMEOUT_SECONDS,
+        ):
+            observed_timeouts.append(timeout_s)
+            return super().complete(stage, system, user, timeout_s=timeout_s)
+
+    assert DEFAULT_TIMEOUT_SECONDS == 90.0
+    spy = _TimeoutSpyProvider(responses=[_valid_claims_payload()])
+    router = ProviderRouter(
+        load_settings(
+            {"NVIDIA_API_KEY": "test-nv", "MODEL_NVIDIA": "nvidia/nemotron-3.5-bolt-e4b"}
+        ),
+        providers=[spy],
+        conn=db_conn,
+        run_id="run-router-1",
+    )
+    router.complete_json("extract", "sys", "usr", ExtractClaimsResponse)
+    assert observed_timeouts == [90.0]
+
+
+def test_schema_normalizes_string_null_and_think_wrappers() -> None:
+    raw = (
+        "<think>internal reasoning</think>\n"
+        "Here is the extracted JSON:\n"
+        "```json\n"
+        + json.dumps(
+            {
+                "claims": [
+                    {
+                        "participant_id": "P03",
+                        "claim_type": " PAIN ",
+                        "summary": "Matching PDFs wastes time",
+                        "quote": "We spend four hours reconciling invoices every week.",
+                        "hypothesis_ref": "null",
+                        "stance": "null",
+                    }
+                ]
+            }
+        )
+        + "\n```"
+    )
+    parsed = parse_and_validate_json(raw, ExtractClaimsResponse)
+    assert len(parsed.claims) == 1
+    assert parsed.claims[0].claim_type == "pain"
+    assert parsed.claims[0].hypothesis_ref is None
+    assert parsed.claims[0].stance is None
+
+    cluster_raw = json.dumps(
+        {
+            "themes": [
+                {
+                    "title": "  " + ("A" * 90),
+                    "description": "Long description " + ("word " * 100),
+                    "claim_ids": ["c1"],
+                }
+            ]
+        }
+    )
+    cluster_parsed = parse_and_validate_json(cluster_raw, ClusterThemesResponse)
+    assert len(cluster_parsed.themes[0].title) == 80
+    assert len(cluster_parsed.themes[0].description) == 400
+
+
+@respx.mock
+def test_nvidia_nemotron_3_disables_hidden_thinking_only_for_nemotron_3(db_conn) -> None:
+    nv_route = respx.post("https://integrate.api.nvidia.com/v1/chat/completions").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": _valid_claims_payload()}}],
+                "usage": {"prompt_tokens": 50, "completion_tokens": 25},
+            },
+        )
+    )
+    nemotron3_settings = load_settings(
+        {
+            "NVIDIA_API_KEY": "nvapi-test",
+            "MODEL_NVIDIA": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        }
+    )
+    router1 = ProviderRouter(nemotron3_settings, conn=db_conn, run_id="run-router-1")
+    router1.complete_json("extract", "sys", "usr", ExtractClaimsResponse)
+    sent_nv3 = json.loads(nv_route.calls[0].request.content)
+    assert sent_nv3["chat_template_kwargs"] == {"enable_thinking": False}
+
+    other_settings = load_settings(
+        {
+            "NVIDIA_API_KEY": "nvapi-test",
+            "MODEL_NVIDIA": "poolside/laguna-xs-2.1",
+        }
+    )
+    router2 = ProviderRouter(other_settings, conn=db_conn, run_id="run-router-1")
+    router2.complete_json("extract", "sys", "usr", ExtractClaimsResponse)
+    sent_other = json.loads(nv_route.calls[1].request.content)
+    assert "chat_template_kwargs" not in sent_other

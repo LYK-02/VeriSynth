@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import uuid
 from pathlib import Path
 
@@ -239,5 +240,111 @@ def test_extract_drops_unknown_participant_and_handles_prompt_injection(tmp_path
         assert len(stored) == 1
         assert stored[0]["participant_id"] == "P01"
         assert stored[0]["verified"] == 0
+    finally:
+        conn.close()
+
+
+def test_extract_parallel_workers_synchronize_sqlite_usage_and_claims(tmp_path: Path) -> None:
+    db_file = tmp_path / "parallel_extract.db"
+    init_db(db_file)
+    conn = get_connection(db_file)
+    try:
+        repositories.create_run(
+            conn,
+            run_id="run-par",
+            token_hash=repositories.hash_token("tok-par"),
+            hypotheses=[("hyp-1", "Users lose hours matching PDFs manually.")],
+            consent_at="2026-12-01T00:00:00+00:00",
+        )
+        quote_text = "Matching vendor PDFs against ERP purchase orders takes five hours every week."
+        for idx in range(1, 7):
+            pid = f"P{idx:02d}"
+            ing = ingest_interview(
+                participant_id=pid,
+                source_type="paste",
+                pasted_text=f"Interviewer: Describe workflow?\nParticipant: {quote_text} "
+                + ("context " * 155),
+                original_name=f"{pid}.txt",
+            )
+            iid = f"int-{pid}"
+            repositories.add_interview(
+                conn,
+                interview_id=iid,
+                run_id="run-par",
+                participant_id=pid,
+                source_type="paste",
+                original_name=f"{pid}.txt",
+                scrubbed_text=ing.scrubbed_text,
+                word_count=ing.word_count,
+                status=ing.status,
+            )
+            repositories.add_turns(
+                conn,
+                iid,
+                [
+                    {
+                        "id": str(uuid.uuid4()),
+                        "idx": t.idx,
+                        "speaker": t.speaker,
+                        "text": t.text,
+                        "start_char": t.start_char,
+                        "end_char": t.end_char,
+                    }
+                    for t in ing.turns
+                ],
+            )
+
+        lock = threading.Lock()
+        active = 0
+        peak_active = 0
+        barrier = threading.Barrier(4)
+
+        def _handler(_stage: str, _system: str, user: str) -> str:
+            nonlocal active, peak_active
+            pid = user.split("participant_id=", 1)[1].split(">>>", 1)[0]
+            with lock:
+                active += 1
+                peak_active = max(peak_active, active)
+            try:
+                barrier.wait(timeout=0.3)
+            except threading.BrokenBarrierError:
+                pass
+            finally:
+                with lock:
+                    active -= 1
+            return json.dumps(
+                {
+                    "claims": [
+                        {
+                            "participant_id": pid,
+                            "claim_type": "pain",
+                            "summary": f"Manual matching pain {pid}",
+                            "quote": quote_text,
+                            "hypothesis_ref": "h1",
+                            "stance": "supports",
+                        }
+                    ]
+                }
+            )
+
+        mock = MockProvider(handler=_handler)
+        router = ProviderRouter(
+            Settings(ollama_base_url="http://mock"),
+            providers=[mock],
+            conn=conn,
+            run_id="run-par",
+        )
+        res = run_extract_stage(conn, router, "run-par", max_workers=4)
+
+        assert res.chunks_processed == 6
+        assert res.claims_inserted == 6
+        assert res.failed_chunks == 0
+        assert peak_active >= 2
+        assert len(repositories.list_claims(conn, "run-par")) == 6
+        usage = repositories.summarize_llm_usage(conn, "run-par")
+        assert usage[0]["calls"] == 6
+        assert usage[0]["ok_calls"] == 6
+        events = repositories.list_run_events(conn, "run-par", limit=20)
+        assert len(events) == 6
     finally:
         conn.close()
