@@ -1,6 +1,6 @@
 # Devpost Submission & Release Checklist
 
-Related: [`docs/delivery/DEMO_GUIDE.md`](../DEMO_GUIDE.md), [`docs/quality/ACCEPTANCE_CRITERIA.md`](../../quality/ACCEPTANCE_CRITERIA.md), [`docs/quality/SECURITY.md`](../../quality/SECURITY.md), [`TASK_TRACKER.md`](../../../TASK_TRACKER.md).
+Related: [`docs/delivery/HUMAN_CHECKLIST.md`](../HUMAN_CHECKLIST.md), [`docs/delivery/DEMO_GUIDE.md`](../DEMO_GUIDE.md), [`docs/quality/ACCEPTANCE_CRITERIA.md`](../../quality/ACCEPTANCE_CRITERIA.md), [`docs/quality/SECURITY.md`](../../quality/SECURITY.md), [`TASK_TRACKER.md`](../../../TASK_TRACKER.md).
 
 > Hackathon: **HETIC AI Agents for Founders Challenge 2026**
 > Official deadline: **Dec 18, 2026, 5:00 PM Paris time (9:30 PM IST)** · Internal target: **Dec 17, 2026**
