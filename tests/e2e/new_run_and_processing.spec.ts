@@ -456,8 +456,13 @@ test.describe("T-017/T-022 S2 New Run, S3 Processing, Guards & Axe A11y", () => 
       ),
     ).toBeVisible();
 
+    const statusReqPromise = page.waitForRequest("**/api/runs/cold-start-run");
     releaseDemo();
     await page.waitForURL("**/runs/cold-start-run/processing");
+    await statusReqPromise;
+    await expect(
+      page.getByRole("heading", { name: "Analyzing interviews" }),
+    ).toBeVisible();
 
     await expect(page.getByText(/Server is waking up/i)).toHaveCount(0);
     await page.clock.fastForward(5100);
