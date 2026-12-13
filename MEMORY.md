@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-12-13 16:33 IST (+0530) — Fix Vercel `next/font/google` build crash via `next/font/local`
+- **Status:** done (committed locally; awaiting user confirmation to `git push origin main` for Vercel redeploy)
+- **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `debugger`, `frontend-developer`, `test-automator`, `code-review-excellence`, `gravitas`)
+- **What:** Replaced `next/font/google` with `next/font/local` in `src/frontend/app/layout.tsx` and added the 4 Latin variable `.woff2` files (`source-serif-4-latin-normal.woff2`, `source-serif-4-latin-italic.woff2`, `inter-latin-normal.woff2`, `jetbrains-mono-latin-normal.woff2`) under `src/frontend/app/fonts/`; updated `CHANGELOG.md`.
+- **Why:** Vercel's cacheless `next build` (`Next.js 15.5.29`) failed on `Source_Serif_4` with `TypeError: Cannot read properties of null (reading '1')` at `@next/font/dist/google/loader.js:122:78` because Google Fonts returned a font URL without a `.woff/.woff2` suffix; local builds had masked this via `.next/cache`.
+- **How:** Extracted the 4 already-cached Latin variable `.woff2` files from `.next/static/media/` into `src/frontend/app/fonts/` and configured `localFont` in `src/frontend/app/layout.tsx` with identical `--font-serif`, `--font-sans`, and `--font-mono` CSS variables and `DESIGN_SYSTEM.md` weights/styles.
+- **Verification:** Deleted `src/frontend/.next` and ran `npx --prefix src/frontend prettier --check src/frontend/app/layout.tsx` (pass), `npm --prefix src/frontend run typecheck` (`0` errors), `npm --prefix src/frontend run lint` (`No ESLint warnings or errors`), `npm --prefix src/frontend run build` (`6/6` static routes, `104–135 kB` First Load JS), `PW_SCREENSHOT_DIR=/home/laik/VeriSynth/src/frontend/test-results npm --prefix src/frontend run test:e2e` (`14 passed (17.0s)`), and `./scripts/check.sh`.
+- **Gotchas / Next:** Ask the user before running `git push origin main` so Vercel rebuilds from the new commit.
+
 ## 2026-12-13 16:12 IST (+0530) — Add MIT LICENSE and record D-005 backend host decision
 - **Status:** in-progress (`T-026` awaiting human Render + Vercel dashboard deploy and `git push` confirmation)
 - **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `gravitas`, `code-review-excellence`)
