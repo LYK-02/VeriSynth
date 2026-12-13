@@ -66,15 +66,15 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796120685.988781,
-    "seen": 1796120726.443705,
-    "ast_hash": "16b276ade3b5653e8cf0934bc04d249e",
+    "mtime": 1797160901.9095666,
+    "seen": 1797160963.1230838,
+    "ast_hash": "e54ccf20aa4be4a045ab34023dd8718c",
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1796120688.248621,
-    "seen": 1796120726.443707,
-    "ast_hash": "3847f0e513c8bef8d3419d074b968d99",
+    "mtime": 1797160901.9475667,
+    "seen": 1797160963.1230867,
+    "ast_hash": "63c3233477b7f3d61345e1655785bac3",
     "semantic_hash": ""
   },
   "README.md": {
@@ -402,9 +402,9 @@
     "semantic_hash": "7a8529ca7de3e52243f538ee3e6d08a4"
   },
   "docs/project-management/DECISIONS.md": {
-    "mtime": 1796100711.5173225,
-    "seen": 1796100748.1599214,
-    "ast_hash": "8160e4ba12fa3892b73801decb681139",
+    "mtime": 1797158500.046329,
+    "seen": 1797160963.126813,
+    "ast_hash": "5c8033e3d6539c5f480e8defed0a3131",
     "semantic_hash": ""
   },
   "docs/project-management/UPDATE_WORKFLOW.md": {
@@ -822,9 +822,9 @@
     "semantic_hash": ""
   },
   "src/frontend/app/layout.tsx": {
-    "mtime": 1796056803.0348165,
-    "seen": 1796057990.0783691,
-    "ast_hash": "fa38906ab397ee91225c750866d561ad",
+    "mtime": 1797159705.5347986,
+    "seen": 1797160963.1186008,
+    "ast_hash": "bb53863585837cf1a2db7d569cf691a6",
     "semantic_hash": ""
   },
   "src/frontend/app/new/page.tsx": {
@@ -846,9 +846,9 @@
     "semantic_hash": ""
   },
   "src/frontend/components/AppShell.tsx": {
-    "mtime": 1796103649.918064,
-    "seen": 1796104546.1663084,
-    "ast_hash": "e266dca29f522ccc4514dae66820f974",
+    "mtime": 1797160675.6934454,
+    "seen": 1797160963.1191602,
+    "ast_hash": "39f1b0960ac05ae088363ae0d2f2e503",
     "semantic_hash": ""
   },
   "src/frontend/components/ResponsibleAiModal.tsx": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "src/frontend/components/ui/Button.tsx": {
-    "mtime": 1796117891.5412207,
-    "seen": 1796118696.935498,
-    "ast_hash": "00fcfe6a25d1b42d720a65324b213dae",
+    "mtime": 1797160483.652678,
+    "seen": 1797160963.1202285,
+    "ast_hash": "c7d44828db084f91b8bf4df59859f522",
     "semantic_hash": ""
   },
   "src/frontend/components/ui/Card.tsx": {
@@ -930,9 +930,9 @@
     "semantic_hash": ""
   },
   "src/frontend/lib/copy.ts": {
-    "mtime": 1796120539.4458022,
-    "seen": 1796120726.4424324,
-    "ast_hash": "24e98a20cadf579a909b4bca187a52d8",
+    "mtime": 1797160665.3893988,
+    "seen": 1797160963.120957,
+    "ast_hash": "e8ab8ce2c69c72fe2bc79ef22e7a6ca3",
     "semantic_hash": ""
   },
   "src/frontend/lib/types.ts": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "src/frontend/components/review/ThemeRow.tsx": {
-    "mtime": 1796060508.4993594,
-    "seen": 1796060657.3374078,
-    "ast_hash": "c68e2499f64d81abd4d184c9d06fd8e2",
+    "mtime": 1797160483.6806781,
+    "seen": 1797160963.119986,
+    "ast_hash": "ddd39967cb7ccaa89adce3ed25687bbc",
     "semantic_hash": ""
   },
   "src/frontend/components/review/index.ts": {
@@ -1158,9 +1158,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/landing.spec.ts": {
-    "mtime": 1796118228.2271554,
-    "seen": 1796118696.9370358,
-    "ast_hash": "5ef33e22714e42eedecb6355edc7a2d9",
+    "mtime": 1797160675.8584464,
+    "seen": 1797160963.122524,
+    "ast_hash": "7cb94bf47d41e190308bddd7ff95e3b3",
     "semantic_hash": ""
   },
   "src/backend/pipeline/transcribe.py": {
@@ -1206,15 +1206,27 @@
     "semantic_hash": ""
   },
   "docs/delivery/devpost/submission_checklist.md": {
-    "mtime": 1796120682.8734114,
-    "seen": 1796120726.444087,
-    "ast_hash": "66ce90a9c6795969661e1d4b00d9c333",
+    "mtime": 1796120975.3789608,
+    "seen": 1797160963.124082,
+    "ast_hash": "8a5ca99e66f158f8acc36a7694e5d21a",
     "semantic_hash": ""
   },
   "docs/delivery/devpost/time_saved_report.md": {
     "mtime": 1796119497.7839782,
     "seen": 1796120726.4440892,
     "ast_hash": "d595b509619adf69dcea63d6a714459a",
+    "semantic_hash": ""
+  },
+  "docs/delivery/HUMAN_CHECKLIST.md": {
+    "mtime": 1796120945.8180337,
+    "seen": 1797160963.123745,
+    "ast_hash": "1da647f455f1af6c205d73c0c1d9d9b6",
+    "semantic_hash": ""
+  },
+  "src/frontend/app/icon.svg": {
+    "mtime": 1797160830.9891996,
+    "seen": 1797160963.128226,
+    "ast_hash": "d941c3ca676eae25b4759a7e2d6dc60a",
     "semantic_hash": ""
   },
   "src/frontend/package-lock.json": {
