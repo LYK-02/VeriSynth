@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-12-13 16:53 IST (+0530) — Add `icon.svg` favicon
+- **Status:** done (committed locally; awaiting user confirmation to `git push origin main`)
+- **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `frontend-developer`, `test-automator`, `code-review-excellence`, `gravitas`)
+- **What:** Added `src/frontend/app/icon.svg` and updated `CHANGELOG.md`.
+- **Why:** User requested a favicon matching the new VeriSynth logo mark.
+- **How:** Used Next.js App Router's `app/icon.svg` convention with the Paper Trail document-and-check SVG (`#FAF8F3` paper fill, `#1B365D` cobalt stroke, `#FFFFFF` circle fill, `#1D6B4F` verified green check).
+- **Verification:** Ran `npm --prefix src/frontend run build` (`7/7` static routes including `/icon.svg`), `PW_SCREENSHOT_DIR=/home/laik/VeriSynth/src/frontend/test-results npm --prefix src/frontend run test:e2e` (`14 passed (14.9s)`), and `./scripts/check.sh`.
+- **Gotchas / Next:** Ask the user before running `git push origin main` (`280f081`, `acbf868`, `b762326`, `30ab75c`, and this `icon.svg` commit).
+
 ## 2026-12-13 16:50 IST (+0530) — Remove `Free models only` header badge and add VeriSynth SVG logo mark
 - **Status:** done (committed locally; awaiting user confirmation to `git push origin main`)
 - **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `frontend-developer`, `frontend-security-coder`, `unslop`, `test-automator`, `code-review-excellence`, `gravitas`)
