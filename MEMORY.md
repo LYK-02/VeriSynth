@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-12-13 16:50 IST (+0530) — Remove `Free models only` header badge and add VeriSynth SVG logo mark
+- **Status:** done (committed locally; awaiting user confirmation to `git push origin main`)
+- **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `frontend-developer`, `frontend-security-coder`, `unslop`, `test-automator`, `code-review-excellence`, `gravitas`)
+- **What:** Removed `Free models only` badge (`ShieldCheck` + `COPY.brand.freeModelsBadge`) from `src/frontend/components/AppShell.tsx` and `src/frontend/lib/copy.ts`, added a flat Paper Trail document + verified checkmark SVG logo mark inside the `VeriSynth` header link in `AppShell.tsx`, updated `tests/e2e/landing.spec.ts`, and updated `CHANGELOG.md`.
+- **Why:** User requested removing the `Free models only` tag and adding a logo mark beside the `VeriSynth` wordmark.
+- **How:** Built an inline `24x24` `aria-hidden` SVG (`text-accent` document outline + `stroke-verified` checkmark badge on `fill-surface`) using existing `DESIGN_SYSTEM.md` color tokens with zero hard-coded hex values or external image assets.
+- **Verification:** Ran `npx --prefix src/frontend prettier --write src/frontend/components/AppShell.tsx src/frontend/lib/copy.ts tests/e2e/landing.spec.ts`, `npm --prefix src/frontend run typecheck` (`0` errors), `npm --prefix src/frontend run lint` (`No ESLint warnings or errors`), `npm --prefix src/frontend run build` (`6/6` static routes), `PW_SCREENSHOT_DIR=/home/laik/VeriSynth/src/frontend/test-results npm --prefix src/frontend run test:e2e` (`14 passed (16.0s)`), visually inspected `s1_landing_1280.png`, and ran `./scripts/check.sh`.
+- **Gotchas / Next:** Ask the user before running `git push origin main` (`280f081`, `acbf868`, and this header logo change).
+
 ## 2026-12-13 16:46 IST (+0530) — `unslop` Polish Pass across S1–S6 (`Button` `size="sm"` & `ThemeRow` alignment)
 - **Status:** done (committed locally; awaiting user confirmation to `git push origin main`)
 - **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `unslop`, `frontend-developer`, `frontend-security-coder`, `test-automator`, `code-review-excellence`, `gravitas`)
