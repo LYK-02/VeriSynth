@@ -4,7 +4,6 @@ export const COPY = {
   brand: {
     wordmark: "VeriSynth",
     tagline: "Interview synthesis you can verify",
-    freeModelsBadge: "Free models only",
     responsibleAiLink: "Responsible AI",
     repoLink: "GitHub",
     repoUrl: "https://github.com/LYK-02/VeriSynth",

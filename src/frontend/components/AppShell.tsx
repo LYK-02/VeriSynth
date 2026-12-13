@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
 import { COPY } from "@/lib/copy";
 import { ResponsibleAiModal } from "./ResponsibleAiModal";
 
@@ -38,18 +37,46 @@ export function AppShell({ children, headerAction, wide = false }: AppShellProps
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/"
-              className="rounded-button font-serif text-2xl font-bold tracking-tight text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-2.5 rounded-button font-serif text-2xl font-bold tracking-tight text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
-              {COPY.brand.wordmark}
-            </Link>
-            <span className="inline-flex items-center gap-1.5 rounded-button border border-verified/40 bg-verified-tint px-2.5 py-0.5 font-mono text-xs font-medium text-ink">
-              <ShieldCheck
-                className="h-4 w-4 shrink-0 text-verified"
-                strokeWidth={1.5}
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
                 aria-hidden="true"
-              />
-              {COPY.brand.freeModelsBadge}
-            </span>
+                className="h-6 w-6 shrink-0 text-accent"
+              >
+                <rect
+                  x="3"
+                  y="2.5"
+                  width="14"
+                  height="19"
+                  rx="2.5"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                />
+                <path
+                  d="M7 7.5h6M7 11.5h4"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx="17"
+                  cy="17"
+                  r="4.5"
+                  className="fill-surface stroke-verified"
+                  strokeWidth="1.75"
+                />
+                <path
+                  d="m15.2 17 1.2 1.2 2.4-2.4"
+                  className="stroke-verified"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>{COPY.brand.wordmark}</span>
+            </Link>
           </div>
 
           <div className="flex items-center gap-3">

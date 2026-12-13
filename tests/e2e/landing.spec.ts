@@ -13,9 +13,13 @@ test.describe("T-032 S1 Landing Page, Benchmark CTA, Responsible AI Modal & A11y
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
 
-    // Header: wordmark, Free models only badge, repo link
-    await expect(page.getByRole("link", { name: "VeriSynth" })).toBeVisible();
-    await expect(page.getByText("Free models only")).toBeVisible();
+    // Header: wordmark + logo mark, no "Free models only" tag, repo link
+    const brandLink = page.getByRole("link", { name: "VeriSynth" });
+    await expect(brandLink).toBeVisible();
+    await expect(brandLink.locator("svg")).toBeVisible();
+    await expect(
+      page.getByRole("banner").getByText("Free models only"),
+    ).toHaveCount(0);
     const headerRepoLink = page
       .getByRole("banner")
       .getByRole("link", { name: "GitHub" });
