@@ -2,6 +2,7 @@
 Format: date — change — files. Newest first.
 
 ## 2026-12-13
+- Polish (`unslop` pass on `S1`–`S6`): Added `size="sm"` (`gap-1 px-2 py-1.5 text-xs`) to `src/frontend/components/ui/Button.tsx` and applied it to `src/frontend/components/review/ThemeRow.tsx` so `Approve`, `Reject`, `Rename`, `Split`, and `Merge` sit on a single aligned row on `S4` desktop (`1280px`) without wrapping `Merge` alone (`14/14` Playwright E2E + Axe passing).
 - Fixed Vercel `next/font/google` build crash (`TypeError: Cannot read properties of null (reading '1')` in `@next/font/dist/google/loader.js` for `Source_Serif_4` on Next.js `15.5.29`) by switching `src/frontend/app/layout.tsx` to `next/font/local` with self-hosted `.woff2` variable fonts under `src/frontend/app/fonts/` (`14/14` Playwright E2E + Axe passing, clean cacheless `next build` passing).
 - Added root MIT `LICENSE` and recorded `D-005` (`Render free Docker Web Service` + Vercel Hobby frontend) in `docs/project-management/DECISIONS.md` ahead of live deployment (`T-026`, `T-035`).
 

@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-12-13 16:46 IST (+0530) — `unslop` Polish Pass across S1–S6 (`Button` `size="sm"` & `ThemeRow` alignment)
+- **Status:** done (committed locally; awaiting user confirmation to `git push origin main`)
+- **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `unslop`, `frontend-developer`, `frontend-security-coder`, `test-automator`, `code-review-excellence`, `gravitas`)
+- **What:** Audited `S1`–`S6` desktop screenshots (`1280px`) in `unslop` Polish mode (preserving `DESIGN_SYSTEM.md` tokens/fonts/radii), added `size="sm"` (`gap-1 px-2 py-1.5 text-xs`) to `src/frontend/components/ui/Button.tsx`, applied `size="sm"` to the 5 action buttons (`Approve`, `Reject`, `Rename`, `Split`, `Merge`) in `src/frontend/components/review/ThemeRow.tsx`, and updated `CHANGELOG.md`.
+- **Why:** In `s4_review_1280.png`, the `Merge` button wrapped alone onto a second row below `Approve`/`Reject`/`Rename`/`Split`, and `Button.tsx`'s base `px-4` overrode `px-2` in Tailwind CSS cascade order.
+- **How:** Extracted `SIZE_CLASSES` (`md` vs `sm`) in `Button.tsx` so `px-2` applies cleanly without Tailwind class collisions while keeping `min-h-[40px]` and `16px` icons, aligning all 5 action buttons on one row on `1280px` desktop.
+- **Verification:** Ran `npx --prefix src/frontend prettier --check src/frontend/components/ui/Button.tsx src/frontend/components/review/ThemeRow.tsx` (pass), `npm --prefix src/frontend run typecheck` (`0` errors), `npm --prefix src/frontend run lint` (`No ESLint warnings or errors`), `npm --prefix src/frontend run build` (`6/6` static routes), `PW_SCREENSHOT_DIR=/home/laik/VeriSynth/src/frontend/test-results npm --prefix src/frontend run test:e2e` (`14 passed (16.2s)`), visually inspected `s4_review_1280.png` (all 5 buttons on one row), and ran `./scripts/check.sh`.
+- **Gotchas / Next:** Ask the user before running `git push origin main` (includes `LICENSE`, `D-005`, `next/font/local` Vercel fix, and this `Button`/`ThemeRow` polish).
+
 ## 2026-12-13 16:33 IST (+0530) — Fix Vercel `next/font/google` build crash via `next/font/local`
 - **Status:** done (committed locally; awaiting user confirmation to `git push origin main` for Vercel redeploy)
 - **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `debugger`, `frontend-developer`, `test-automator`, `code-review-excellence`, `gravitas`)
