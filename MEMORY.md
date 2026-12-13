@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-12-13 16:12 IST (+0530) — Add MIT LICENSE and record D-005 backend host decision
+- **Status:** in-progress (`T-026` awaiting human Render + Vercel dashboard deploy and `git push` confirmation)
+- **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `gravitas`, `code-review-excellence`)
+- **What:** Added root MIT `LICENSE`, moved `D-005` to Decided (`Render free Docker Web Service` + Vercel Hobby frontend) in `docs/project-management/DECISIONS.md`, and updated `CHANGELOG.md`.
+- **Why:** Fulfill `DEPLOYMENT.md` / `HUMAN_CHECKLIST.md` open-source license and `D-005` host decision prerequisites before the user deploys to Render and Vercel.
+- **How:** Confirmed `docker`, `vercel`, and `render` CLIs are not installed locally, gathered user choices (`Render` + `MIT` + manual browser steps), wrote standard MIT `LICENSE`, recorded `D-005` in `DECISIONS.md`, and ran `./scripts/check.sh`.
+- **Verification:** Ran `./scripts/check.sh` after editing `LICENSE` and `DECISIONS.md` (secret hygiene repo+history clean, `FIXTURES OK`, `ruff` clean, `black --check` clean on `55` files, `71 passed` pytest in `7.19s`).
+- **Gotchas / Next:** Ask the user before running `git push` to `origin/main`, then follow the Render + Vercel dashboard steps and incognito `A1`–`A16` smoke test to mark `T-026` `☑`.
+
 ## 2026-12-01 21:51 IST (+0530) — Pre-submission check, pending task triage & checklist commit
 - **Status:** blocked (awaiting human/external steps `T-001`, `T-003`, `T-026` deploy, `T-030` stopwatch, `T-033` `/usage`+PNG, `T-034`, `T-035`, `git push`)
 - **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `gravitas`, `security-auditor`, `test-automator`, `code-review-excellence`)
