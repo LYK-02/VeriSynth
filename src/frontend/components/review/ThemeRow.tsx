@@ -214,10 +214,10 @@ export function ThemeRow({
         >
           <Button
             variant="approve-outline"
+            size="sm"
             disabled={busy || isApproved}
             onClick={onApprove}
             aria-label={`Approve ${theme.title}`}
-            className="gap-1.5 px-2.5 text-xs"
           >
             <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             <span>{COPY.review.approveAction}</span>
@@ -225,10 +225,10 @@ export function ThemeRow({
 
           <Button
             variant="danger-outline"
+            size="sm"
             disabled={busy}
             onClick={onOpenReject}
             aria-label={`Reject ${theme.title}`}
-            className="gap-1.5 px-2.5 text-xs"
           >
             <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             <span>{COPY.review.rejectAction}</span>
@@ -236,10 +236,10 @@ export function ThemeRow({
 
           <Button
             variant="secondary"
+            size="sm"
             disabled={busy}
             onClick={() => setRenaming(true)}
             aria-label={`Rename ${theme.title}`}
-            className="gap-1.5 px-2.5 text-xs"
           >
             <Pencil className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             <span>{COPY.review.renameAction}</span>
@@ -247,13 +247,13 @@ export function ThemeRow({
 
           <Button
             variant="secondary"
+            size="sm"
             disabled={busy || theme.claims.length < 2}
             onClick={onOpenSplit}
             aria-label={`Split ${theme.title}`}
             title={
               theme.claims.length < 2 ? "Requires at least 2 verified claims to split" : undefined
             }
-            className="gap-1.5 px-2.5 text-xs"
           >
             <Split className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             <span>{COPY.review.splitAction}</span>
@@ -262,10 +262,10 @@ export function ThemeRow({
           {!mergeMode ? (
             <Button
               variant="secondary"
+              size="sm"
               disabled={busy}
               onClick={onToggleMergeSelect}
               aria-label={`Merge ${theme.title} with another theme`}
-              className="gap-1.5 px-2.5 text-xs"
             >
               <GitMerge className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               <span>{COPY.review.mergeAction}</span>
