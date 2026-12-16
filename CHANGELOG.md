@@ -1,6 +1,9 @@
 # CHANGELOG
 Format: date — change — files. Newest first.
 
+## 2026-12-16
+- Presentation plan: Added detailed presentation brief & slide-by-slide storyboard in `docs/delivery/PRESENTATION_PLAN.md` covering what VeriSynth builds, why, target personas, problems solved, Paper Trail UI (`S1`–`S7`), real engineering challenges & solutions, and an 11-slide deck + live demo cue sheet.
+
 ## 2026-12-13
 - Favicon: Added `src/frontend/app/icon.svg` matching the Paper Trail document-and-check logo mark (`7/7` static routes built, `14/14` Playwright E2E + Axe passing).
 - Header branding update: Removed the `Free models only` badge from `src/frontend/components/AppShell.tsx` (`COPY.brand.freeModelsBadge` removed from `src/frontend/lib/copy.ts`), added a flat Paper Trail document-and-check SVG logo mark beside the `VeriSynth` wordmark, and updated `tests/e2e/landing.spec.ts` (`14/14` Playwright E2E + Axe passing).

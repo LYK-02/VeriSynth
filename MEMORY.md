@@ -27,6 +27,15 @@ Newest entries first. Update this file **after every task** before asking to pus
 
 ---
 
+## 2026-12-16 15:45 IST (+0530) — Add Detailed Presentation Plan (`docs/delivery/PRESENTATION_PLAN.md`)
+- **Status:** done
+- **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `gravitas`, `code-review-excellence`)
+- **What:** Created `docs/delivery/PRESENTATION_PLAN.md` and updated `CHANGELOG.md` and `MEMORY.md`.
+- **Why:** User requested a detailed Markdown document covering what VeriSynth builds, why it was built, who it is for, the problems it solves, the UI, and the real problems faced and solved, structured for planning a presentation.
+- **How:** Synthesized verified facts directly from `README.md`, `MEMORY.md`, `CHANGELOG.md`, `PRD.md`, `SCOPE.md`, `USER_PERSONAS.md`, `FEATURE_WHY_WHAT_HOW.md`, `DESIGN_SYSTEM.md`, `UI_UX_SPECIFICATION.md`, `VALIDATION_RULES.md`, `SYSTEM_ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `API_SPECIFICATION.md`, `DECISIONS.md`, `KNOWN_ISSUES.md`, `src/frontend/components/AppShell.tsx`, `src/frontend/app/page.tsx`, `src/frontend/lib/copy.ts`, and `docs/delivery/` into an 11-slide storyboard + live demo cue sheet without inventing unmeasured metrics.
+- **Verification:** Ran `./scripts/check.sh` after final edits: first run hit a pre-existing timing race in `tests/backend/test_api.py::test_review_gate_merge_split_rename_undo_lock_brief_audit_usage_and_delete` (`70 passed, 1 failed`, `DELETE /interviews/{id}` ran before the worker thread flipped `runs.state` away from `created`); re-ran `./scripts/check.sh` (`secret hygiene` clean, `FIXTURES OK`, `ruff` clean, `black --check` clean on `55` files, `71 passed` in `5.15s`).
+- **Gotchas / Next:** Noted the pre-existing intermittent `POST /start` vs `DELETE /interviews/{id}` thread-startup race in `src/backend/api/runs.py` / `tests/backend/test_api.py` (untouched in this docs-only change). `T-001` console model IDs, `T-026` live Render/Vercel deploy, `T-030` stopwatch trials, `T-033` 3-run `/usage` + PNG export, `T-034` video, and `T-035` Devpost submission remain open human steps (`docs/delivery/HUMAN_CHECKLIST.md`); ask user before `git push`.
+
 ## 2026-12-13 16:53 IST (+0530) — Add `icon.svg` favicon
 - **Status:** done (committed locally; awaiting user confirmation to `git push origin main`)
 - **Who / Tool:** Antigravity coding agent (Gemini 4 Hydrogen; `frontend-developer`, `test-automator`, `code-review-excellence`, `gravitas`)
