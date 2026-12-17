@@ -92,7 +92,7 @@ Designed to prove correctness, anti-bias, and failure modes in one click:
 
 ### Verified Quality Baseline (Local Run State)
 
-- **Backend suite (`./scripts/check.sh`):** `71/71` pytest tests passing (ingest, scrub, router/failover, extract, verify including planted fake quote rejection, cluster, resumable runner, brief re-verification, audio transcription, time-report, and all 18 API endpoints), `ruff` clean, `black` clean, fixture validator `FIXTURES OK`, and repo + git-history secret scan clean.
+- **Backend suite (`./scripts/check.sh`):** `78/78` pytest tests passing (ingest, scrub, router/failover, `429` burst recovery, unpaired `MODEL_*` validation, extract, verify including planted fake quote rejection, cluster, resumable runner, brief re-verification, audio transcription incl. Whisper-only config, time-report, and all 18 API endpoints incl. `>20`-event provider persistence and `/retry` cooldown reset), `ruff` clean, `black` clean, fixture validator `FIXTURES OK`, and repo + git-history secret scan clean.
 - **Frontend suite:** `0` TypeScript errors, `0` ESLint warnings/errors, `7/7` static routes built (`104–135 kB` First Load JS, well within `200 kB` budget), `14/14` Playwright E2E tests passing across `1280px` desktop, `768px` tablet, and `375px` mobile with **`0` Axe WCAG 2.1 AA violations** and zero horizontal overflow.
 
 ---
@@ -183,7 +183,7 @@ Every challenge below was encountered during implementation, E2E/Axe auditing, o
 
 ## 8. Slide-by-Slide Presentation Blueprint (11 Slides · ~3–5 Minutes)
 
-> **Presenter Tip:** Never quote unmeasured savings or live numbers not yet run. Mention `25.53 s` local `extract + cluster` baseline (`nvidia/nemotron-3.5-lightning-30b-a3b`), `71/71` backend tests, and `14/14` Playwright E2E + Axe tests as verified facts — and explicitly note if `T-030` stopwatch trials are pending or filled in before presentation day.
+> **Presenter Tip:** Never quote unmeasured savings or live numbers not yet run. Mention `25.53 s` local `extract + cluster` baseline (`nvidia/nemotron-3.5-lightning-30b-a3b`), `78/78` backend tests, `14/14` Playwright E2E + Axe tests, and the rendered `out/demo.mp4` (`2:31`, `10.34 MB`) as verified facts — and explicitly note if `T-030` stopwatch trials are pending or filled in before presentation day.
 
 | Slide | Title | Visual / Asset to Show | Key Talking Points (On Slide + Spoken) | Est. Time |
 |---|---|---|---|---|
@@ -197,7 +197,7 @@ Every challenge below was encountered during implementation, E2E/Axe auditing, o
 | **8** | **UI Showcase: Decision Brief & Audit Log (`S5`–`S6`)** | `s5_brief_1280.png`, `s6_audit_1280.png` | Re-verified narrative (with deterministic template fallback), rejected-themes appendix, *"How this was verified"* note, `.md`/`.json`/Print exports, append-only Audit Log + CSV export, and 24-hour TTL / `Delete this run`. | 20 s |
 | **9** | **Problems We Faced & How We Solved Them (Backend & AI)** | Code/metric callouts (`D-015`, `T-024`) | 1) **Nemotron hidden-thinking 43s timeouts & HTTP 410 retired model** → audited `/v1/models`, switched to `nemotron-3.5-lightning-30b-a3b`, set `enable_thinking=false`, 4-worker parallel extraction (`25.53 s` local `extract + cluster`, `12/12` OK). 2) **LLM quote/stat drift in prose** → `verify_brief_section` + single-section regen + template fallback. | 35 s |
 | **10** | **Problems We Faced & How We Solved Them (Frontend & Ops)** | Axe `0 violations` + `next/font/local` fix | 3) **Vercel `next/font/google` build crash** → self-hosted `next/font/local` `.woff2`. 4) **WCAG AA green badge contrast fail (`4.39:1`)** → `--ink` text + colored icon (`>14:1`). 5) **S4 button wrapping, optimistic conflicts & copy drift** → `Button` `size="sm"`, `expected_version` + `Idempotency-Key`, pre-release audit sync. | 25 s |
-| **11** | **Proof, Honest Limits & Next Steps** | Verification scorecard + `HUMAN_CHECKLIST.md` status | **Verified:** `71/71` pytest, `14/14` Playwright E2E + Axe, 12-interview benchmark parity with `expected_counts.json`. **Honest limits:** English-only, heuristic regex PII scrub, no audio diarization (`K1`–`K12`). **Final steps before submission:** `T-001` console IDs, `T-026` live Render/Vercel smoke test, `T-030` 2-person stopwatch trial, `T-034` demo video. | 20 s |
+| **11** | **Proof, Honest Limits & Next Steps** | Verification scorecard + `HUMAN_CHECKLIST.md` status | **Verified:** `78/78` pytest, `14/14` Playwright E2E + Axe, 12-interview benchmark parity with `expected_counts.json`, Vercel frontend live (`https://veri-synth-rolr.vercel.app/`), local demo video rendered (`out/demo.mp4`, `2:31`). **Honest limits:** English-only, heuristic regex PII scrub, no audio diarization (`K1`–`K12`). **Final steps before submission:** `T-001` console IDs, backend redeploy + live smoke test, `T-030` 2-person stopwatch trial, YouTube/Vimeo upload (`T-034`), Devpost submit (`T-035`). | 20 s |
 
 ---
 
