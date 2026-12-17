@@ -36,7 +36,8 @@ export function createIdempotencyKey(): string {
 }
 
 export function getApiBase(): string {
-  return (process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8000").replace(/\/+$/, "");
+  const raw = (process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8000").trim();
+  return raw.replace(/^['"]+|['"]+$/g, "").replace(/\/+$/, "");
 }
 
 export class ApiClientError extends Error {

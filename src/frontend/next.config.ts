@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 function buildCspHeader(): string {
-  const configuredApiBase = process.env.NEXT_PUBLIC_API_BASE?.trim();
+  const configuredApiBase = process.env.NEXT_PUBLIC_API_BASE?.trim().replace(/^['"]+|['"]+$/g, "");
   let connectOrigins = "'self' http://localhost:8000 http://127.0.0.1:8000";
   if (configuredApiBase) {
     try {

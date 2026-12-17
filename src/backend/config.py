@@ -54,7 +54,10 @@ class Settings:
             "gemini": bool(
                 self.gemini_api_key and (self.model_extract_primary or self.model_cluster_primary)
             ),
-            "groq": bool(self.groq_api_key and self.model_extract_fallback_groq),
+            "groq": bool(
+                self.groq_api_key
+                and (self.model_extract_fallback_groq or self.model_transcribe_groq)
+            ),
             "nvidia": bool(self.nvidia_api_key and self.model_nvidia),
             "openrouter": bool(self.openrouter_api_key and self.model_fallback_openrouter),
             "ollama": bool(self.ollama_base_url and self.model_fallback_ollama),
@@ -92,8 +95,19 @@ class Settings:
         return [hint for cred, model, hint in checks if cred and not model]
 
     def has_any_llm_provider(self) -> bool:
-        """Return True iff at least one runnable LLM provider (credential + model) is configured."""
-        return any(self.provider_health_flags().values())
+        """Return True iff at least one runnable LLM chat provider (key + model) is configured."""
+        return any(
+            (
+                bool(
+                    self.gemini_api_key
+                    and (self.model_extract_primary or self.model_cluster_primary)
+                ),
+                bool(self.groq_api_key and self.model_extract_fallback_groq),
+                bool(self.nvidia_api_key and self.model_nvidia),
+                bool(self.openrouter_api_key and self.model_fallback_openrouter),
+                bool(self.ollama_base_url and self.model_fallback_ollama),
+            )
+        )
 
 
 def _clean_env(raw: str | None) -> str:

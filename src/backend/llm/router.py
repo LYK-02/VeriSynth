@@ -545,6 +545,15 @@ class ProviderRouter:
     def transcribe(self, audio_path: str | Path, *, timeout_s: float = 60.0) -> str:
         """Transcribe audio using configured Groq Whisper provider."""
         groq = next((p for p in self._providers if isinstance(p, GroqProvider)), None)
+        if groq is None and self._settings.groq_api_key and self._settings.model_transcribe_groq:
+            groq = GroqProvider(
+                api_key=self._settings.groq_api_key,
+                model=self._settings.model_extract_fallback_groq,
+                transcribe_model=self._settings.model_transcribe_groq,
+                tpm_limit=self._settings.groq_tpm_limit,
+                clock_fn=self._clock,
+                sleep_fn=self._sleep,
+            )
         if groq is None or self._is_cooling(groq.name):
             raise ProviderUnavailableError("Transcription provider unavailable.")
 

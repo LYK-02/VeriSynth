@@ -162,6 +162,7 @@ function ProcessingContent() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const redirectTriggered = useRef(false);
+  const retryHoldUntilRef = useRef(0);
 
   // Sync optional ?t=<token> query param to sessionStorage and strip URL token per APP_FLOW.md
   useEffect(() => {
@@ -195,6 +196,12 @@ function ProcessingContent() {
     ([, authToken]: [string, string]) => getRunStatus(runId, authToken),
     {
       refreshInterval: (latest) => {
+        if (latest && latest.state !== "failed_retryable") {
+          retryHoldUntilRef.current = 0;
+        }
+        if (latest?.state === "failed_retryable" && Date.now() < retryHoldUntilRef.current) {
+          return pollIntervalMs;
+        }
         if (
           latest &&
           (isTerminalReviewReady(latest.state) ||
@@ -233,10 +240,12 @@ function ProcessingContent() {
     if (!token) return;
     setRetrying(true);
     setActionError(null);
+    retryHoldUntilRef.current = Date.now() + 8000;
     try {
       await retryRun(runId, token);
       await mutate();
     } catch (err) {
+      retryHoldUntilRef.current = 0;
       setActionError(err instanceof ApiClientError ? err.message : "Could not retry stage.");
     } finally {
       setRetrying(false);
