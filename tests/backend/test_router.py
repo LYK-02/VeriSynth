@@ -501,3 +501,119 @@ def test_nvidia_nemotron_3_disables_hidden_thinking_only_for_nemotron_3(db_conn)
     router2.complete_json("extract", "sys", "usr", ExtractClaimsResponse)
     sent_other = json.loads(nv_route.calls[1].request.content)
     assert "chat_template_kwargs" not in sent_other
+
+
+def test_key_without_model_is_unhealthy_and_quotes_stripped(db_conn) -> None:
+    secret_key = "nvapi-" + "onlykey00000000000000"
+    with pytest.raises(ConfigError) as exc:
+        load_settings({"NVIDIA_API_KEY": secret_key})
+    assert exc.value.code == "PROVIDER_UNAVAILABLE"
+    assert "MODEL_NVIDIA" in exc.value.message
+    assert secret_key not in exc.value.message
+
+    unpaired = load_settings(
+        {"NVIDIA_API_KEY": secret_key},
+        require_provider=False,
+    )
+    assert unpaired.provider_health_flags()["nvidia"] is False
+    assert build_providers(unpaired) == []
+
+    quoted = load_settings(
+        {
+            "NVIDIA_API_KEY": f'"{secret_key}"',
+            "MODEL_NVIDIA": "'nvidia/nemotron-test'",
+        }
+    )
+    assert quoted.nvidia_api_key == secret_key
+    assert quoted.model_nvidia == "nvidia/nemotron-test"
+    assert quoted.provider_health_flags()["nvidia"] is True
+
+    empty_router = ProviderRouter(unpaired, conn=db_conn, run_id="run-router-1")
+    with pytest.raises(ProviderUnavailableError) as router_exc:
+        empty_router.complete_json("extract", "sys", "usr", ExtractClaimsResponse)
+    assert "MODEL_NVIDIA" in router_exc.value.message
+    assert secret_key not in router_exc.value.message
+    events = repositories.list_run_events(db_conn, "run-router-1")
+    assert any("no runnable llm providers" in ev["message"].lower() for ev in events)
+
+
+@respx.mock
+def test_single_provider_429_recovers_after_short_cooldown_and_retries(db_conn) -> None:
+    sleeps: list[float] = []
+    settings = load_settings(
+        {
+            "GEMINI_API_KEY": "test-gemini-key",
+            "MODEL_EXTRACT_PRIMARY": "gemini-2.5-flash",
+        }
+    )
+    gem_route = respx.post(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+    ).mock(
+        side_effect=[
+            httpx.Response(429),
+            httpx.Response(
+                200,
+                json={
+                    "candidates": [
+                        {
+                            "content": {
+                                "parts": [
+                                    {"thought": True, "text": "internal thought before json"},
+                                    {"text": _valid_claims_payload()},
+                                ]
+                            }
+                        }
+                    ],
+                    "usageMetadata": {"promptTokenCount": 40, "candidatesTokenCount": 20},
+                },
+            ),
+        ]
+    )
+    router = ProviderRouter(
+        settings,
+        conn=db_conn,
+        run_id="run-router-1",
+        sleep_fn=lambda s: sleeps.append(s),
+    )
+    parsed, meta = router.complete_json("extract", "sys", "usr", ExtractClaimsResponse)
+    assert gem_route.call_count == 2
+    assert sleeps == [8.0]
+    assert meta.provider == "gemini"
+    assert meta.switched_from == ()
+    assert len(parsed.claims) == 1
+
+
+@respx.mock
+def test_http_404_cools_broken_provider_and_logs_model_hint(db_conn) -> None:
+    settings = load_settings(
+        {
+            "NVIDIA_API_KEY": "test-nvidia-key",
+            "MODEL_NVIDIA": "nvidia/retired-model",
+            "OPENROUTER_API_KEY": "test-openrouter-key",
+            "MODEL_FALLBACK_OPENROUTER": "meta/llama-free:free",
+        }
+    )
+    nv_route = respx.post("https://integrate.api.nvidia.com/v1/chat/completions").mock(
+        return_value=httpx.Response(404)
+    )
+    or_route = respx.post("https://openrouter.ai/api/v1/chat/completions").mock(
+        return_value=httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": _valid_claims_payload()}}]},
+        )
+    )
+    router = ProviderRouter(settings, conn=db_conn, run_id="run-router-1")
+    _, meta1 = router.complete_json("extract", "sys", "usr", ExtractClaimsResponse)
+    _, meta2 = router.complete_json("extract", "sys", "usr", ExtractClaimsResponse)
+    assert meta1.provider == "openrouter"
+    assert meta2.provider == "openrouter"
+    assert nv_route.call_count == 1
+    assert or_route.call_count == 2
+    events = repositories.list_run_events(db_conn, "run-router-1")
+    assert any("HTTP 404" in ev["message"] and "MODEL_*" in ev["message"] for ev in events)
+
+
+def test_parse_and_validate_json_strips_leading_prose_without_fences() -> None:
+    raw = "Sure, here is the verified JSON output:\n" + _valid_claims_payload() + "\nEnd."
+    parsed = parse_and_validate_json(raw, ExtractClaimsResponse)
+    assert len(parsed.claims) == 1

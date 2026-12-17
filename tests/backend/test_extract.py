@@ -11,8 +11,8 @@ import pytest
 from src.backend.config import Settings
 from src.backend.db import repositories
 from src.backend.db.connection import get_connection, init_db
-from src.backend.llm.base import MockProvider
-from src.backend.llm.router import ProviderRouter
+from src.backend.llm.base import MockProvider, ProviderRateLimitError
+from src.backend.llm.router import ProviderRouter, clear_cooldowns
 from src.backend.pipeline.extract import run_extract_stage
 from src.backend.pipeline.ingest import ingest_interview
 
@@ -347,4 +347,106 @@ def test_extract_parallel_workers_synchronize_sqlite_usage_and_claims(tmp_path: 
         events = repositories.list_run_events(conn, "run-par", limit=20)
         assert len(events) == 6
     finally:
+        conn.close()
+
+
+def test_extract_parallel_429_burst_recovers_without_failing_run(tmp_path: Path) -> None:
+    clear_cooldowns()
+    db_file = tmp_path / "burst_extract.db"
+    init_db(db_file)
+    conn = get_connection(db_file)
+    try:
+        repositories.create_run(
+            conn,
+            run_id="run-burst",
+            token_hash=repositories.hash_token("tok-burst"),
+            hypotheses=[("hyp-1", "Users lose hours matching PDFs manually.")],
+            consent_at="2026-12-01T00:00:00+00:00",
+        )
+        quote_text = "Matching vendor PDFs against ERP purchase orders takes five hours every week."
+        for idx in range(1, 7):
+            pid = f"P{idx:02d}"
+            ing = ingest_interview(
+                participant_id=pid,
+                source_type="paste",
+                pasted_text=f"Interviewer: Describe workflow?\nParticipant: {quote_text} "
+                + ("context " * 155),
+                original_name=f"{pid}.txt",
+            )
+            iid = f"int-{pid}"
+            repositories.add_interview(
+                conn,
+                interview_id=iid,
+                run_id="run-burst",
+                participant_id=pid,
+                source_type="paste",
+                original_name=f"{pid}.txt",
+                scrubbed_text=ing.scrubbed_text,
+                word_count=ing.word_count,
+                status=ing.status,
+            )
+            repositories.add_turns(
+                conn,
+                iid,
+                [
+                    {
+                        "id": str(uuid.uuid4()),
+                        "idx": t.idx,
+                        "speaker": t.speaker,
+                        "text": t.text,
+                        "start_char": t.start_char,
+                        "end_char": t.end_char,
+                    }
+                    for t in ing.turns
+                ],
+            )
+
+        lock = threading.Lock()
+        call_num = 0
+        sleeps: list[float] = []
+
+        def _burst_handler(_stage: str, _system: str, user: str) -> str:
+            nonlocal call_num
+            with lock:
+                call_num += 1
+                current = call_num
+            if current <= 2:
+                raise ProviderRateLimitError("gemini", 2.0)
+            pid = user.split("participant_id=", 1)[1].split(">>>", 1)[0]
+            return json.dumps(
+                {
+                    "claims": [
+                        {
+                            "participant_id": pid,
+                            "claim_type": "pain",
+                            "summary": f"Manual matching pain {pid}",
+                            "quote": quote_text,
+                            "hypothesis_ref": "h1",
+                            "stance": "supports",
+                        }
+                    ]
+                }
+            )
+
+        def _record_sleep(dt: float) -> None:
+            with lock:
+                sleeps.append(dt)
+
+        mock = MockProvider(name="gemini", handler=_burst_handler)
+        router = ProviderRouter(
+            Settings(gemini_api_key="test-key", model_extract_primary="gemini-test"),
+            providers=[mock],
+            conn=conn,
+            run_id="run-burst",
+            sleep_fn=_record_sleep,
+        )
+        res = run_extract_stage(conn, router, "run-burst", max_workers=4)
+
+        assert res.chunks_processed == 6
+        assert res.failed_chunks == 0
+        assert res.claims_inserted == 6
+        assert sleeps
+        assert all(0.0 < s <= 2.0 for s in sleeps)
+    finally:
+        clear_cooldowns()
         conn.close()

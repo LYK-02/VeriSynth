@@ -9,13 +9,15 @@ from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import httpx
 import pytest
+import respx
 from fastapi.testclient import TestClient
 from src.backend.config import ConfigError, Settings, load_settings
 from src.backend.db import repositories
 from src.backend.db.connection import get_connection, init_db
 from src.backend.llm.base import MockProvider, ProviderUnavailableError
-from src.backend.llm.router import ProviderRouter
+from src.backend.llm.router import ProviderRouter, clear_cooldowns
 from src.backend.main import create_app
 from src.backend.security.ratelimit import SlidingWindowRateLimiter
 
@@ -809,3 +811,81 @@ def test_retry_endpoint_demo_benchmark_and_rate_limiting(tmp_path: Path):
         res = disabled_client.post("/api/demo/benchmark")
         assert res.status_code == 403
         assert res.json()["error"]["code"] == "DEMO_DISABLED"
+
+
+@respx.mock
+def test_status_preserves_provider_beyond_20_events_and_retry_clears_cooldowns(tmp_path: Path):
+    clear_cooldowns()
+    settings = Settings(
+        nvidia_api_key="nvapi-dummy-key",
+        model_nvidia="nvidia/nemotron-test",
+        database_url=str(tmp_path / "e2e_retry.db"),
+    )
+    should_fail = [True]
+
+    def _nv_handler(request: httpx.Request) -> httpx.Response:
+        if should_fail[0]:
+            return httpx.Response(401)
+        payload = json.loads(request.content)
+        user_msg = payload["messages"][1]["content"]
+        if "<<<BEGIN_TRANSCRIPT_DATA participant_id=" in user_msg:
+            pid = user_msg.split("participant_id=", 1)[1].split(">>>", 1)[0]
+            if pid == "P01":
+                content = json.dumps(
+                    {
+                        "claims": [
+                            {
+                                "participant_id": "P01",
+                                "claim_type": "pain",
+                                "summary": "Manual PDF matching",
+                                "quote": BENCHMARK_P01_QUOTE,
+                            }
+                        ]
+                    }
+                )
+            else:
+                content = json.dumps({"claims": []})
+        else:
+            claims = json.loads(
+                user_msg.split("<<<BEGIN_VERIFIED_CLAIMS>>>\n", 1)[1].split(
+                    "\n<<<END_VERIFIED_CLAIMS>>>", 1
+                )[0]
+            )
+            content = json.dumps(
+                {
+                    "themes": [
+                        {
+                            "title": "Invoice matching overhead",
+                            "description": "Participants manually reconcile supplier PDFs.",
+                            "claim_ids": [c["claim_id"] for c in claims],
+                        }
+                    ]
+                }
+            )
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    respx.post("https://integrate.api.nvidia.com/v1/chat/completions").mock(side_effect=_nv_handler)
+
+    try:
+        app = create_app(settings=settings, fixtures_dir=FIXTURES_DIR, demo_enabled=True)
+        with TestClient(app) as client:
+            bench = client.post("/api/demo/benchmark")
+            assert bench.status_code == 201
+            run_id = bench.json()["run_id"]
+            headers = {"X-Run-Token": bench.json()["token"]}
+
+            failed = _wait_until_state(client, run_id, headers, {"failed_retryable"})
+            assert failed["failed_stage"] == "extract"
+            assert failed["error_code"] == "PROVIDER_UNAVAILABLE"
+            assert failed["provider"] == "nvidia"
+            assert any("HTTP 401" in ev["message"] for ev in failed["events"])
+
+            should_fail[0] = False
+            retried = client.post(f"/api/runs/{run_id}/retry", headers=headers)
+            assert retried.status_code == 202
+            done = _wait_until_state(client, run_id, headers, {"awaiting_review"})
+            assert done["state"] == "awaiting_review"
+            assert done["provider"] == "nvidia"
+            assert done["counts"]["verified_claims"] == 1
+    finally:
+        clear_cooldowns()
