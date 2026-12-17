@@ -9,7 +9,7 @@ Hackathon: HETIC AI Agents for Founders Challenge 2026 — official deadline **D
 |---|---|
 | English project page | write from `README.md` + `PRD.md` |
 | Demo video ≤ 3 min, YouTube/Vimeo, complete run **including the human checkpoint** | script below |
-| Free way for judges to test | deployed link + "Try the benchmark" (no login) |
+| Free way for judges to test | Live app (<https://veri-synth-rolr.vercel.app/>) + "Try the 12-interview benchmark" (no login) |
 | Public repo with install instructions | GitHub; README + `ENVIRONMENT.md` |
 | Architecture diagram | export Mermaid in `SYSTEM_ARCHITECTURE.md` to image |
 | **AI Disclosure Statement**: every model/provider/tool, role, plan (free/open-weight), tokens/calls per run | table below + `/usage` output |
@@ -26,7 +26,7 @@ Hackathon: HETIC AI Agents for Founders Challenge 2026 — official deadline **D
 0:55 **Review Gate** (75 s): open a theme "4/12", show highlighted quotes; **reject a polite hypothetical**; merge two duplicates; see a weak-signal badge; hypothesis verdict "Contradicted".
 2:10 Lock → brief → audit log (25 s).
 2:35 Time saved (measured numbers) + free-model note (10 s).
-Rules: no keys on screen; zoom UI to 125%; captions on; show the deployed URL.
+Rules: no keys on screen; zoom UI to 125%; captions on; show `https://veri-synth-rolr.vercel.app/`. Local render ready at `out/demo.mp4` (`2:31`, `10.34 MB`).
 
 ## Human Judgment section (draft)
 The agent extracts, verifies and groups evidence. The founder decides which themes are real, which are noise, how to merge/split, and whether their hypotheses survive. The agent cannot produce the brief until every theme is decided. Rejected themes and every edit are logged. Why: AI should speed up reading, not replace the judgment about what customers meant.
@@ -46,4 +46,4 @@ The agent extracts, verifies and groups evidence. The founder decides which them
 Data: synthetic benchmark; user uploads deleted ≤ 24 h. Privacy: local scrub, consent, provider caveats. Limits/bias/failures: `KNOWN_ISSUES.md` K1–K12. Failure modes seen in testing: record real ones from `BUG_TRACKING.md`.
 
 ## Final submission checklist (Dec 17)
-- [ ] Video public + plays logged-out · [ ] repo public, README tested on a clean machine · [ ] deployed link works in private window · [ ] all Devpost sections pasted · [ ] team members added on Devpost · [ ] screenshots of submission confirmation · [ ] keep app up until Jan 8, 2027.
+- [ ] Video public + plays logged-out · [ ] repo public (`https://github.com/LYK-02/VeriSynth`), README tested on a clean machine · [ ] deployed link (`https://veri-synth-rolr.vercel.app/`) works in private window · [ ] all Devpost sections pasted · [ ] team members added on Devpost · [ ] screenshots of submission confirmation · [ ] keep app up until Jan 8, 2027.

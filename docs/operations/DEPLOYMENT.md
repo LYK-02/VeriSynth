@@ -5,12 +5,12 @@ Related: `../development/ENVIRONMENT.md`, `PRODUCTION_READINESS.md`, `BACKUP_REC
 ## Targets
 | Part | Host | Notes |
 |---|---|---|
-| Frontend | Vercel free (Next.js) | env `NEXT_PUBLIC_API_BASE` |
-| Backend | Hugging Face Space (Docker) **or** Render free web service (decide D-005 by Dec 9) | verify RAM, cold start, sleep policy, outbound HTTPS, secret storage before choosing |
+| Frontend | Vercel free (Next.js) — live at `https://veri-synth-rolr.vercel.app/` | env `NEXT_PUBLIC_API_BASE` |
+| Backend | Hugging Face Space (Docker) **or** Render free web service (decide D-005 by Dec 9) | verify RAM, cold start, sleep policy, outbound HTTPS, secret storage before choosing (`ALLOWED_ORIGINS=https://veri-synth-rolr.vercel.app`) |
 | Repo | GitHub public | MIT or Apache-2.0 license; no secrets |
 
 ## Steps (target flow)
-1. Backend: `Dockerfile` (python slim, install requirements, run uvicorn on `$PORT`). Set secrets **and** their matching `MODEL_*` env vars in host settings (never in image; e.g., `NVIDIA_API_KEY` + `MODEL_NVIDIA`, or `GEMINI_API_KEY` + `MODEL_EXTRACT_PRIMARY` / `MODEL_CLUSTER_PRIMARY`). Set `ALLOWED_ORIGINS` to the frontend URL. Configuring multiple free-tier providers (`GEMINI_*`, `GROQ_*`, `NVIDIA_*`, `OPENROUTER_*`) is strongly recommended in case Render's shared outbound IP hits rate limits.
+1. Backend: `Dockerfile` (python slim, install requirements, run uvicorn on `$PORT`). Set secrets **and** their matching `MODEL_*` env vars in host settings (never in image; e.g., `NVIDIA_API_KEY` + `MODEL_NVIDIA`, or `GEMINI_API_KEY` + `MODEL_EXTRACT_PRIMARY` / `MODEL_CLUSTER_PRIMARY`). Set `ALLOWED_ORIGINS=https://veri-synth-rolr.vercel.app`. Configuring multiple free-tier providers (`GEMINI_*`, `GROQ_*`, `NVIDIA_*`, `OPENROUTER_*`) is strongly recommended in case Render's shared outbound IP hits rate limits.
 2. Frontend: connect repo to Vercel; set `NEXT_PUBLIC_API_BASE`.
 3. Smoke: `/api/health` → 200; run benchmark; check `/usage`.
 4. Keep-alive: if host sleeps, add a manual warm-up step before recording/judging windows (Dec 18–Jan 8: judges may test; consider an uptime ping that is allowed by host policy — verify before relying on it).

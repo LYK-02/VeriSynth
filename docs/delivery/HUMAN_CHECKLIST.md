@@ -56,13 +56,13 @@ All local coding, testing, security/acceptance checks, and written Devpost draft
   - Build context: repo root (`Dockerfile` runs non-root `appuser` and binds `$PORT`).
   - Health check path: `/api/health`.
   - Set secrets in host dashboard (**never** commit keys or bake `.env` into Docker):
-    - Provider keys + verified model IDs (`GEMINI_API_KEY`, `MODEL_EXTRACT_PRIMARY`, `MODEL_CLUSTER_PRIMARY`, `GROQ_API_KEY`, `MODEL_EXTRACT_FALLBACK_GROQ`, `MODEL_TRANSCRIBE_GROQ`, `NVIDIA_API_KEY`, `MODEL_NVIDIA`, `OPENROUTER_API_KEY`, `MODEL_FALLBACK_OPENROUTER`)
+    - Provider keys **and** matching verified model IDs (`GEMINI_API_KEY` + `MODEL_EXTRACT_PRIMARY`/`MODEL_CLUSTER_PRIMARY`, `GROQ_API_KEY` + `MODEL_EXTRACT_FALLBACK_GROQ`, `MODEL_TRANSCRIBE_GROQ`, `NVIDIA_API_KEY` + `MODEL_NVIDIA`, `OPENROUTER_API_KEY` + `MODEL_FALLBACK_OPENROUTER`)
     - `DATABASE_URL=/app/data/verisynth.db`
-    - `ALLOWED_ORIGINS=https://<your-vercel-domain>` (update right after Vercel gives you the final URL, then restart/redeploy backend)
-- [ ] **Deploy frontend (Vercel Hobby free tier):**
-  - Root Directory: `src/frontend` · Framework Preset: `Next.js`.
-  - Env var: `NEXT_PUBLIC_API_BASE=https://<your-backend-url>` (no trailing slash).
-- [ ] **Verify in a fresh incognito browser (no login) against [`ACCEPTANCE_CRITERIA.md`](../quality/ACCEPTANCE_CRITERIA.md) `A1`–`A16`:**
+    - `ALLOWED_ORIGINS=https://veri-synth-rolr.vercel.app` (restart/redeploy backend after changing CORS or `MODEL_*` vars)
+- [x] **Deploy frontend (Vercel Hobby free tier):**
+  - Root Directory: `src/frontend` · Framework Preset: `Next.js` · Live URL: <https://veri-synth-rolr.vercel.app/>.
+  - Ensure Vercel env var `NEXT_PUBLIC_API_BASE=https://<your-backend-url>` (no trailing slash) points to your live backend.
+- [ ] **Verify in a fresh incognito browser (no login) on <https://veri-synth-rolr.vercel.app/> against [`ACCEPTANCE_CRITERIA.md`](../quality/ACCEPTANCE_CRITERIA.md) `A1`–`A16`:**
   - [ ] `GET https://<your-backend-url>/api/health` returns `200` with boolean provider flags only (no keys).
   - [ ] Click **Try the 12-interview benchmark** on S1 → cold-start notice appears if > 5 s → reaches Review Gate (`A1`, `≤ 4 min`).
   - [ ] Confirm weak-signal badge (`< 30%`), `H2 Contradicted` (`polite_hypothetical` excluded), Approve/Reject/Merge/Split/Rename, 8 s Undo, Lock gate, `.md`/`.json` brief downloads, Audit CSV export, and **Delete this run**.
@@ -100,23 +100,14 @@ All local coding, testing, security/acceptance checks, and written Devpost draft
 ## Step 7 — `T-034` Record & Upload Demo Video (`≤ 3 min`)
 *(Follow the 2:45 script in [`DEMO_GUIDE.md`](DEMO_GUIDE.md).)*
 
-- [ ] Prep before recording:
-  - Zoom browser to `125%`, turn captions on, close/blur any terminal tabs or `.env` windows containing keys, and warm up the free backend host right before recording.
-- [ ] Record **≤ 3:00** walkthrough covering:
-  - `0:00–0:15` Problem framing (12 transcripts, chatbots miscounting/paraphrasing)
-  - `0:15–0:35` Public deployed URL + one-click **Try the 12-interview benchmark** (or custom upload)
-  - `0:35–0:55` S3 Processing (local PII scrub, deterministic verify, free-tier failover)
-  - `0:55–2:10` **S4 Review Gate** (open theme with highlighted verbatim quotes, **reject a polite hypothetical**, merge two themes, weak-signal badge `< 30%`, `H2 Contradicted`)
-  - `2:10–2:35` Lock → Decision Brief (`.md`/`.json`) → Audit Log
-  - `2:35–2:45` Measured Time-Saved summary + free-models-only note
-- [ ] Scrub every video frame for accidental secrets/tokens, upload publicly (or unlisted per Devpost rules) to YouTube/Vimeo, and verify playback in a **logged-out incognito browser**.
+- [ ] **`out/demo.mp4` (`2:31`, `10.34 MB`, 1080p + burned captions) is rendered and verified locally;** scrub/review frames for zero accidental secrets, upload publicly (or unlisted per Devpost rules) to YouTube/Vimeo, and verify playback in a **logged-out incognito browser**.
 - [ ] Mark `T-034` `☑` in [`TASK_TRACKER.md`](../../TASK_TRACKER.md).
 
 ---
 
 ## Step 8 — `T-035` Submit on Devpost (Target: Dec 17, 2026)
 - [ ] Complete [`docs/delivery/devpost/submission_checklist.md`](devpost/submission_checklist.md) and [`docs/operations/PRODUCTION_READINESS.md`](../operations/PRODUCTION_READINESS.md).
-- [ ] Paste finalized Devpost text from [`docs/delivery/devpost/`](devpost/) (`project_page.md`, `ai_disclosure.md`, `time_saved_report.md`, `human_judgment.md`, `responsible_ai.md`), upload the architecture PNG, and attach the public GitHub repo, Vercel live link, and YouTube/Vimeo video link.
+- [ ] Paste finalized Devpost text from [`docs/delivery/devpost/`](devpost/) (`project_page.md`, `ai_disclosure.md`, `time_saved_report.md`, `human_judgment.md`, `responsible_ai.md`), upload the architecture PNG, and attach the public GitHub repo (<https://github.com/LYK-02/VeriSynth>), live link (<https://veri-synth-rolr.vercel.app/>), and YouTube/Vimeo video link.
 - [ ] Test the submitted public link from Devpost in a **fresh logged-out incognito window** end-to-end.
 - [ ] Save a confirmation screenshot in `docs/delivery/evidence/` and mark `T-035` `☑` in [`TASK_TRACKER.md`](../../TASK_TRACKER.md).
 - [ ] Keep deployed hosts and free-tier keys live (and check `/health` + benchmark smoke per [`OBSERVABILITY.md`](../operations/OBSERVABILITY.md)) through **Jan 8, 2027**.

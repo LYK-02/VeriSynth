@@ -9,7 +9,7 @@ Related: `../../AGENTS.md`, `../architecture/TECH_STACK.md`. Format: ID — deci
 | D-002 | FastAPI + Next.js + SQLite | Team skills, validation with Pydantic, $0 |
 | D-003 | No LangGraph in MVP; pause = persisted run state | Fewer dependencies; same human-checkpoint behavior; revisit only if ahead of schedule |
 | D-004 | Free providers only; failover Gemini → Groq → NVIDIA → OpenRouter → Ollama | Hackathon rule + reliability |
-| D-005 | Deploy backend on **Render free Docker Web Service** (with Vercel Hobby free tier for frontend) | Zero-cost Docker support using root `Dockerfile` + `/api/health` check, automatic `$PORT` binding, and 5 s cold-start UI notice (`useColdStartNotice`); ephemeral `/app/data/verisynth.db` matches 24 h TTL design (decided 2026-12-13) |
+| D-005 | Deploy backend on **Render free Docker Web Service** (with Vercel Hobby free tier for frontend at `https://veri-synth-rolr.vercel.app/`) | Zero-cost Docker support using root `Dockerfile` + `/api/health` check, automatic `$PORT` binding, and 5 s cold-start UI notice (`useColdStartNotice`); ephemeral `/app/data/verisynth.db` matches 24 h TTL design (decided 2026-12-13; frontend live on Vercel) |
 | D-008 | No semantic/long-term memory; "run memory" only | Not needed; reduces privacy risk |
 | D-009 | Light theme only ("Paper Trail") | Time |
 | D-010 | Choose **SWR** over React Query for client cache & polling | Lightweight bundle (keeps S4 well under 200 KB gzip budget), simple `refreshInterval` polling for S3, zero extra provider boilerplate |

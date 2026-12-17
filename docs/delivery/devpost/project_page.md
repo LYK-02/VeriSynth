@@ -2,6 +2,7 @@
 
 **Interview synthesis you can verify.**
 
+> **Live Demo:** <https://veri-synth-rolr.vercel.app/> · **GitHub:** <https://github.com/LYK-02/VeriSynth>
 > Built for the **HETIC AI Agents for Founders Challenge 2026** (target submission: Dec 17, 2026; official deadline: Dec 18, 2026, 5:00 PM Paris time).
 
 ---
@@ -23,7 +24,7 @@ VeriSynth turns 5–25 customer discovery transcripts (`.txt`, `.vtt`, `.md`, or
 - **Frontend:** Next.js 15 (App Router) + React 19 + TypeScript + Tailwind CSS (`Paper Trail` light theme) + SWR (`S1` Landing, `S2` New Run, `S3` Processing, `S4` Review Gate, `S5` Decision Brief, `S6` Audit Log, `S7` Expired).
 - **Backend:** FastAPI (Python 3.12) + Pydantic v2 + SQLite (WAL mode, foreign keys on, parameterized SQL only, 24-hour TTL purge, 128-bit SHA-256 hashed capability tokens).
 - **LLM Router & Failover:** Plain Python resumable stage pipeline (no LangChain/LangGraph; `D-001` / `D-003`) routing across free-tier/open-weight providers: **Google AI Studio Gemini → Groq → NVIDIA NIM (`build.nvidia.com`) → OpenRouter `:free` → local Ollama**, with automatic `429` cooldowns, 5xx/timeout retries, and JSON schema repair retries.
-- **Verification & Quality:** `71` backend unit/API/pipeline tests (`pytest`), `14` Playwright E2E + Axe WCAG 2.1 AA accessibility specs across `1280px` / `768px` / `375px` viewports, plus fixture ground-truth checks (`tests/fixtures/expected_counts.json`).
+- **Verification & Quality:** `78` backend unit/API/pipeline tests (`pytest`), `14` Playwright E2E + Axe WCAG 2.1 AA accessibility specs across `1280px` / `768px` / `375px` viewports, plus fixture ground-truth checks (`tests/fixtures/expected_counts.json`).
 
 ## Challenges We Ran Into
 - **Hybrid reasoning timeouts on free open-weight models:** Testing `nvidia/nemotron-3.5-super-vl-120b-a12b` initially emitted ~6.7k hidden reasoning tokens (~43 s per chunk) and tripped a 30 s HTTP timeout, while `nvidia/llama-3.1-nemotron-70b-instruct` returned HTTP `410` (retired). Auditing live `/v1/models`, disabling hidden thinking (`chat_template_kwargs: {"enable_thinking": false}`), switching to `nvidia/nemotron-3.5-lightning-30b-a3b`, raising timeout to 90 s, and parallelizing chunk extraction (`MAX_EXTRACT_WORKERS = 4`) behind a SQLite mutex cut the 12-interview `extract + cluster` runtime locally to **25.53 s** (`D-015`).
@@ -31,8 +32,7 @@ VeriSynth turns 5–25 customer discovery transcripts (`.txt`, `.vtt`, `.md`, or
 - **Strict narrative anti-hallucination:** Keeping LLMs from smoothing quotes or slipping unverified percentages into final prose required writing a dedicated deterministic verifier (`verify_brief_section`) with single-section regeneration and deterministic template fallback (`T-024`).
 
 ## Current Status & What's Next
-- **Implemented & locally tested:** Full end-to-end text pipeline, optional Groq Whisper audio upload/transcription path (`T-031`, active when `GROQ_API_KEY` + `MODEL_TRANSCRIBE_GROQ` set), Review Gate UI, Brief + Audit exports, S1 landing page, Docker/Compose packaging, security headers, and `scripts/time_report.py` (`71/71` pytest, `14/14` Playwright E2E + Axe).
-- **Pending before Dec 17 submission:**
+- **Implemented & locally tested:** Full end-to-end text pipeline, optional Groq Whisper audio upload/transcription path (`T-031`, active when `GROQ_API_KEY` + `MODEL_TRANSCRIBE_GROQ` set), Review Gate UI, Brief + Audit exports, S1 landing page, Docker/Compose packaging, security headers, resilient rate-limit/missing-`MODEL_*` startup & retry recovery, and local demo video (`out/demo.mp4`, `2:31`, `10.34 MB`), with Vercel frontend live at <https://veri-synth-rolr.vercel.app/>.
+- **Remaining before final Devpost submit:**
   - Verify Gemini, Groq (LLM + Whisper), and OpenRouter free-tier model IDs and terms in provider consoles (`T-001` / `D-007`).
-  - Deploy backend container (Render or Hugging Face Spaces, `D-005`) and Next.js frontend (Vercel) and capture 3 live `/usage` benchmark baselines (`T-026`).
-  - Run the 2-person stopwatch trial on the 12 benchmark interviews (`T-030`) and record the ≤ 3-minute demo video (`T-034`).
+  - Push latest backend fixes, confirm Render/Docker backend env (`*_API_KEY` + matching `MODEL_*`, `ALLOWED_ORIGINS=https://veri-synth-rolr.vercel.app`), capture 3 live `/usage` benchmark baselines (`T-026` / `T-033`), run the 2-person stopwatch trial (`T-030`), and upload `out/demo.mp4` to YouTube/Vimeo (`T-034`).

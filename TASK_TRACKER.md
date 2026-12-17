@@ -24,7 +24,7 @@ Status: ☐ todo · ◐ in progress · ☑ done · ✖ cut. Owners: **A** = back
 - ☑ T-023 S4 Review Gate UI (B, largest task)
 - ☑ T-024 Brief generation + re-verification + templates fallback (A)
 - ☑ T-025 S5 Brief + S6 Audit (B)
-- ◐ T-026 Deploy skeleton to free hosts (A) — Docker/Compose/docs/headers/cold-start/secret-scan done locally; awaiting Docker build + live Render/HF/Vercel deploy by human
+- ◐ T-026 Deploy skeleton to free hosts (A) — Vercel frontend live (`https://veri-synth-rolr.vercel.app/`); backend Docker/Render failover/diagnostics hardened locally; awaiting backend push/redeploy + live incognito smoke test (`A1`–`A16`) by human
 
 ## Phase 3 — Proof and polish (Dec 13–17)
 - ◐ T-030 Stopwatch trial: manual vs agent, 12 interviews, 2 timers (A+B) — time_trial_sheet.md & scripts/time_report.py ready; awaiting human stopwatch runs
