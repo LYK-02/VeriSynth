@@ -26,11 +26,11 @@ Matches every engineering task in VeriSynth (`TASK_TRACKER.md` + ad-hoc requests
 | **T-031** Audio Path (should-have) | A | `AUDIO_TRANSCRIPTION_SPEC.md`, `BACKEND_PIPELINE.md`, `VALIDATION_RULES.md`, `ERROR_HANDLING.md` | `gravitas`, `backend-architect`, `api-design-principles`, `error-handling-patterns`, `backend-security-coder`, `ml-engineer`, `find-docs`, `test-automator` |
 | **T-032** Landing Page S1 | B | `UI_UX_SPECIFICATION.md` (S1), `DESIGN_SYSTEM.md`, `PRD.md` | `gravitas`, `frontend-developer`, `frontend-security-coder`, `unslop` (hero visual + Polish mode within `DESIGN_SYSTEM.md`), `test-automator`, `code-review-excellence` |
 | **T-033** Architecture, AI Disclosure & Responsible AI Docs | B | `SYSTEM_ARCHITECTURE.md`, `RESPONSIBLE_AI.md`, `OBSERVABILITY.md`, `DEMO_GUIDE.md` | `gravitas`, `architecture-patterns`, `threat-modeling-expert`, `llm-evaluation`, `code-review-excellence` |
-| **T-001 / T-003 / T-034 / T-035** Console limits, Devpost, Demo | A+B | `DECISIONS.md` (`D-007`), `LLM_PROVIDERS.md`, `DEMO_GUIDE.md`, `ACCEPTANCE_CRITERIA.md` | `gravitas`, `security-auditor`, `llm-evaluation` |
+| **T-001 / T-003 / T-034 / T-035** Console limits, Devpost, Demo | A+B | `DECISIONS.md` (`D-007`), `LLM_PROVIDERS.md`, `DEMO_GUIDE.md`, `ACCEPTANCE_CRITERIA.md` | `gravitas`, `security-auditor`, `llm-evaluation`, `devpost-demo-video` |
 
 ---
 
-## Full `.agents/skills/` Catalog Map (32 Installed Skills)
+## Full `.agents/skills/` Catalog Map (33 Installed Skills)
 
 | Skill | Category | When Loaded Automatically |
 |---|---|---|
@@ -57,6 +57,7 @@ Matches every engineering task in VeriSynth (`TASK_TRACKER.md` + ad-hoc requests
 | `prompt-engineering-patterns` | Prompt craft | Editing `src/backend/llm/prompts/*.md` for extraction/cluster/brief |
 | `llm-evaluation` | AI evaluation | Measuring precision/recall/hallucinations against `expected_counts.json` |
 | `ml-engineer` | ML / Audio | Audio transcription model integration (`T-031`) or inference limits |
+| `devpost-demo-video` | Hackathon demo | Generating 1080p screen-recorded demo video, TTS voiceover & captions (`T-034`) |
 | `code-refactoring-refactor-clean` | Refactoring | Cleaning complex modules or splitting helpers safely |
 | `find-docs` | Documentation lookup | Verifying current SDK/framework APIs (Next.js, SWR, FastAPI, Whisper) |
 | `context7-cli` | Documentation lookup | Using `ctx7` CLI when user invokes Context7 workflows |
