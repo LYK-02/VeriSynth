@@ -1,17 +1,17 @@
 # Graph Report - VeriSynth  (2026-12-17)
 
 ## Corpus Check
-- 192 files · ~117,886 words
+- 192 files · ~118,737 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 11 file(s) not represented in the graph (top: (none) 6, .woff2 4, .example 1)
+- Unclassified: 12 file(s) not represented in the graph (top: (none) 7, .woff2 4, .example 1)
 
 ## Summary
-- 1950 nodes · 4764 edges · 132 communities (87 shown, 45 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 266 edges (avg confidence: 0.91)
+- 1950 nodes · 4767 edges · 133 communities (87 shown, 46 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 269 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3b054776`
+- Built from commit: `f1c353b7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -25,7 +25,7 @@
 - Public URL Release Gate (A1-A16)
 - MockProvider
 - TRD.md (Technical Requirements Document)
-- runner.py
+- router.py
 - Review, Lock, Brief & Audit Endpoints
 - DECISIONS.md (Architecture & Project Decisions)
 - ProviderRouter
@@ -66,7 +66,7 @@
 - run_events Diagnostic Log
 - repositories.py
 - ProviderUnavailableError
-- ProviderRateLimitError
+- groq.py
 - test_verify.py
 - claims Table
 - package.json
@@ -85,7 +85,7 @@
 - backend
 - Human Action Checklist (Pre-Submission)
 - check_fixtures.py
-- build_providers
+- NvidiaRateLimiter
 - Code-Only Counting & Verified-Quote Rule
 - types.ts
 - scripts
@@ -97,7 +97,7 @@
 - NvidiaRateLimiter
 - Settings
 - Paper Trail UI Components
-- Settings
+- build_cluster_user_prompt
 - get_health
 - run_audit_stage
 - VeriSynth — Detailed Presentation Plan & Storyboard
@@ -109,7 +109,7 @@
 - layout.tsx
 - Recovery Scenarios Playbook
 - interviews.py
-- router.py
+- deps.py
 - get_brief
 - /health Endpoint
 - Task Skill Orchestrator
@@ -121,7 +121,7 @@
 - ingest.py
 - GeminiProvider
 - dependencies
-- OllamaProvider
+- ProviderRateLimitError
 - api/brief.py
 - list_run_events
 - .db_lock
@@ -135,6 +135,7 @@
 - 1. Separation of Responsibilities
 - _reset_cooldowns
 - _router_factory
+- build_providers
 
 ## God Nodes (most connected - your core abstractions)
 1. `ProviderRouter` - 79 edges
@@ -144,21 +145,21 @@
 5. `generate_and_save_brief()` - 37 edges
 6. `init_db()` - 35 edges
 7. `create_app()` - 33 edges
-8. `load_settings()` - 31 edges
-9. `ApiDomainError` - 31 edges
+8. `ApiDomainError` - 31 edges
+9. `load_settings()` - 31 edges
 10. `parse_turns()` - 31 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `README.md (Root Placeholder)` --semantically_similar_to--> `docs/README.md (48-File Documentation Index)`  [AMBIGUOUS] [semantically similar]
   README.md → docs/README.md
-- `3. Component Summary (Verified in Code)` --references--> `normalize_with_map()`  [INFERRED]
-  docs/delivery/devpost/architecture_diagram.md → src/backend/util/normalize.py
-- `3. Known Limitations, Bias & Honest Mitigations (`KNOWN_ISSUES.md` `K1`–`K12`)` --references--> `mark_interrupted_runs()`  [INFERRED]
-  docs/delivery/devpost/responsible_ai.md → src/backend/pipeline/runner.py
-- `8. Slide-by-Slide Presentation Blueprint (11 Slides · ~3–5 Minutes)` --references--> `verify_brief_section()`  [INFERRED]
-  docs/delivery/PRESENTATION_PLAN.md → src/backend/pipeline/brief.py
 - `Challenge 2: Keeping LLMs from Smoothing Quotes or Inventing Stats in the Final Brief (`T-024`)` --references--> `verify_brief_section()`  [INFERRED]
   docs/delivery/PRESENTATION_PLAN.md → src/backend/pipeline/brief.py
+- `8. Slide-by-Slide Presentation Blueprint (11 Slides · ~3–5 Minutes)` --references--> `verify_brief_section()`  [INFERRED]
+  docs/delivery/PRESENTATION_PLAN.md → src/backend/pipeline/brief.py
+- `3. Known Limitations, Bias & Honest Mitigations (`KNOWN_ISSUES.md` `K1`–`K12`)` --references--> `mark_interrupted_runs()`  [INFERRED]
+  docs/delivery/devpost/responsible_ai.md → src/backend/pipeline/runner.py
+- `3. Component Summary (Verified in Code)` --references--> `normalize_with_map()`  [INFERRED]
+  docs/delivery/devpost/architecture_diagram.md → src/backend/util/normalize.py
 
 ## Import Cycles
 - None detected.
@@ -187,7 +188,7 @@
 - **PII Scrubbing, No-Log Policy, Secret Hygiene, and TTL Purge** — docs_development_environment_startup_and_secret_rules, docs_development_agent_prompts_t_011_012_ingest_and_scrub_pii_scrubbing, docs_development_agent_prompts_t_013_provider_router_failover_chain, docs_development_agent_prompts_t_026_deployment_docker_purge_and_secret_scan, docs_development_agent_prompts_review_security_and_acceptance_audit_adversarial_probes [INFERRED 0.95]
 - **Run-Scoped State & TTL Memory Lifecycle** — docs_architecture_database_schema_runs, docs_architecture_system_architecture_state_machine, docs_memory_memory_system_run_scoped_memory, docs_memory_memory_update_mutation_lifecycle, docs_memory_memory_update_write_rules, docs_design_ui_ux_specification_s7_expired [INFERRED 0.95]
 
-## Communities (132 total, 45 thin omitted)
+## Communities (133 total, 46 thin omitted)
 
 ### Community 0 - "run_extract_stage"
 Cohesion: 0.17
@@ -224,6 +225,10 @@ Nodes (27): init_db(), add_interview(), add_turns(), create_run(), hash_token(),
 ### Community 8 - "TRD.md (Technical Requirements Document)"
 Cohesion: 0.09
 Nodes (23): Non-Negotiable Product Rules, Founder Review Gate (F8), Non-Cuttable Core & Priority Cut Order, Should-Have Scope (Audio, Follow-Up Questions, CSV Export), TRD.md (Technical Requirements Document), Groq Rate-Limit & Latency Budget (<=2500 tok/chunk, <8000 TPM, <=4 min), T5 Local Pre-Network PII Scrubbing, T7/T9 Resumable Stage Persistence & 24h RUN_TTL_HOURS (+15 more)
+
+### Community 9 - "router.py"
+Cohesion: 0.09
+Nodes (13): Settings, ProviderError, RouterMeta, OpenRouterProvider, ClusterThemesResponse, AuditStageResult, ClusterStageResult, load_cluster_prompt() (+5 more)
 
 ### Community 10 - "Review, Lock, Brief & Audit Endpoints"
 Cohesion: 0.21
@@ -321,9 +326,9 @@ Nodes (13): add_llm_usage(), count_decisions(), delete_claims_for_run(), delete_
 Cohesion: 0.22
 Nodes (6): ProviderUnavailableError, _fail_cluster(), brief_db(), test_brief_api_not_locked_and_template_fallback(), _down_router_factory(), _failing_cluster_handler()
 
-### Community 54 - "ProviderRateLimitError"
-Cohesion: 0.13
-Nodes (5): parse_retry_after(), ProviderInvalidResponseError, ProviderRateLimitError, ProviderTransientError, _burst_handler()
+### Community 54 - "groq.py"
+Cohesion: 0.15
+Nodes (4): parse_retry_after(), ProviderInvalidResponseError, ProviderTransientError, OllamaProvider
 
 ### Community 56 - "test_verify.py"
 Cohesion: 0.14
@@ -363,7 +368,7 @@ Nodes (10): Stage 8: Founder Review Gate, decisions Table (Append-Only Audit Log
 
 ### Community 65 - "merge_themes"
 Cohesion: 0.09
-Nodes (19): handle_repo_error(), decide_theme(), DecisionRequest, get_audit_log(), lock_review(), LockReviewRequest, merge_themes(), MergeThemesRequest (+11 more)
+Nodes (18): handle_repo_error(), decide_theme(), DecisionRequest, get_audit_log(), lock_review(), LockReviewRequest, merge_themes(), MergeThemesRequest (+10 more)
 
 ### Community 66 - "Devpost Submission Package & Checklist"
 Cohesion: 0.25
@@ -382,8 +387,8 @@ Cohesion: 0.33
 Nodes (6): Tests & Benchmark Fixtures Layout, F12-F13 Benchmark Pack & Provider Failover Specs, F12: Benchmark Pack, F13: Provider Failover, Screen S1: Landing (/), Synthetic Benchmark & Demo Data Policy
 
 ### Community 70 - "transcribe.py"
-Cohesion: 0.16
-Nodes (10): default_audio_dir(), delete_run_audio_dir(), delete_staged_audio_file(), find_staged_audio_file(), is_audio_enabled(), _run_audio_dir(), run_transcribe_stage(), stage_audio_file() (+2 more)
+Cohesion: 0.09
+Nodes (15): _format_provider_error(), default_audio_dir(), delete_run_audio_dir(), delete_staged_audio_file(), find_staged_audio_file(), is_audio_enabled(), _run_audio_dir(), run_transcribe_stage() (+7 more)
 
 ### Community 72 - "backend"
 Cohesion: 0.10
@@ -396,10 +401,6 @@ Nodes (9): Human Action Checklist (Pre-Submission), Step 1 — Push Local Commit
 ### Community 74 - "check_fixtures.py"
 Cohesion: 0.43
 Nodes (3): _assert(), _check_quote_in_participant(), validate_fixtures()
-
-### Community 75 - "build_providers"
-Cohesion: 0.13
-Nodes (5): Challenge 1: Hybrid-Thinking Free Model Timeouts & Retired Model IDs (`D-015`), NvidiaProvider, NvidiaRateLimiter, build_providers(), test_nvidia_rate_limiter_delays_calls_beyond_rpm_limit()
 
 ### Community 77 - "Code-Only Counting & Verified-Quote Rule"
 Cohesion: 0.14
@@ -418,8 +419,8 @@ Cohesion: 0.33
 Nodes (6): FastAPI (Python 3.11) + Pydantic, F5-F7 Extraction, Verification & Clustering Specs, F5: Claim Extraction, F6: Deterministic Verification, F7: Theme Clustering, LLM JSON Output Validation (Pydantic)
 
 ### Community 81 - "ApiDomainError"
-Cohesion: 0.07
-Nodes (15): start_benchmark_demo(), _client_ip(), get_container(), rate_limit(), _dependency(), create_run(), CreateRunRequest, generate_run_token() (+7 more)
+Cohesion: 0.10
+Nodes (11): start_benchmark_demo(), create_run(), CreateRunRequest, generate_run_token(), hash_run_token(), ApiDomainError, validate_consent(), validate_decision_note() (+3 more)
 
 ### Community 83 - "new/page.tsx"
 Cohesion: 0.14
@@ -436,10 +437,6 @@ Nodes (17): get_connection(), create_app(), lifespan(), _purge_loop(), SlidingWi
 ### Community 87 - "Paper Trail UI Components"
 Cohesion: 0.18
 Nodes (11): Frontend Layout (src/frontend/), Key & Browser Security Boundaries, Next.js (App Router) + TypeScript + Tailwind, Accessibility, Motion & Editorial Voice, Paper Trail Color Tokens (tokens.css), Paper Trail UI Components, Design System — Paper Trail, Typography, Spacing & Radius Scale (+3 more)
-
-### Community 88 - "Settings"
-Cohesion: 0.11
-Nodes (11): Settings, ClusterThemesResponse, build_cluster_claim_payload(), build_cluster_user_prompt(), ClusterStageResult, load_cluster_prompt(), _normalize_theme_description(), _normalize_theme_title() (+3 more)
 
 ### Community 90 - "run_audit_stage"
 Cohesion: 0.11
@@ -481,9 +478,9 @@ Nodes (6): Recovery Scenarios Playbook, Dec 15 Scratch Redeploy Drill, Free-Tier
 Cohesion: 0.14
 Nodes (5): add_interview(), delete_interview(), _next_participant_id(), _source_type_from_filename(), check_audio_minutes_cap()
 
-### Community 102 - "router.py"
-Cohesion: 0.09
-Nodes (8): ProviderError, RouterMeta, OpenRouterProvider, _format_provider_error(), get_logger(), log_structured(), redact_secrets(), short_run_hash()
+### Community 102 - "deps.py"
+Cohesion: 0.10
+Nodes (5): _client_ip(), get_container(), rate_limit(), _dependency(), verify_run_token()
 
 ### Community 103 - "get_brief"
 Cohesion: 0.13
@@ -518,7 +515,7 @@ Cohesion: 0.22
 Nodes (5): get_run_status(), count_claims_by_verification(), get_latest_run_provider(), list_run_events(), test_brief_fabricated_quote_and_wrong_number_rejected_regen_and_fallback()
 
 ### Community 119 - ".db_lock"
-Cohesion: 0.25
+Cohesion: 0.20
 Nodes (5): 1. Data Categories & Synthetic Demo Policy, 2. Privacy & Security Controls (Verified in Code), 3. Known Limitations, Bias & Honest Mitigations (`KNOWN_ISSUES.md` `K1`–`K12`), 4. Real Failure Cases Observed During Testing & Hardening, Responsible AI, Privacy, Limits & Observed Failure Cases
 
 ### Community 122 - "submission_checklist.md"
@@ -537,6 +534,10 @@ Nodes (5): Stage 6: Cluster Themes, Stage 4: Extract Claims, theme_claims Table,
 Cohesion: 0.50
 Nodes (4): 1. Separation of Responsibilities, 2. How the Review Gate Is Enforced (Not Advisory), Human Judgment & Enforced Review Gate, Why Human Judgment Matters Here
 
+### Community 132 - "build_providers"
+Cohesion: 0.29
+Nodes (3): Challenge 1: Hybrid-Thinking Free Model Timeouts & Retired Model IDs (`D-015`), NvidiaProvider, build_providers()
+
 ## Ambiguous Edges - Review These
 - `Transcript Ingest, Deduplication, and Speaker Label Parsing` → `Custom VTT Parser and Rate Limiter Preference`  [AMBIGUOUS]
   docs/development/agent-prompts/T-011-012_ingest_and_scrub.md · relation: conceptually_related_to
@@ -546,33 +547,33 @@ Nodes (4): 1. Separation of Responsibilities, 2. How the Review Gate Is Enforced
   docs/development/agent-prompts/T-021_review_apis.md · relation: conceptually_related_to
 - `Free-Tier Docker Backend Host (HF Space or Render)` → `Keep-Alive & Judging Window (Dec 18 - Jan 8, 2027)`  [AMBIGUOUS]
   docs/operations/DEPLOYMENT.md · relation: conceptually_related_to
+- `README.md (Root Placeholder)` → `docs/README.md (48-File Documentation Index)`  [AMBIGUOUS]
+  README.md · relation: semantically_similar_to
 - `Ollama (Local Open-Weight Offline Fallback)` → `Live-Provider Smoke Script (Dec 1, 12, 16)`  [AMBIGUOUS]
   docs/quality/TESTING_STRATEGY.md · relation: conceptually_related_to
 - `T-010 SQLite Persistence & Code-Only Counting Implementation` → `docs/README.md (48-File Documentation Index)`  [AMBIGUOUS]
   docs/README.md · relation: conceptually_related_to
 - `Frontend Layout (src/frontend/)` → `Client State, Optimistic Overlay & Undo Buffer`  [AMBIGUOUS]
   docs/design/STATE_MANAGEMENT.md · relation: implements
-- `docs/README.md (48-File Documentation Index)` → `README.md (Root Placeholder)`  [AMBIGUOUS]
-  README.md · relation: semantically_similar_to
 
 ## Knowledge Gaps
-- **112 isolated node(s):** `verisynth`, `Universal Session Starter, End-of-Task Verification, and Human Review`, `Structured Logging and API Error Shape Standards`, `python-multipart`, `Vercel Free Frontend (Next.js)` (+107 more)
+- **112 isolated node(s):** `verisynth`, `Universal Session Starter, End-of-Task Verification, and Human Review`, `Structured Logging and API Error Shape Standards`, `python-multipart`, `Versioning & Content-Hash Duplicate Handling` (+107 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 740 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **45 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **46 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `useColdStartNotice()` connect `app/page.tsx` to `new/page.tsx`, `VeriSynth — Detailed Presentation Plan & Storyboard`, `audit/page.tsx`, `.db_lock`?**
-  _High betweenness centrality (0.082) - this node is a cross-community bridge._
+  _High betweenness centrality (0.100) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `ProviderRouter` (e.g. with `Settings` and `run_cluster_stage()`) actually correct?**
   _`ProviderRouter` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `verisynth`, `Universal Session Starter, End-of-Task Verification, and Human Review`, `Structured Logging and API Error Shape Standards` to the rest of the system?**
   _112 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Sequential Agent Prompt Execution Order` be split into smaller, more focused modules?**
   _Cohesion score 0.05516431924882629 - nodes in this community are weakly interconnected._
-- **Why does `Environment Variables and Setup` connect `Sequential Agent Prompt Execution Order` to `DECISIONS.md (Architecture & Project Decisions)`?**
-  _High betweenness centrality (0.071) - this node is a cross-community bridge._
+- **Why does `4. Real Failure Cases Observed During Testing & Hardening` connect `.db_lock` to `NvidiaRateLimiter`, `list_run_events`, `app/page.tsx`?**
+  _High betweenness centrality (0.079) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

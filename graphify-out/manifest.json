@@ -66,15 +66,15 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797526879.4863284,
-    "seen": 1797526885.7331557,
-    "ast_hash": "fbb04ad08c27dad5118ace230dc189cf",
+    "mtime": 1797527591.0712867,
+    "seen": 1797527871.6205235,
+    "ast_hash": "870eb0209e5171e8e9d7488e244e6e50",
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1797526879.5353281,
-    "seen": 1797526885.7331579,
-    "ast_hash": "1967d0b8a3bd49343a60fe0220628b40",
+    "mtime": 1797527591.1112869,
+    "seen": 1797527871.6205301,
+    "ast_hash": "926e4a71ece7525a4c4adda40e8a12fd",
     "semantic_hash": ""
   },
   "README.md": {
@@ -360,10 +360,10 @@
     "semantic_hash": ""
   },
   "docs/operations/PRODUCTION_READINESS.md": {
-    "mtime": 1795939378.0,
-    "seen": 1795995306.0790339,
-    "ast_hash": "d6ba48649b24e1e1496e2e1598ab460c",
-    "semantic_hash": "d6ba48649b24e1e1496e2e1598ab460c"
+    "mtime": 1797527797.09907,
+    "seen": 1797527871.6250956,
+    "ast_hash": "a413a6716ca0c71fa442ffe5d200178c",
+    "semantic_hash": ""
   },
   "docs/planning/APP_FLOW.md": {
     "mtime": 1795939102.0,
@@ -420,10 +420,10 @@
     "semantic_hash": "1b3cb78dcb4f65a6eb6a2a28eb37975b"
   },
   "docs/quality/BUG_TRACKING.md": {
-    "mtime": 1795939342.0,
-    "seen": 1795995306.0790527,
-    "ast_hash": "00e2199dfee70219a5d913d1feaf99e1",
-    "semantic_hash": "00e2199dfee70219a5d913d1feaf99e1"
+    "mtime": 1797527796.9520693,
+    "seen": 1797527871.6258163,
+    "ast_hash": "f0ce4f770d2c66a7a714c2a4d085acef",
+    "semantic_hash": ""
   },
   "docs/quality/EDGE_CASES.md": {
     "mtime": 1795939342.0,
@@ -1200,9 +1200,9 @@
     "semantic_hash": ""
   },
   "docs/delivery/devpost/responsible_ai.md": {
-    "mtime": 1796120681.3252354,
-    "seen": 1796120726.444085,
-    "ast_hash": "034cb2205e838b75db1f1d4e952acd37",
+    "mtime": 1797527797.0120697,
+    "seen": 1797527871.621817,
+    "ast_hash": "28ffde33259bf6031813cba0c8c0784a",
     "semantic_hash": ""
   },
   "docs/delivery/devpost/submission_checklist.md": {
@@ -1230,9 +1230,9 @@
     "semantic_hash": ""
   },
   "docs/delivery/PRESENTATION_PLAN.md": {
-    "mtime": 1797415986.3662326,
-    "seen": 1797526885.7338202,
-    "ast_hash": "7edc895f1b1c97c2c8cdebe84afe6b8d",
+    "mtime": 1797527796.905069,
+    "seen": 1797527871.6214592,
+    "ast_hash": "674b86171a625b183d91c2875ba9c333",
     "semantic_hash": ""
   },
   "src/frontend/package-lock.json": {
