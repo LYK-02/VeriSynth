@@ -16,7 +16,7 @@ import httpx
 import pytest
 import respx
 from fastapi.testclient import TestClient
-from src.backend.config import Settings, load_settings
+from src.backend.config import ConfigError, Settings, load_settings
 from src.backend.db import repositories
 from src.backend.db.connection import get_connection, init_db
 from src.backend.llm.base import MockProvider
@@ -517,3 +517,31 @@ def test_audio_corrupt_codec_and_too_short_fail_safely_and_clean_audio(
         assert all(statuses[f"P{i:02d}"] == "too_short" for i in range(2, 6))
     finally:
         conn.close()
+
+
+@respx.mock
+def test_groq_whisper_only_config_enables_audio_without_faking_chat_llm(tmp_path: Path) -> None:
+    clear_cooldowns()
+    with pytest.raises(ConfigError) as exc:
+        load_settings({"GROQ_API_KEY": "test-groq", "MODEL_TRANSCRIBE_GROQ": "whisper-large-v3"})
+    assert exc.value.code == "PROVIDER_UNAVAILABLE"
+
+    settings = load_settings(
+        {
+            "NVIDIA_API_KEY": "test-nvidia",
+            "MODEL_NVIDIA": "nvidia/nemotron-test",
+            "GROQ_API_KEY": "test-groq",
+            "MODEL_TRANSCRIBE_GROQ": "whisper-large-v3-turbo",
+            "DATABASE_URL": str(tmp_path / "whisper_only.db"),
+        }
+    )
+    assert settings.provider_health_flags()["groq"] is True
+    assert settings.provider_health_flags()["nvidia"] is True
+
+    wav_path = tmp_path / "sample.wav"
+    wav_path.write_bytes(_make_wav_bytes(0.5))
+    respx.post("https://api.groq.com/openai/v1/audio/transcriptions").mock(
+        return_value=httpx.Response(200, json={"text": f"Participant: {SAMPLE_QUOTE}"})
+    )
+    router = ProviderRouter(settings)
+    assert SAMPLE_QUOTE in router.transcribe(wav_path)

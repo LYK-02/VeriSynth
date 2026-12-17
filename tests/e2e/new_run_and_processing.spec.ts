@@ -4,7 +4,7 @@ import path from "node:path";
 
 const ARTIFACT_DIR =
   process.env.PW_SCREENSHOT_DIR ||
-  "/home/laik/.gemini/antigravity/brain/0551afcd-8eff-4887-b5ec-2a14adf4b55c";
+  path.resolve(__dirname, "../../src/frontend/test-results");
 
 const READY_TEXT =
   "Interviewer: Describe how your team handles vendor invoices each month.\n" +
