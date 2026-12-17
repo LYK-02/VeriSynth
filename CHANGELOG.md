@@ -1,6 +1,9 @@
 # CHANGELOG
 Format: date — change — files. Newest first.
 
+## 2026-12-17
+- Skill & T-034 demo video (`devpost-demo-video`): Installed `.agent/skills/devpost-demo-video/SKILL.md` and generated the complete 1080p hackathon walkthrough video (`out/demo.mp4`, `151.03 s` / `10.34 MB`, H.264 + AAC), `out/script.txt`, `out/captions.srt`, and pipeline assets under `video/` (`script.json`, `make_overlays.py`, `record.py`, `render.py`, `verify_video.py`) from a live `http://localhost:3000` run (`6bca4bfa`, `nvidia/nemotron-3.5-lightning-30b-a3b`). Updated `TASK_TRACKER.md` (`T-034` `◐`).
+
 ## 2026-12-16
 - Presentation plan: Added detailed presentation brief & slide-by-slide storyboard in `docs/delivery/PRESENTATION_PLAN.md` covering what VeriSynth builds, why, target personas, problems solved, Paper Trail UI (`S1`–`S7`), real engineering challenges & solutions, and an 11-slide deck + live demo cue sheet.
 

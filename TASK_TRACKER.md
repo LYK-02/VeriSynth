@@ -31,5 +31,5 @@ Status: ☐ todo · ◐ in progress · ☑ done · ✖ cut. Owners: **A** = back
 - ☑ T-031 Audio path (should-have) (A)
 - ☑ T-032 Landing page S1 (B)
 - ◐ T-033 Architecture diagram, AI Disclosure table from /usage, Human Judgment, Responsible AI sections (B) — Devpost drafts written under docs/delivery/devpost/; awaiting T-001/T-030 inputs, 3 live /usage runs, & PNG export
-- ☐ T-034 Demo video ≤ 3 min uploaded to YouTube/Vimeo (A+B)
+- ◐ T-034 Demo video ≤ 3 min uploaded to YouTube/Vimeo (A+B) — local `out/demo.mp4` (`2:31`, `10.34 MB`), `out/script.txt`, and `out/captions.srt` rendered & verified; awaiting upload to YouTube/Vimeo
 - ☐ T-035 Devpost submission + test of public link in a fresh browser (A+B) — target Dec 17
