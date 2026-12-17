@@ -51,16 +51,57 @@ class Settings:
     def provider_health_flags(self) -> dict[str, bool]:
         """Return non-secret boolean availability flags for /api/health."""
         return {
-            "gemini": bool(self.gemini_api_key),
-            "groq": bool(self.groq_api_key),
-            "nvidia": bool(self.nvidia_api_key),
-            "openrouter": bool(self.openrouter_api_key),
-            "ollama": bool(self.ollama_base_url),
+            "gemini": bool(
+                self.gemini_api_key and (self.model_extract_primary or self.model_cluster_primary)
+            ),
+            "groq": bool(self.groq_api_key and self.model_extract_fallback_groq),
+            "nvidia": bool(self.nvidia_api_key and self.model_nvidia),
+            "openrouter": bool(self.openrouter_api_key and self.model_fallback_openrouter),
+            "ollama": bool(self.ollama_base_url and self.model_fallback_ollama),
         }
 
+    def unpaired_provider_hints(self) -> list[str]:
+        """Return non-secret hints for credentials missing a required MODEL_* variable."""
+        checks = (
+            (
+                self.gemini_api_key,
+                self.model_extract_primary or self.model_cluster_primary,
+                "GEMINI_API_KEY is set without MODEL_EXTRACT_PRIMARY or MODEL_CLUSTER_PRIMARY",
+            ),
+            (
+                self.groq_api_key,
+                self.model_extract_fallback_groq,
+                "GROQ_API_KEY is set without MODEL_EXTRACT_FALLBACK_GROQ",
+            ),
+            (
+                self.nvidia_api_key,
+                self.model_nvidia,
+                "NVIDIA_API_KEY is set without MODEL_NVIDIA",
+            ),
+            (
+                self.openrouter_api_key,
+                self.model_fallback_openrouter,
+                "OPENROUTER_API_KEY is set without MODEL_FALLBACK_OPENROUTER",
+            ),
+            (
+                self.ollama_base_url,
+                self.model_fallback_ollama,
+                "OLLAMA_BASE_URL is set without MODEL_FALLBACK_OLLAMA",
+            ),
+        )
+        return [hint for cred, model, hint in checks if cred and not model]
+
     def has_any_llm_provider(self) -> bool:
-        """Return True iff at least one LLM provider credential or endpoint is configured."""
+        """Return True iff at least one runnable LLM provider (credential + model) is configured."""
         return any(self.provider_health_flags().values())
+
+
+def _clean_env(raw: str | None) -> str:
+    """Strip surrounding whitespace and matching outer quotes (common in web env UIs)."""
+    val = (raw or "").strip()
+    while len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
+        val = val[1:-1].strip()
+    return val
 
 
 def _parse_int(raw: str | None, default: int, name: str) -> int:
@@ -104,7 +145,7 @@ def load_settings(
         merged.update(read_dotenv_values(dotenv_path))
     source = os.environ if env is None else env
     for k, v in source.items():
-        merged[k] = v
+        merged[k] = _clean_env(v)
 
     origins_raw = merged.get("ALLOWED_ORIGINS", "http://localhost:3000")
     origins = tuple(
@@ -138,8 +179,11 @@ def load_settings(
         database_url=merged.get("DATABASE_URL", "").strip() or "./verisynth.db",
     )
     if require_provider and not settings.has_any_llm_provider():
+        hints = settings.unpaired_provider_hints()
+        hint_suffix = f" ({'; '.join(hints)})" if hints else ""
         raise ConfigError(
             "PROVIDER_UNAVAILABLE",
-            "At least one LLM provider key or OLLAMA_BASE_URL must be configured at startup.",
+            "At least one runnable LLM provider (API key + MODEL_* or "
+            f"OLLAMA_BASE_URL + MODEL_FALLBACK_OLLAMA) must be configured at startup.{hint_suffix}",
         )
     return settings

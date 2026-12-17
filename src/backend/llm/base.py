@@ -62,12 +62,19 @@ class ProviderTransientError(ProviderError):
 
 
 class ProviderInvalidResponseError(ProviderError):
-    """Raised when a provider returns malformed JSON or missing content fields."""
+    """Raised when a provider returns malformed JSON, HTTP 4xx, or missing content fields."""
 
-    def __init__(self, provider: str, message: str) -> None:
+    def __init__(
+        self,
+        provider: str,
+        message: str,
+        *,
+        status_code: int | None = None,
+    ) -> None:
         super().__init__(
             "PROVIDER_UNAVAILABLE",
             f"Provider {provider} invalid response: {message}",
+            status_code=status_code,
             retryable=True,
         )
 
@@ -75,8 +82,14 @@ class ProviderInvalidResponseError(ProviderError):
 class ProviderUnavailableError(ProviderError):
     """Raised when all configured providers fail or are cooling down."""
 
-    def __init__(self, message: str = "Models are busy; try again.") -> None:
+    def __init__(
+        self,
+        message: str = "Models are busy; try again.",
+        *,
+        provider: str | None = None,
+    ) -> None:
         super().__init__("PROVIDER_UNAVAILABLE", message, status_code=503, retryable=True)
+        self.provider = provider
 
 
 @dataclass(frozen=True)
@@ -217,13 +230,16 @@ class OpenAICompatibleProvider(Provider):
 
         latency_ms = max(0, int((time.monotonic() - started) * 1000))
         if resp.status_code == 429:
-            raise ProviderRateLimitError(self.name, parse_retry_after(resp.headers))
+            # Cap missing Retry-After wait to 8s so burst 429s do not lock out single-provider runs.
+            raise ProviderRateLimitError(self.name, parse_retry_after(resp.headers, default=8.0))
         if resp.status_code >= 500:
             raise ProviderTransientError(
                 self.name, f"HTTP {resp.status_code}", status_code=resp.status_code
             )
         if resp.status_code >= 400:
-            raise ProviderInvalidResponseError(self.name, f"HTTP {resp.status_code}")
+            raise ProviderInvalidResponseError(
+                self.name, f"HTTP {resp.status_code}", status_code=resp.status_code
+            )
 
         try:
             body = resp.json()

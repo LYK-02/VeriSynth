@@ -124,7 +124,7 @@ class BriefSingleSectionResponse(BaseModel):
 
 
 def strip_json_fences(raw_text: str) -> str:
-    """Remove optional <think> tags or markdown ```json fences without altering JSON."""
+    """Remove optional <think> tags, markdown ```json fences, or leading prose around JSON."""
     text = _THINK_PREFIX_RE.sub("", raw_text).strip()
     if text.startswith("{"):
         return text
@@ -134,6 +134,10 @@ def strip_json_fences(raw_text: str) -> str:
     inline = _INLINE_FENCE_RE.search(text)
     if inline:
         return inline.group(1).strip()
+    first_brace = text.find("{")
+    last_brace = text.rfind("}")
+    if 0 <= first_brace < last_brace:
+        return text[first_brace : last_brace + 1].strip()
     return text
 
 

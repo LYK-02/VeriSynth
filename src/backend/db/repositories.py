@@ -748,6 +748,31 @@ def list_run_events(
     return [dict(r) for r in rows]
 
 
+def get_latest_run_provider(conn: sqlite3.Connection, run_id: str) -> str | None:
+    """Return the latest non-empty provider recorded for this run beyond the 20-event window."""
+    row = conn.execute(
+        """
+        SELECT provider FROM run_events
+        WHERE run_id = ? AND provider IS NOT NULL AND provider != ''
+        ORDER BY id DESC LIMIT 1
+        """,
+        (run_id,),
+    ).fetchone()
+    if row is not None and row["provider"]:
+        return str(row["provider"])
+    usage_row = conn.execute(
+        """
+        SELECT provider FROM llm_usage
+        WHERE run_id = ? AND provider IS NOT NULL AND provider != ''
+        ORDER BY id DESC LIMIT 1
+        """,
+        (run_id,),
+    ).fetchone()
+    if usage_row is not None and usage_row["provider"]:
+        return str(usage_row["provider"])
+    return None
+
+
 def add_llm_usage(
     conn: sqlite3.Connection,
     *,

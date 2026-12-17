@@ -74,13 +74,15 @@ class OllamaProvider(Provider):
 
         latency_ms = max(0, int((time.monotonic() - started) * 1000))
         if resp.status_code == 429:
-            raise ProviderRateLimitError(self.name, parse_retry_after(resp.headers))
+            raise ProviderRateLimitError(self.name, parse_retry_after(resp.headers, default=8.0))
         if resp.status_code >= 500:
             raise ProviderTransientError(
                 self.name, f"HTTP {resp.status_code}", status_code=resp.status_code
             )
         if resp.status_code >= 400:
-            raise ProviderInvalidResponseError(self.name, f"HTTP {resp.status_code}")
+            raise ProviderInvalidResponseError(
+                self.name, f"HTTP {resp.status_code}", status_code=resp.status_code
+            )
 
         try:
             body = resp.json()

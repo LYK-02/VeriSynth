@@ -110,6 +110,8 @@ class _ChunkResult:
     job: _ChunkJob
     parsed: ExtractClaimsResponse | None
     error: str | None
+    provider: str | None = None
+    detail: str | None = None
 
 
 def _build_chunk_jobs(
@@ -147,24 +149,27 @@ def _persist_chunk_result(
 ) -> tuple[int, int, int]:
     """Persist chunk event and extracted claims; return (inserted, dropped_unknown, failed)."""
     job = res.job
+    if res.error is not None or res.parsed is None:
+        err_code = res.error or "PROVIDER_UNAVAILABLE"
+        detail_suffix = f": {res.detail[:140]}" if res.detail else ""
+        repositories.add_run_event(
+            conn,
+            run_id=run_id,
+            stage="extract",
+            level="error",
+            message=f"Chunk {job.chunk_idx + 1} failed for {job.pid} ({err_code}){detail_suffix}",
+            provider=res.provider,
+        )
+        return 0, 0, 1
+
     repositories.add_run_event(
         conn,
         run_id=run_id,
         stage="extract",
         level="info",
         message=f"Extracting claims: {job.pid} chunk {job.chunk_idx + 1} of {job.total_chunks}",
+        provider=res.provider,
     )
-
-    if res.error is not None or res.parsed is None:
-        err_code = res.error or "PROVIDER_UNAVAILABLE"
-        repositories.add_run_event(
-            conn,
-            run_id=run_id,
-            stage="extract",
-            level="error",
-            message=f"Chunk {job.chunk_idx + 1} failed for {job.pid} ({err_code}).",
-        )
-        return 0, 0, 1
 
     to_insert: list[dict[str, Any]] = []
     dropped_in_chunk = 0
@@ -251,12 +256,18 @@ def run_extract_stage(
             chunk_text=job.chunk_text,
         )
         try:
-            parsed, _meta = router.complete_json(
+            parsed, meta = router.complete_json(
                 "extract", system_prompt, user_prompt, ExtractClaimsResponse
             )
-            return _ChunkResult(job=job, parsed=parsed, error=None)
+            return _ChunkResult(job=job, parsed=parsed, error=None, provider=meta.provider)
         except ProviderUnavailableError as exc:
-            return _ChunkResult(job=job, parsed=None, error=exc.code)
+            return _ChunkResult(
+                job=job,
+                parsed=None,
+                error=exc.code,
+                provider=getattr(exc, "provider", None),
+                detail=exc.message,
+            )
 
     def _consume_result(res: _ChunkResult) -> None:
         nonlocal claims_inserted, dropped_unknown, chunks_processed, failed_chunks

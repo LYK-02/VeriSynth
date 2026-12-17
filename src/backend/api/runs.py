@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Response, status
 from pydantic import BaseModel, Field
 from src.backend.api.deps import ContainerDep, DbDep, RunDep, rate_limit
 from src.backend.db import repositories
+from src.backend.llm.router import clear_cooldowns
 from src.backend.pipeline.runner import PipelineStageError
 from src.backend.security.tokens import generate_run_token, hash_run_token
 from src.backend.security.validation import (
@@ -103,15 +104,13 @@ def get_run_status(
     themes = repositories.list_themes(conn, run_id)
     active_theme_cnt = sum(1 for t in themes if t["status"] in repositories.ACTIVE_THEME_STATUSES)
     events = repositories.list_run_events(conn, run_id, limit=20)
-    usage_rows = repositories.summarize_llm_usage(conn, run_id)
-
     provider_in_use: str | None = None
     for event in reversed(events):
         if event.get("provider"):
             provider_in_use = str(event["provider"])
             break
-    if provider_in_use is None and usage_rows:
-        provider_in_use = str(usage_rows[-1]["provider"])
+    if provider_in_use is None:
+        provider_in_use = repositories.get_latest_run_provider(conn, run_id)
 
     return {
         "run_id": run_id,
@@ -202,6 +201,7 @@ def retry_run(
         )
     failed_stage = str(run["failed_stage"])
     repositories.record_retry_decision(conn, run_id=run_id, failed_stage=failed_stage)
+    clear_cooldowns()
     try:
         container.worker.submit(run_id)
     except PipelineStageError as exc:
